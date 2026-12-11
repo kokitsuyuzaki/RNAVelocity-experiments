@@ -1594,7 +1594,7 @@ README には、代表データの再実行の例を2つ書いた。
 | fastq（fastq2.7.11b-1） | STAR 2.7.11b、sra-tools 3.4.1、samtools 1.24、pigz 2.8 | 参照のインデックス、SRA → FASTQ、STARsolo |
 | velocyto（velocyto0.17.17-1） | Python 3.12.16、velocyto.py 0.17.17、numpy 1.26.4、scipy 1.13.1、scikit-learn 1.6.1、matplotlib 3.8.4 | プラナリアの論文結果の再現 |
 | seuratobject（seuratobject5.4.0-1） | R 4.4.3、SeuratObject 5.4.0、Matrix 1.7-5 | 著者の Seurat の rds からラベルと埋め込みを取り出す |
-| report（pandoc3.14-1） | pandoc 3.14、WeasyPrint 70.0、poppler 26.11.0、python-docx 1.2.0、Noto CJK | 報告書の PDF・Word（Mac で使い、ECR には置かない） |
+| report（pandoc3.14-2） | pandoc 3.14、WeasyPrint 70.0、poppler 26.11.0、python-docx 1.2.0、matplotlib-base 3.10.8、Noto CJK | 報告書の PDF・Word と概要図（Mac で使い、ECR には置かない） |
 
 - 土台のイメージは、5つとも mambaorg/micromamba 2.10.0-debian13-slim（ダイジェストで固定）。
 - scvelo イメージは、解析コードの修正のたびにタグの連番を上げた。conda の環境（パッケージの版）は scvelo0.3.4-1 から同じである（0.3.4-4 からは env.lock から入れる形）。どの run がどのタグで動いたかは、各 run の記録（run_info.json）に残る。

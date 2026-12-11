@@ -224,7 +224,7 @@ local/                   run の記録や一時ファイル（Git管理外にす
   - 中身：R 4.4.3、SeuratObject 5.4.0、Matrix 1.7-5、pigz 2.8（`seuratobject5.4.0-1`。conda 環境は env.lock から入れる。containers/seuratobject/README.md）。
   - 用途：本番の `seurat_labels`（著者の Seurat の rds からラベル・埋め込みを取り出すだけ。Seurat 本体の解析の関数は入れない）。
 - `report`（2026-12-03）
-  - 中身：pandoc 3.14、WeasyPrint 70.0、poppler 26.11.0、python-docx 1.2.0、Noto CJK（Debian の fonts-noto-cjk。版を指定）（`pandoc3.14-1`。containers/report/README.md）。
+  - 中身：pandoc 3.14、WeasyPrint 70.0、poppler 26.11.0、python-docx 1.2.0、matplotlib-base 3.10.8（概要図）、Noto CJK（Debian の fonts-noto-cjk。版を指定）（`pandoc3.14-2`。containers/report/README.md）。
   - 用途：報告書（docs/report/report.md）から PDF・Word を作る（`scripts/build_report.sh`）。解析の計算ではないので Mac で動かし、ECR には push しない（`scripts/build_push.sh report --build-only`）。
   - PDF は HTML を経由して WeasyPrint で作る（日本語の表の折り返しと図の置き方のため。理由は containers/report/README.md）。
 - `velocyto`

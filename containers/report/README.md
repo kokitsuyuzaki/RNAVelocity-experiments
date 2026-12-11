@@ -1,6 +1,7 @@
 # report イメージ
 
 報告書（`docs/report/report.md`）から PDF と Word（.docx）を作る（`scripts/build_report.sh`。docs/report/README.md）。
+報告書の概要図（日本語の文字が入る図。`scripts/report/fig_overview.py`）もこのイメージで描く。
 Mac の上で `docker run` して使う。HealthOmics では使わないので、ECR には push しない。
 
 ## 中身
@@ -10,11 +11,11 @@ Mac の上で `docker run` して使う。HealthOmics では使わないので�
 | ベースイメージ | `mambaorg/micromamba:2.10.0-debian13-slim@sha256:e1476182cd40eb1f7c0cfae4adec9bfd78f3d7f05c61368306abfdc8939c1198`（Docker Hub。他のイメージと同じ） |
 | プラットフォーム | linux/amd64（他のイメージと同じ。`scripts/build_push.sh` が linux/amd64 でビルドし、確かめる） |
 | 環境定義 | `env.yaml`（主なパッケージを `=` で固定。チャネル conda-forge） |
-| 展開済みの一覧 | `env.lock`（`micromamba env export --explicit --md5`。113 パッケージ）。Dockerfile はこの一覧から入れる。ビルドのたびに `scripts/build_push.sh` が照合する |
+| 展開済みの一覧 | `env.lock`（`micromamba env export --explicit --md5`。130 パッケージ）。Dockerfile はこの一覧から入れる。ビルドのたびに `scripts/build_push.sh` が照合する |
 | 日本語のフォント | Debian 13（trixie）の `fonts-noto-cjk`（版 `1:20240730+repack1-1` を指定）。Noto Sans CJK JP・Noto Serif CJK JP・Noto Sans Mono CJK JP。conda-forge に無いため apt で入れる。ビルドの最後に、conda の fontconfig から見えることを確かめる（見えなければビルドが止まる） |
 | OS のパッケージ | ビルドのときに `apt-get upgrade` で、ベースイメージの取得先の最新版にする（他のイメージと同じ）。フォント以外の版は固定されない |
 | ENTRYPOINT | 書かない（ベースイメージのものを継承）。`PATH` に `/opt/conda/bin` を入れてある |
-| タグ | `pandoc3.14-1`（`config/containers.yaml`。版は pandoc の版） |
+| タグ | `pandoc3.14-2`（`config/containers.yaml`。版は pandoc の版。`-1` に matplotlib などを足して `-2` にした。下の「版の履歴」） |
 | 大きさ | 約 0.85 GB |
 | ビルド時の Git のコミット | LABEL `org.opencontainers.image.revision` と環境変数 `RNAVELOCITY_REVISION` |
 
@@ -26,8 +27,18 @@ Mac の上で `docker run` して使う。HealthOmics では使わないので�
 | weasyprint | 70.0 | conda-forge | BSD-3-Clause | HTML → PDF（CSS の段組み・ページ番号・目次のページ番号） |
 | poppler | 26.11.0 | conda-forge | GPL-2.0-or-later | 出来上がりの確かめ（pdfinfo・pdffonts・pdfimages・pdftotext・pdftoppm） |
 | python-docx | 1.2.0 | conda-forge | MIT | Word の書式の見本（reference.docx）を作る、.docx の表・図の確かめ |
+| matplotlib-base | 3.10.8 | conda-forge | PSF ベース（Matplotlib License） | 報告書の概要図を描く（`scripts/report/fig_overview.py`）。版は scvelo イメージと同じ |
+| numpy | 2.3.5 | conda-forge | BSD-3-Clause | matplotlib が使う。版は scvelo イメージと同じ |
+| pyyaml | 6.0.3 | conda-forge | MIT | 概要図の材料（`config/datasets.yaml`）を読む。版は scvelo イメージと同じ |
 | python | 3.13 | conda-forge | Python-2.0 | 上の Python のパッケージを動かす |
 | fonts-noto-cjk | 1:20240730+repack1-1 | Debian trixie | SIL OFL 1.1 | 日本語のフォント |
+
+## 版の履歴
+
+| タグ | 日付 | 変えたこと |
+|---|---|---|
+| `pandoc3.14-1` | 2026-12-03 | 初版 |
+| `pandoc3.14-2` | 2026-12-11 | 報告書の概要図を描くために、matplotlib-base 3.10.8・numpy 2.3.5・pyyaml 6.0.3 を足した。日本語のフォント（Noto CJK）が入っているのはこのイメージだけなので、図もここで描く（scvelo イメージにはフォントが無い）。env.yaml の主な版は変えていないが、env.lock を解き直したので、固定していない依存先の一部が新しいビルドになった（pango 1.58.2 → 1.58.3、cairo・harfbuzz のビルド番号など） |
 
 ## ビルド
 

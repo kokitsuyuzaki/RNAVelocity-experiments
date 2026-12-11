@@ -30,6 +30,7 @@
 #   R 4.4.3、SeuratObject 5.4.0、pigz 2.8。conda 環境は env.lock から入れる。タグの版は SeuratObject の版。
 # pandoc3.14-1：報告書の PDF・Word を作る用（scripts/build_report.sh。containers/report/README.md）。pandoc 3.14、WeasyPrint 70.0、Noto CJK。
 #   Mac で使い、ECR には push しない（scripts/build_push.sh report --build-only）。タグの版は pandoc の版。
+# pandoc3.14-2：pandoc3.14-1 に、報告書の概要図（scripts/report/fig_overview.py）を描く matplotlib-base 3.10.8・numpy 2.3.5・pyyaml 6.0.3 を足した。
 # velocyto0.17.17-1：プラナリアの論文結果の再現用（docs/architecture.md 5節、8節の8）。velocyto.py 0.17.17 と、それが動く numpy 1.26.4・scipy 1.13.1 など。
 images:
   scvelo:
@@ -54,6 +55,6 @@ images:
     dockerfile: containers/seuratobject/Dockerfile
   report:
     repository: rnavelocity/report
-    tag: pandoc3.14-1
+    tag: pandoc3.14-2
     context: .
     dockerfile: containers/report/Dockerfile

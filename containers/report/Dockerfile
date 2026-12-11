@@ -1,6 +1,7 @@
 # report イメージ：報告書（docs/report/report.md）から PDF と Word（.docx）を作る（scripts/build_report.sh。containers/report/README.md）。
 # 中身：pandoc、WeasyPrint（HTML → PDF）、poppler（pdfinfo・pdftoppm。出来上がりの確認用）、python-docx（Word の書式の調整・確認用）、
 #   日本語のフォント Noto Sans CJK JP・Noto Serif CJK JP（Debian の fonts-noto-cjk）。
+#   報告書の概要図（scripts/report/fig_overview.py）を描く matplotlib（pandoc3.14-2 から）。
 # Mac の上で docker run して使う（HealthOmics では使わないので ECR には push しない。scripts/build_push.sh report --build-only でビルドする）。
 # ビルドのコンテキストはリポジトリ直下（.dockerignore で使うもの以外を除く）。REVISION（Git のコミット）は build_push.sh が渡す。
 # ベースイメージは他のイメージと同じもの（タグとダイジェストの両方で指定）。

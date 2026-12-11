@@ -74,7 +74,7 @@ aws sts get-caller-identity --profile <AWS_PROFILE>   # つながることを確
 | `fastq` | `fastq2.7.11b-1` | STAR 2.7.11b（STARsolo）、sra-tools（[containers/fastq/](containers/fastq/README.md)） |
 | `velocyto` | `velocyto0.17.17-1` | velocyto.py 0.17.17（プラナリアの論文結果の再現だけ。[containers/velocyto/](containers/velocyto/README.md)） |
 | `seuratobject` | `seuratobject5.4.0-1` | R・SeuratObject（著者の rds からラベルを取り出す。[containers/seuratobject/](containers/seuratobject/README.md)） |
-| `report` | `pandoc3.14-1` | pandoc・WeasyPrint・Noto CJK（報告書。手元だけで使い、push しない） |
+| `report` | `pandoc3.14-2` | pandoc・WeasyPrint・Noto CJK・matplotlib（報告書と概要図。手元だけで使い、push しない） |
 
 ```sh
 # ビルド（linux/amd64）→ env.lock の照合 → ECR のリポジトリの用意（無ければ作る。タグは上書き不可、
