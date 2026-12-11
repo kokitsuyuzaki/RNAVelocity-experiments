@@ -1,0 +1,59 @@
+# 解析用コンテナの一覧（docs/architecture.md 5節）
+# レジストリの URI は書かない。push 先は config/aws.env の ECR_REGISTRY と repository から組み立てる。
+# tag は「<主なツールの版>-<連番>」。ECR のタグは IMMUTABLE なので、作り直すときは連番を上げる。
+# scripts/build_push.sh はこのファイルを簡易に読む（1イメージ = 1ブロック、「キー: 値」の1行形式を守る）。
+# context はビルドのコンテキスト（リポジトリ直下からの相対パス）。scvelo は src/ を入れるため直下（.）にし、
+#   リポジトリ直下の .dockerignore で、使うディレクトリ以外を除く。
+# scvelo0.3.4-2：解析コード（src/rnavelocity）を追加した。conda 環境は 0.3.4-1 と同じ。
+# scvelo0.3.4-3：解析の流れ（src/rnavelocity/pipeline.py、io.py。docs/methods.md 2節）を追加した。conda 環境は 0.3.4-1 と同じ。
+# scvelo0.3.4-4：docs/architecture.md 12節の 1〜4・6〜8 を直した（図の題名を ASCII に、クラスタの色をクラスタ名で対応づけ・label_palette、
+#   latent time の始点 latent_time_root、OS のパッケージを apt-get upgrade で修正版に、/opt/conda/pkgs を消す）。
+#   conda 環境は env.lock から入れる形にした（0.3.4-1 と同じパッケージ。env.yaml から解き直すと依存パッケージの版が変わるため）。
+# scvelo0.3.4-5：B の to_anndata・qc・compare_published の解析コード（src/rnavelocity/starsolo.py。workflows/fastq_compare）を追加した。
+#   conda 環境と Dockerfile は 0.3.4-4 と同じ（A の pipeline.py も変えていない）。
+# scvelo0.3.4-6：B の velocity の入力を作る velocity_input（starsolo.py。workflows/fastq_velocity_input）を追加した。
+#   conda 環境と Dockerfile は 0.3.4-5 と同じ（A の pipeline.py も変えていない）。
+# scvelo0.3.4-7：velocity_input の X を STARsolo の spliced にした（--x-source。fastq_velocity_input 版2）。conda 環境と Dockerfile は 0.3.4-6 と同じ。
+# scvelo0.3.4-8：本番の velocity の入力 annotated_input（starsolo.py。workflows/fastq_annotated_input）を追加し、qc の --published を省けるようにした
+#   （fastq_compare 版3）。conda 環境と Dockerfile は 0.3.4-7 と同じ（A の pipeline.py も変えていない）。本番 GSE146736。
+# scvelo0.3.4-9：annotated_input が複数の試料の h5ad を細胞 ID の表（--cell-id-map）でまとめられるようにした（fastq_annotated_input 版3。GSE288441）。
+#   velocity_batch の評価に、色と latent time の順位相関（analysis.color_check。metrics.color_fraction_vs_time）を足した（無ければ計算しない）。
+#   conda 環境と Dockerfile は 0.3.4-8 と同じ。本番 GSE288441。
+# scvelo0.3.4-10：annotated_input の埋め込みの列を省けるようにした（--embedding-columns が空なら obsm に入れない。著者の埋め込みが無い GSE229578。
+#   velocity_batch で作り直す〔from: recompute〕）。fastq_annotated_input の WDL は版3のまま（空の配列を渡す）。conda 環境と Dockerfile は 0.3.4-9 と同じ。本番 GSE229578。
+# scvelo0.3.4-11：preprocess の近傍（sc.pp.neighbors）を sklearn の総当たりに固定した（transformer="sklearn"）。scanpy 1.11.5 は細胞が 8,192 以上で
+#   pynndescent に切り替わり、pynndescent 0.7.0 の csr_array に scipy 1.16.3 では getnnz が無く止まった（GSE229578、12,190 細胞）。
+#   8,192 未満ではこれまでと同じ計算の経路。conda 環境と Dockerfile は 0.3.4-10 と同じ。docs/architecture.md 12節。
+# fastq2.7.11b-1：B の参照の準備・SRA → FASTQ・STARsolo 用（docs/architecture.md 5節）。タグの版は STAR の版。
+#   sra-tools 3.4.1、STAR 2.7.11b、samtools 1.24、pigz 2.8。conda 環境は env.lock から入れる。
+# seuratobject5.4.0-1：本番の Seurat の rds からラベル・埋め込みを取り出す用（workflows/seurat_labels。本番 GSE146736）。
+#   R 4.4.3、SeuratObject 5.4.0、pigz 2.8。conda 環境は env.lock から入れる。タグの版は SeuratObject の版。
+# pandoc3.14-1：報告書の PDF・Word を作る用（scripts/build_report.sh。containers/report/README.md）。pandoc 3.14、WeasyPrint 70.0、Noto CJK。
+#   Mac で使い、ECR には push しない（scripts/build_push.sh report --build-only）。タグの版は pandoc の版。
+# velocyto0.17.17-1：プラナリアの論文結果の再現用（docs/architecture.md 5節、8節の8）。velocyto.py 0.17.17 と、それが動く numpy 1.26.4・scipy 1.13.1 など。
+images:
+  scvelo:
+    repository: rnavelocity/scvelo
+    tag: scvelo0.3.4-11
+    context: .
+    dockerfile: containers/scvelo/Dockerfile
+  velocyto:
+    repository: rnavelocity/velocyto
+    tag: velocyto0.17.17-1
+    context: .
+    dockerfile: containers/velocyto/Dockerfile
+  fastq:
+    repository: rnavelocity/fastq
+    tag: fastq2.7.11b-1
+    context: .
+    dockerfile: containers/fastq/Dockerfile
+  seuratobject:
+    repository: rnavelocity/seuratobject
+    tag: seuratobject5.4.0-1
+    context: .
+    dockerfile: containers/seuratobject/Dockerfile
+  report:
+    repository: rnavelocity/report
+    tag: pandoc3.14-1
+    context: .
+    dockerfile: containers/report/Dockerfile

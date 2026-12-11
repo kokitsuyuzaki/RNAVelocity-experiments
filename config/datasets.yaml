@@ -1,0 +1,1715 @@
+# 候補データ一覧（仕様書v2 別表の20件）
+#
+# 項目
+#   geo_id            : GEO のシリーズID
+#   category          : 1 = ヒト・マウス／単純, 2 = ヒト・マウス／複雑,
+#                       3 = その他の生物種／単純, 4 = その他の生物種／複雑
+#   species           : 生物種の学名
+#   species_common    : 生物種の通称
+#   target            : 主な対象（細胞・系譜・時点）
+#   velocity_in_paper : 論文での RNA Velocity の実施状況（done = 実行済み / not_confirmed = 実施未確認）
+#   role              : practice_candidate = 再現の練習候補（実行済み）/ main_candidate = 本番候補（実施未確認）
+#   notes             : 別表の備考・補足
+#
+# 練習データの選定（role が practice_candidate のデータに書く。2026-11-05）
+#   selected_practice : true = 練習に使う / false = 練習に使わない
+#   practice_mode     : 練習の種類のリスト（selected_practice が true のとき必須）
+#                       downstream = 解析済みファイルから scVelo 等で再現する（A：下流の再現）
+#                       fastq      = FASTQ から spliced/unspliced を作り、公開ファイルと突き合わせる（B：FASTQからの処理）
+#
+# 後で追記する項目（未確定のうちは null または空のリスト）
+#   scope             : 使用範囲（絞り込んだ時点・細胞型・細胞数、変更した条件）
+#   source_url        : 入力データの入手先（論文の補足資料、GEO の補足ファイルなど）
+#   files             : 入手先のファイルの一覧。各要素に name, url, mode, sha256 を書く
+#                       （mode は practice_mode と同じ値。downstream = A の解析済みファイル、fastq = B の FASTQ・SRA。
+#                         scripts/fetch_inputs.sh は mode が downstream のファイルだけを取得する）
+#                       （sha256 は取得時に記録する。未取得のうちは null）
+#                       （S3 の保存先は config/aws.env の S3_BUCKET を基準に、相対パスで書く）
+#   downstream_input  : A（下流の再現）の run の入力の組み立て方（scripts/make_run_inputs.py が読む）
+#                       matrix             : spliced/unspliced の入ったファイル（files の name。h5ad / loom / loom.gz）
+#                       annotation         : 細胞の注釈CSV（files の name。無ければ null）
+#                       annotation_cell_id : 注釈CSVの細胞IDの列（無ければ null）
+#                       cell_id_slice      : matrix の細胞ID（loom の CellID など）から切り出す範囲 [開始, 終了]（Python の x[開始:終了]。不要なら []）
+#                       label_column       : 細胞型ラベルの列（matrix の obs か注釈CSV の列）
+#   practice_b_input  : 練習 B の velocity の入力（FASTQ から作ったカウントに、公開ファイルの細胞・ラベル・埋め込みを付けた h5ad）。
+#                       name（<GEO_ID>_<名前>）、matrix（<name>.h5ad）、obsm_keys、sha256、size。
+#                       scripts/make_run_inputs.py の fastq_velocity_input と velocity_batch --practice-b が読む
+#   expected_transitions : 既知の分化方向（docs/architecture.md 8節の7。selected_practice が true のデータには必須）
+#                       label_column : 組のクラスタ名が入っている列（downstream_input の label_column と同じ）
+#                       pairs        : [起点のクラスタ, 終点のクラスタ] の組の一覧（クラスタ名はデータの綴りのまま）
+#                       source       : 出典（論文の図、チュートリアル、ノートブック）
+#                       notes        : 補足（モデルによって向きが変わる組など。無ければ null）
+#                       caution      : 解釈に注意が要る組（無ければ省略）。各要素は pair（pairs の1組）と reason。
+#                                      評価の出力（metrics.json）の組に印（caution: true と理由）が付く
+#   analysis          : A の解析条件（docs/methods.md 2節。selected_practice が true で practice_mode に downstream を含むデータには必須）
+#                       preprocess        : min_shared_counts, n_top_genes, n_pcs, n_neighbors（正の整数）
+#                       preprocess_source : 前処理の条件の出典
+#                       subset            : 絞り込み（無ければ null）。column（列名）と values（残すクラスタ名）
+#                       embeddings        : 使う埋め込みの一覧。各要素は basis（名前。obsm の X_<basis> になる）、
+#                                           from（obsm = matrix の obsm[key] / annotation = 注釈CSV の columns の2列 /
+#                                           recompute = 前処理の後に作り直す。umap のみ）、role（primary = 論文と比べる図と
+#                                           CBDir の主な値 / reference = 参考）。primary はちょうど1つ
+#                       embeddings_source : 埋め込みの選び方の理由・出典
+#                       label_color_column: クラスタの色の列（注釈CSV の列。無ければ null）
+#                       label_palette     : クラスタの色の選び方（docs/methods.md 2.1）。data = label_color_column の列、無ければ
+#                                           matrix（h5ad）の uns の色をクラスタ名で対応づけて使う / scanpy = scanpy の既定のパレット
+#                                           （データの色が見分けにくいとき）
+#                       latent_time_root  : 動的モデルの latent time の始点にするクラスタ（クラスタ名）。null なら scVelo の自動推定
+
+datasets:
+  # ① ヒト・マウスの比較的単純な系
+  - geo_id: GSE132188
+    category: 1
+    species: Mus musculus
+    species_common: マウス
+    target: 膵内分泌前駆細胞 → α・β・δ・ε細胞
+    velocity_in_paper: done
+    role: practice_candidate
+    selected_practice: true
+    practice_mode: [downstream, fastq]
+    notes: scVelo 公式例あり
+    scope: A（下流の再現）：scVelo 版 endocrinogenesis_day15.h5ad（E15.5、3,696細胞）／B（FASTQからの処理）：E15.5 の SRR9201794（10x 3' v2、FASTQ 約67.4GB）から spliced/unspliced を作り、scVelo 版 h5ad と突き合わせる
+    source_url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE132188
+    files:
+      # A：scVelo 版（scv.datasets.pancreas が読むファイル）
+      - name: endocrinogenesis_day15.h5ad
+        url: https://github.com/theislab/scvelo_notebooks/raw/master/data/Pancreas/endocrinogenesis_day15.h5ad
+        mode: downstream
+        sha256: 9e3e459eca00ba06b496ec80def32941b5b2889918720e3e7aa6ffb811fbe7c6
+      # B：E15.5（GSM3852755 / SRX5973211 / SRR9201794）の FASTQ。url は ENA の同名のファイル（参考。取得はしていない）
+      # 使うのは、下の SRA を workflows/sra_to_fastq（版1）で変換したもの（source: sra_to_fastq）。ENA のファイルとは中身
+      # （見出し行など）が違う可能性があるので、sha256 などは自分で変換したものの値。
+      # 置き場所：s3://<S3_BUCKET>/raw/fastq/SRR9201794/<name>（run の出力から S3→S3 で写した。2026-11-20）
+      # - size・sha256：run の集計（SRR9201794.read_stats.tsv の r1/r2_fastq_gz_bytes・_sha256）。S3 のメタデータ（x-amz-meta-sha256）にも入れた
+      # - s3_checksum_crc64nvme：コピー先の値（FULL_OBJECT）。コピー元（run の出力）の値・大きさと一致した
+      # - 再生成：docs/workflows.md の「B の SRA → FASTQ」（copy_sra.sh → sra_to_fastq）。run ID は作業記録を参照
+      # 東京の S3 の写し（raw/fastq/SRR9201794/）は、練習 B の判定（完了）の後に削除した（2026-11-21、s3_deleted）。
+      # 必要なら sra_to_fastq で作り直せる（SRA の写しも削除済みなので、先に scripts/copy_sra.sh SRR9201794 で写し直す）。
+      # 作り直したら、sha256・size・s3_checksum_crc64nvme を照合し、s3_deleted を消す（make_run_inputs.py fastq_counts は s3_deleted があると止まる）
+      - name: SRR9201794_1.fastq.gz
+        url: https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR920/004/SRR9201794/SRR9201794_1.fastq.gz
+        mode: fastq
+        source: sra_to_fastq
+        sha256: 05b6ad9a9d71bea2d912871dd9c6ef077278974bb75372ff25f97f0c27e00dc2
+        size: 12636806591
+        s3_checksum_crc64nvme: "JIVhVccoS4U="
+        s3_deleted: "2026-11-21"             # 練習 B の判定の後に削除。必要なら sra_to_fastq で作り直せる
+      - name: SRR9201794_2.fastq.gz
+        url: https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR920/004/SRR9201794/SRR9201794_2.fastq.gz
+        mode: fastq
+        source: sra_to_fastq
+        sha256: 434be9b53db44fd5a1f484580d6c2b0abb82128995eca218d76c426b2b40fe44
+        size: 60319605299
+        s3_checksum_crc64nvme: "Zvot0cJZFN0="
+        s3_deleted: "2026-11-21"             # 練習 B の判定の後に削除。必要なら sra_to_fastq で作り直せる
+      # B：同じ run の SRA 形式（AWS の公開データ。FASTQ への展開に sra-tools が必要）
+      # scripts/copy_sra.sh で s3://<S3_BUCKET>/raw/sra/SRR9201794/SRR9201794 に写した（S3→S3。2026-11-19）。
+      # sha256 は取っていない（50 GB を手元に落とさないため）。代わりに、大きさとコピー先の CRC64NVME（ファイル全体の値）を記録する
+      # 東京の S3 の写しは、FASTQ に変換済みのため削除した（2026-11-20、s3_deleted）。必要なら scripts/copy_sra.sh SRR9201794 で
+      # 写し直せる（写し直したら、照合の後に s3_deleted を消す。make_run_inputs.py sra_to_fastq は s3_deleted があると止まる）
+      - name: SRR9201794
+        url: https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR9201794/SRR9201794
+        mode: fastq
+        sha256: null
+        size: 50016601895
+        s3_checksum_crc64nvme: "FLnrniiwZSc="  # コピー先の値（FULL_OBJECT）。コピー元には CRC64NVME が無く、大きさで照合した
+        s3_deleted: "2026-11-20"             # FASTQ に変換済みのため削除。必要なら scripts/copy_sra.sh で写し直せる
+    downstream_input:
+      matrix: endocrinogenesis_day15.h5ad
+      annotation: null
+      annotation_cell_id: null
+      cell_id_slice: []
+      label_column: clusters
+    # B の SRA → FASTQ（workflows/sra_to_fastq。scripts/make_run_inputs.py sra_to_fastq が読む）と、
+    # FASTQ → STARsolo（workflows/fastq_counts。make_run_inputs.py fastq_counts が r1_file 以下を読む）
+    # 読みの構成は 2026-11-19 に SRR9201794 の先頭 5,000 spot で確かめた（vdb-dump・fastq-dump。練習 B の SRA → FASTQ）：
+    # R1 26 bp・R2 151 bp、READ_TYPE は2本とも BIOLOGICAL。塩基数 98,439,383,316 = spot 数 × 177（26 + 151）
+    fastq_input:
+      sra_file: SRR9201794          # files の name（mode: fastq）。run の名前（出力のファイル名の先頭）にも使う
+      expected_spots: 556154708     # ENA の read_count（docs/survey/practice_candidates.md 6.1）
+      read_lengths: [26, 151]       # R1（細胞バーコード 16 ＋ UMI 10。10x v2）、R2（cDNA）
+      r1_file: SRR9201794_1.fastq.gz  # files の name（mode: fastq、source: sra_to_fastq）。s3://<S3_BUCKET>/raw/fastq/<sra_file>/<name>
+      r2_file: SRR9201794_2.fastq.gz
+      reference: ensembl84          # config/references.yaml のキー（star_index を持つもの）
+      chemistry: 10x_v2             # config/chemistries.yaml のキー
+      expected_cells: 10000         # 想定細胞数（fastq_counts の cell_filter で CellRanger2.2 の判定をやり直す。受託者の指定）
+    # 練習 B の velocity の入力：fastq_compare の想定 expected_cells の h5ad から、公開 h5ad と同じ 3,696細胞・
+    # 27,998遺伝子を取り出し、公開 h5ad の clusters・X_umap・色を付けたもの（workflows/fastq_velocity_input）。
+    # X = STARsolo の spliced（公開 h5ad の X が spliced と同じため）、layers = STARsolo の spliced・unspliced・ambiguous・gene（Gene）。前処理の条件・expected_transitions は A と同じものを使う。
+    # 置き場所：s3://<S3_BUCKET>/inputs/<name>/<matrix>（fastq_velocity_input の run の出力から S3→S3 で写す）
+    # sha256・size は fastq_velocity_input の記録（<name>.velocity_input.json の h5ad_sha256・h5ad_size）と、写した後の S3 の値の照合の後に書く
+    # 2026-11-21：fastq_velocity_input 版2（X = spliced）の出力を写した。大きさと CRC64NVME（FULL_OBJECT）はコピー元と一致。
+    # sha256 は S3 のメタデータ（x-amz-meta-sha256）にも入れた。run ID は作業記録を参照
+    practice_b_input:
+      name: GSE132188_B             # velocity_batch の DatasetSpec の geo_id（出力のファイル名・図の題）。A と区別する
+      matrix: GSE132188_B.h5ad
+      obsm_keys: [X_umap]           # 公開 h5ad から写す埋め込み（analysis.embeddings の obsm の key と同じ）
+      sha256: f850890929483c66f075511449bb613ba8b62c395174cab105e0cdd2b689a526
+      size: 140380498
+      s3_checksum_crc64nvme: "JFuowEZf3wA="
+    expected_transitions:
+      label_column: clusters
+      pairs:
+        - [Ductal, Ngn3 low EP]
+        - [Ngn3 low EP, Ngn3 high EP]
+        - [Ngn3 high EP, Pre-endocrine]
+        - [Pre-endocrine, Alpha]
+        - [Pre-endocrine, Beta]
+        - [Pre-endocrine, Delta]
+        - [Pre-endocrine, Epsilon]
+      source: scVelo チュートリアル（RNA velocity basics、Pancreas：https://scvelo.readthedocs.io/en/stable/VelocityBasics.html ）。docs/survey/practice_candidates.md の「既知の方向」
+      notes: |-
+        Ductal には細胞周期のループがあり、Ductal の内部の流れは評価の対象にしない
+        チュートリアルでは、Beta 細胞は途中段階、Alpha 細胞は終点に近いと説明されている
+    analysis:
+      preprocess:
+        min_shared_counts: 20
+        n_top_genes: 2000
+        n_pcs: 30
+        n_neighbors: 30
+      preprocess_source: scVelo チュートリアル（theislab/scvelo_notebooks の VelocityBasics.ipynb・DynamicalModeling.ipynb、コミット 2425e7f）の filter_and_normalize(min_shared_counts=20, n_top_genes=2000) と moments(n_pcs=30, n_neighbors=30)
+      subset: null
+      embeddings:
+        - basis: umap
+          from: obsm
+          key: X_umap
+          role: primary
+      embeddings_source: h5ad に入っている X_umap（チュートリアルの図と同じ）
+      label_color_column: null
+      # h5ad の uns の色（チュートリアルの図と同じ色）を、クラスタ名で対応づけて使う
+      label_palette: data
+      latent_time_root: null
+
+  - geo_id: GSE95315
+    category: 1
+    species: Mus musculus
+    species_common: マウス
+    target: 海馬歯状回 神経幹・前駆細胞 → 顆粒細胞
+    velocity_in_paper: done
+    role: practice_candidate
+    selected_practice: true
+    practice_mode: [downstream]
+    notes: |-
+      scVelo・velocyto で実行済み
+      調査で確認した事実（2026-11-05）：scVelo の例題データ（scv.datasets.dentategyrus、10X43_1.h5ad）は GSE95315 のうち 10X43_1 のラン（P12・P35）だけで、10X46_1（P16・P24）は含まない。velocyto 論文（La Manno 2018）の歯状回データ（DentateGyrus.loom、P0・P5）は別シリーズの GSE104323 由来。詳細は docs/survey/practice_candidates.md
+    scope: A（下流の再現）：scVelo 版 10X43_1.h5ad（10X43_1 のラン、P12・P35、2,930細胞）。10X46_1（P16・P24）は使わない
+    source_url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE95315
+    files:
+      # A：scVelo 版（scv.datasets.dentategyrus が読むファイル）
+      - name: 10X43_1.h5ad
+        url: https://github.com/theislab/scvelo_notebooks/raw/master/data/DentateGyrus/10X43_1.h5ad
+        mode: downstream
+        sha256: 6fbf1ec64e0fba6d18d14bc342b3ba2aab8133972c1e50cb2cb717d4cc336871
+    downstream_input:
+      matrix: 10X43_1.h5ad
+      annotation: null
+      annotation_cell_id: null
+      cell_id_slice: []
+      label_column: clusters
+    expected_transitions:
+      label_column: clusters
+      pairs:
+        - [nIPC, Neuroblast]
+        - [Neuroblast, Granule immature]
+        - [Granule immature, Granule mature]
+        - [OPC, OL]
+      caution:
+        - pair: [OPC, OL]
+          reason: 定常状態モデルでは OPC が OL から離れる向きになると報告されている（scVelo 論文 Fig. 2a）。動的モデルと比べて解釈する
+      source: scVelo 論文（Bergen et al. 2020、bioRxiv 版 Fig. 2a：https://www.biorxiv.org/content/10.1101/820936v1.full 。2026-11-13 に確認）。docs/survey/practice_candidates.md の「既知の方向」
+      notes: |-
+        OPC → OL：論文 Fig. 2a では、動的モデルは OPC から OL へ向かうが、定常状態モデルは OPC を OL から離れる向きに示す（"points OPCs away from OLs"）。定常状態モデルで逆向きになっても、この組では想定内として記録する
+        Cajal Retzius：組には入れない。論文では、動的モデルは終末（速度ほぼゼロ）とし、定常状態モデルは誤って大きな速度を出す（"erroneously assigns high velocities"）とされている
+        Granule mature の内部にも余分な流れが出ることを、論文の著者自身が書いている
+        scVelo のチュートリアル（DentateGyrus.ipynb）には、この向きについての記述は無い（2026-11-11 に確認）
+    analysis:
+      preprocess:
+        min_shared_counts: 30
+        n_top_genes: 2000
+        n_pcs: 30
+        n_neighbors: 30
+      preprocess_source: scVelo チュートリアル（theislab/scvelo_notebooks の DentateGyrus.ipynb、コミット 2425e7f）の filter_and_normalize(min_shared_counts=30, n_top_genes=2000) と moments(n_pcs=30, n_neighbors=30)
+      subset: null
+      embeddings:
+        - basis: umap
+          from: obsm
+          key: X_umap
+          role: primary
+      embeddings_source: h5ad に入っている X_umap（チュートリアルの図と同じ）
+      label_color_column: null
+      # h5ad の uns の色（チュートリアルの図と同じ色）を、クラスタ名で対応づけて使う
+      label_palette: data
+      latent_time_root: null
+
+  - geo_id: GSE52529
+    category: 1
+    species: Homo sapiens
+    species_common: ヒト
+    target: 骨格筋 筋芽細胞 → 筋分化（採取時点あり）
+    velocity_in_paper: done
+    role: practice_candidate
+    selected_practice: false
+    notes: |-
+      後続研究で scVelo
+      調査で確認した事実（2026-11-05）：GSE52529 に RNA Velocity を適用した後続研究、公開コード、spliced/unspliced のファイルは確認できなかった（未確認）。近い例は PseudoGA（NAR 2021）が scVelo を比較対象に挙げたものだが、実行方法とデータは公開されていない。詳細は docs/survey/practice_candidates.md
+      練習に不採用（2026-11-05）。全長型（SMART-seq 系）データの例として、本番候補に回せるかを後で検討する
+    scope: null
+    source_url: null
+    files: []
+
+  - geo_id: GSE75478
+    category: 1
+    species: Homo sapiens
+    species_common: ヒト
+    target: 骨髄の造血幹・前駆細胞
+    velocity_in_paper: not_confirmed
+    role: main_candidate
+    notes: 初回は赤血球系などに絞る
+    scope: null
+    source_url: null
+    files: []
+
+  - geo_id: GSE98664
+    category: 1
+    species: Mus musculus
+    species_common: マウス
+    target: ES細胞 → 原始内胚葉（0〜72時間）
+    velocity_in_paper: not_confirmed
+    role: main_candidate
+    selected_main: true
+    notes: |-
+      RamDA-seq（ランダムプライミングの total RNA、1細胞 = 1 run、片側 76 bp〔著者が fastq-mcf で切った後。35〜76 bp〕、UMI 無し、Nextera XT で鎖の区別無し）。NextSeq 500
+      論文：Hayashi T ほか、Nat Commun 2018;9:619（doi:10.1038/s41467-018-02866-0、https://pmc.ncbi.nlm.nih.gov/articles/PMC5809388/ ）。Gata6-GR を持つ ES 細胞（5G6GR）を
+      デキサメタゾンで原始内胚葉（PrE）へ誘導し、0・12・24・48・72 h に採取。論文では RNA velocity をしていない（diffusion map の DC1 を擬似時間にしている）。
+      準備の記録：docs/reports/GSE98664/summary.md（run と細胞・時点の対応、読みの構成、SmartSeq モードで Velocyto が出ないこと、案 A）
+    scope: >-
+      本番（①）：時間経過の 456 run のうち、著者の TPM の表（GEO の補足ファイル GSE98664_tpm_sailfish_mergedGTF_RamDA_mESC_differentiation_time_course.txt.gz）の
+      421 細胞（0h 90・12h 68・24h 90・48h 82・72h 91。除いた 35 細胞は 0h 2・12h 23・24h 3・48h 5・72h 2。論文の外れ値の除き方によるものと考えられる）。
+      STARsolo の SmartSeq モードは Velocyto を数えられないので、細胞ごとの仮のバーコードと読みごとの仮の UMI で 10x の形にして CB_UMI_Simple で数える
+      （鎖の区別無し・読みの数。PCR の重複も数える。2026-11-29 受託者判断）。参照は練習 B の Ensembl 84（3 つの biotype、sjdbOverhang 150）を使い回す。
+      細胞周期（277 細胞）・C1-RamDA-seq・batch effect（384 細胞）のデータは使わない
+    source_url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE98664
+    files:
+      # 細胞の表（config/cells/GSE98664_TC.cells.tsv）から作った許可リストと注釈 CSV（scripts/gse98664_cells.py）。S3 の inputs/GSE98664/ に置く
+      - name: GSE98664_TC.barcodes.tsv
+        url: null
+        mode: labels
+        source: scripts/gse98664_cells.py
+        sha256: dcd142dc5f76fa779d9cf6402845f320cb9ec971d8bdc7f6ae783421496698db
+        size: 7157
+      - name: GSE98664_TC.annotation.csv
+        url: null
+        mode: labels
+        source: scripts/gse98664_cells.py
+        sha256: 6b397919668d24beb452552aa80a0903b0b3a797dde2393cd10939f900c5c109
+        size: 27323
+      # 時点ごとに数える（fastq_input.count_by_group）ための時点ごとの許可リストと、まとめるときの試料・バーコード → 細胞 ID の表
+      # （2026-11-29 受託者判断。scripts/gse98664_cells.py）
+      - {name: GSE98664_TC_00h.barcodes.tsv, url: null, mode: labels, source: scripts/gse98664_cells.py, sha256: e741befe1ae53e9b3f6b409b4ca09d9223cbc9e892d8e4cd042a16047c3e673f, size: 1530}
+      - {name: GSE98664_TC_12h.barcodes.tsv, url: null, mode: labels, source: scripts/gse98664_cells.py, sha256: fa353d751eed3e73c31c4f19cfdebb82f569d99bc8e224840d6087acb4084517, size: 1156}
+      - {name: GSE98664_TC_24h.barcodes.tsv, url: null, mode: labels, source: scripts/gse98664_cells.py, sha256: 6aec4f55625b982defd2dbd03148cbd7d1132540ffd9eaadf953ad0870170f5e, size: 1530}
+      - {name: GSE98664_TC_48h.barcodes.tsv, url: null, mode: labels, source: scripts/gse98664_cells.py, sha256: c8acbabea2aebeb10706c0d4b934e2608ab39cf582e3c16383e655f9cf581e41, size: 1394}
+      - {name: GSE98664_TC_72h.barcodes.tsv, url: null, mode: labels, source: scripts/gse98664_cells.py, sha256: 607ebfc32b68a6b5cd3ef74895b13b94f78dccf77b3b4cadfe22a62fb7052780, size: 1547}
+      - {name: GSE98664_TC.cell_id_map.tsv, url: null, mode: labels, source: scripts/gse98664_cells.py, sha256: 681b4a022639aac09fd37b59f4017923910c0a8837a7f466012876dcd7d551bb, size: 21925}
+      # SRA（421 run、1細胞 1 run）の大きさと写しの CRC64NVME は、細胞の表の sra_size・sra_crc64nvme に記録する（ここには書かない）。
+      # 2026-11-29 に scripts/copy_sra.sh --record で 419 run（54.1 GB）を raw/sra/ に写し、大きさを照合した（コピー元に CRC64NVME は無い）。
+      # SRR5516740（00h_E09）・SRR5517136（72h_H05）は公開の S3（sra-pub-run-odp）に SRA が無く、登録者の FASTQ（sra-pub-src-1 の
+      # <細胞 ID>.fastq.gz.1。読みは他の細胞と同じく切った後の 35〜76 bp）を raw/fastq_src/<SRR>/<SRR>.fastq.gz に写した（表の input_format: fastq_gz）
+      # 組（時点）ごとの R1（仮のバーコード 16 ＋ 仮の UMI 12）・R2（cDNA）。sra_cells_to_fastq 版2 の出力を 2026-11-29 に raw/fastq/GSE98664_TC/ に
+      # S3→S3 で写した（大きさと CRC64NVME は run の出力と一致。sha256 は run の集計 group_stats.tsv）。読みの数の合計 2,004,190,485（ENA の read_count の合計と一致）
+      # 判定（解析完了）の後に、この10本と run の出力の R1・R2 を S3 から削除した（2026-11-30、s3_deleted）。作り直すときは sra_cells_to_fastq 版2
+      # （40 分、約 2.3 USD。先に SRA を写し直す）で作り、sha256・size・CRC64NVME を照合してから s3_deleted を消す
+      - {name: GSE98664_TC_00h_R1.fastq.gz, url: null, mode: fastq, source: sra_cells_to_fastq, sha256: a6c7435dc68a5d57b7c306528f2a60b68d5e285f2607394b820f2342c0b50b91, size: 2311619696, s3_checksum_crc64nvme: "E5sXWmWSZyU=", s3_deleted: "2026-11-30"}
+      - {name: GSE98664_TC_00h_R2.fastq.gz, url: null, mode: fastq, source: sra_cells_to_fastq, sha256: 95d99ea009a99c64281ede1465d4828c288bd18cb3ba92cb86ad9c843437d1d6, size: 13094756377, s3_checksum_crc64nvme: "SUkdsef2a94=", s3_deleted: "2026-11-30"}
+      - {name: GSE98664_TC_12h_R1.fastq.gz, url: null, mode: fastq, source: sra_cells_to_fastq, sha256: 5c369d39b5a7124775553b93b5cafc202c1af22a9e946d3fc7d6ed1d40d28877, size: 1858952505, s3_checksum_crc64nvme: "d0JEpkuooWo=", s3_deleted: "2026-11-30"}
+      - {name: GSE98664_TC_12h_R2.fastq.gz, url: null, mode: fastq, source: sra_cells_to_fastq, sha256: 53fc2984384b1184c5066ddca517f7990928bdd37b8a387f4a5dad250f92180e, size: 10630015118, s3_checksum_crc64nvme: "YdWetOZMh00=", s3_deleted: "2026-11-30"}
+      - {name: GSE98664_TC_24h_R1.fastq.gz, url: null, mode: fastq, source: sra_cells_to_fastq, sha256: e38e6c48d0d652caaaa055bc2133a7d47f6925bb8fd49a237393dff1b9669de2, size: 2493800433, s3_checksum_crc64nvme: "rEEZ/CXo89g=", s3_deleted: "2026-11-30"}
+      - {name: GSE98664_TC_24h_R2.fastq.gz, url: null, mode: fastq, source: sra_cells_to_fastq, sha256: 75ff89c7c1c30625741f8ca172b5a0a0df7428112b183cd6b17b7f70f063a615, size: 14879546541, s3_checksum_crc64nvme: "JIXHBaFOVCQ=", s3_deleted: "2026-11-30"}
+      - {name: GSE98664_TC_48h_R1.fastq.gz, url: null, mode: fastq, source: sra_cells_to_fastq, sha256: 00ecd3851860858daacbe5ceafce40fcd9e0cdcd2d33a5aeff0e47ef62b1560d, size: 2371749729, s3_checksum_crc64nvme: "dYg6eC8Az3Y=", s3_deleted: "2026-11-30"}
+      - {name: GSE98664_TC_48h_R2.fastq.gz, url: null, mode: fastq, source: sra_cells_to_fastq, sha256: 6a6c844c9a45d5b50585d46a74604752517fd590e054e3435a37f885fdd82572, size: 14050284879, s3_checksum_crc64nvme: "b5/49dgkRZM=", s3_deleted: "2026-11-30"}
+      - {name: GSE98664_TC_72h_R1.fastq.gz, url: null, mode: fastq, source: sra_cells_to_fastq, sha256: 00349ea3dd78eaaf3c93249af469118f3aac85b4ca2a52eb1fe650daf8493dd3, size: 2380917035, s3_checksum_crc64nvme: "mXMDRkcHcsk=", s3_deleted: "2026-11-30"}
+      - {name: GSE98664_TC_72h_R2.fastq.gz, url: null, mode: fastq, source: sra_cells_to_fastq, sha256: c0039dfbd06e4c78f3ee569b4cd553a02e6ff5f6285d91818bae57afb5242c97, size: 13997150783, s3_checksum_crc64nvme: "GrWlfLLFChE=", s3_deleted: "2026-11-30"}
+    fastq_input:
+      layout: cells_pseudo10x
+      sample_id: GSE98664_TC
+      cell_table: config/cells/GSE98664_TC.cells.tsv
+      # raw/sra/ の 419 run（54.1 GB）と raw/fastq_src/ の2細胞の FASTQ（0.38 GB）を、判定の後に S3 から削除した日。
+      # make_run_inputs.py sra_cells_to_fastq は、これがあると止まる。写し直して細胞の表の大きさ・CRC64NVME と照合してから消す
+      sra_deleted: "2026-11-30"
+      # R1 = 仮の細胞バーコード 16 ＋ 仮の UMI 12、R2 = cDNA（最長 76。長さは読みにより違う）
+      read_lengths: [28, 76]
+      r1_read: 1
+      r2_read: 2
+      reference: ensembl84
+      chemistry: pseudo10x_smartseq_unstranded
+      # 時点ごとに fastq_counts・fastq_compare を流す（--sample GSE98664_TC_<時点>。並べて5つの run）。5時点まとめて1回で流した run は、
+      # STARsolo の集計（Solo counting）が6時間を超えても終わらず止めた（2026-11-29。docs/architecture.md 12節の21）。
+      # 組ごとの expected_cells は著者の細胞の数、barcodes はその時点の仮のバーコード（許可リストと細胞の組の両方）
+      count_by_group: true
+      cell_set:
+        label: author_cells
+      # 組 = 時点（sra_cells_to_fastq の組ごとの R1・R2。s3://<S3_BUCKET>/raw/fastq/GSE98664_TC/ に写す）
+      groups:
+        - {group_id: 00h, r1_file: GSE98664_TC_00h_R1.fastq.gz, r2_file: GSE98664_TC_00h_R2.fastq.gz, expected_cells: 90, barcodes: GSE98664_TC_00h.barcodes.tsv}
+        - {group_id: 12h, r1_file: GSE98664_TC_12h_R1.fastq.gz, r2_file: GSE98664_TC_12h_R2.fastq.gz, expected_cells: 68, barcodes: GSE98664_TC_12h.barcodes.tsv}
+        - {group_id: 24h, r1_file: GSE98664_TC_24h_R1.fastq.gz, r2_file: GSE98664_TC_24h_R2.fastq.gz, expected_cells: 90, barcodes: GSE98664_TC_24h.barcodes.tsv}
+        - {group_id: 48h, r1_file: GSE98664_TC_48h_R1.fastq.gz, r2_file: GSE98664_TC_48h_R2.fastq.gz, expected_cells: 82, barcodes: GSE98664_TC_48h.barcodes.tsv}
+        - {group_id: 72h, r1_file: GSE98664_TC_72h_R1.fastq.gz, r2_file: GSE98664_TC_72h_R2.fastq.gz, expected_cells: 91, barcodes: GSE98664_TC_72h.barcodes.tsv}
+    # velocity の入力（workflows/fastq_annotated_input 版3）：時点ごとの STARsolo の h5ad を、試料・バーコード → 細胞 ID の表（cell_id_map）で
+    # 細胞名を元の細胞 ID（cell_name。例：RamDA_mESC_00h_A04）にしてまとめ、注釈 CSV の cell_name と対応づける。
+    # 著者の埋め込みは公開されていない（論文の Fig. 3a は diffusion map）ので、UMAP は velocity_batch で作り直す
+    main_input:
+      name: GSE98664_TC
+      matrix: GSE98664_TC.h5ad
+      annotation: GSE98664_TC.annotation.csv
+      cell_id_column: cell_name
+      cell_id_map: GSE98664_TC.cell_id_map.tsv
+      cell_id_map_column: cell_name
+      label_column: time
+      color_column: null
+      # fastq_annotated_input 版3の出力（時点ごとの STARsolo の5試料 00h 90・12h 68・24h 90・48h 82・72h 91 をまとめて細胞名を元の細胞 ID に。
+      # 遺伝子 27,998、X = spliced）。2026-11-30 に run の出力から s3://<S3_BUCKET>/inputs/GSE98664_TC/ に S3→S3 で写し、
+      # 大きさと sha256 が <name>.annotated_input.json と一致（CRC64NVME も run の出力と一致）。著者の 421 細胞は全て STARsolo の組にあった（n_missing_in_starsolo 0）
+      sha256: db5176a6e8d80efe5fa89a773c45132e803a447ab5e2aca07e766898f6669ffa
+      size: 76568398
+    analysis:
+      preprocess:
+        min_shared_counts: 20
+        n_top_genes: 2000
+        n_pcs: 30
+        n_neighbors: 30
+      preprocess_source: 論文では velocity をしていないため、A（GSE132188）と同じ scVelo チュートリアルの条件（他の本番と同じ）。細胞が 421 と少ないが、条件は変えない
+      subset: null
+      embeddings:
+        - basis: umap
+          from: recompute
+          role: primary
+      embeddings_source: 著者の diffusion map の座標は公開されていない（GEO・論文の補足に見当たらない）ので、scVelo の前処理の近傍のグラフから UMAP を作り直す。
+        作り直した埋め込みの上の CBDir は参考扱い（GSE229578 と同じ）
+      label_color_column: null
+      label_palette: scanpy
+      latent_time_root: 00h
+    expected_transitions:
+      label_column: time
+      pairs:
+        - [00h, 12h]
+        - [12h, 24h]
+        - [24h, 48h]
+        - [48h, 72h]
+      source: Hayashi 2018（Nat Commun）の Methods「Analyses of time-series data」（diffusion map の DC1 を擬似時間とした）と Fig. 3a（時点で色分けした diffusion map）。
+        時点の順に ES → PrE へ進む。ラベルは採取の時点で、細胞型ではない
+      notes: |-
+        Results に「Diffusion map analysis revealed variability within cells even at the same time points」とあり、同じ時点の中のばらつきが大きい。
+        時点の組は、細胞の状態の順ではなく採取の順なので、隣の時点と重なる細胞があっても不自然ではない。
+        マーカー（向きを見る補助）：ES は Nanog・Pou5f1・Zfp42・Sox2（論文の Fig. 1 の凡例）、PrE は Gata6（誘導の導入遺伝子を含む）・Gata4（論文の Results「a late PrE marker」、Frankenberg 2011）
+
+  # ② ヒト・マウスの複雑な系
+  - geo_id: GSE119945
+    category: 2
+    species: Mus musculus
+    species_common: マウス
+    target: 器官形成期の全胚
+    velocity_in_paper: done
+    role: practice_candidate
+    selected_practice: false
+    notes: |-
+      一部系譜で scVelo 等。不整合の報告あり
+      調査で確認した事実（2026-11-05）：原著（Cao 2019）は RNA Velocity を実施していない。velocity を行ったのは後続研究 TOME（Qiu 2022）で、入力は同じライブラリを追加で読んだ別シリーズ GSE186068。TOME の velocity 用の行列の公開先は空だった。MOCA についての「不整合の報告」は見つからなかった（未確認）。原腸形成期の別データ（Pijuan-Sala）での報告（Barile 2021）を指している可能性がある。詳細は docs/survey/practice_candidates.md
+    scope: null
+    source_url: null
+    files: []
+
+  - geo_id: GSE114218
+    category: 2
+    species: Mus musculus
+    species_common: マウス
+    target: 胚様体の前駆細胞集団（分化4・6日目）
+    velocity_in_paper: not_confirmed
+    role: main_candidate
+    notes: null
+    scope: null
+    source_url: null
+    files: []
+
+  - geo_id: GSE107552
+    category: 2
+    species: Homo sapiens
+    species_common: ヒト
+    target: 多能性幹細胞・胚様体の多系譜
+    velocity_in_paper: not_confirmed
+    role: main_candidate
+    notes: null
+    scope: null
+    source_url: null
+    files: []
+
+  - geo_id: GSE122662
+    category: 2
+    species: Mus musculus
+    species_common: マウス
+    target: 線維芽細胞の初期化と別経路
+    velocity_in_paper: done
+    role: practice_candidate
+    selected_practice: false
+    # 本番の2件目（②。2026-12-05 受託者の指定）。練習には採用しなかった候補（role は別表の分類のまま）
+    selected_main: true
+    notes: |-
+      後続研究で VeloVAE 等（velocyto/scVelo 以外の手法）
+      調査で確認した事実（2026-11-05）：VeloVAE のリポジトリに scVelo を含む各手法のスクリプトはあるが、入力の h5ad（IPSC_pp.h5ad）の公開先は見つからなかった。spliced/unspliced 入りの公開ファイルは無く、ENA の投稿 BAM から velocyto で作る必要がある。原著の手法は最適輸送（wot）で、RNA Velocity ではない。詳細は docs/survey/practice_candidates.md
+      論文：Schiebinger G ほか、Cell 2019;176(4):928-943（doi:10.1016/j.cell.2019.01.006、PMC6402800〔著者原稿〕）。本文は NCBI E-utilities の efetch（db=pmc）で 2026-12-05 に読んだ
+      著者の数え方：Cell Ranger 2.0.0（既定）、UCSC mm10 の転写産物（本文の STAR Methods）。BAM のヘッダでは refdata-cellranger-mm10-1.2.0 の STAR 2.5.1b。10x 3' v2（2018 年の時系列。v1 は 2017 年の時系列）
+      公開されているのは Cell Ranger の BAM（SRA に投稿された元のファイル。CR・CY・UR・UY・CB・UB のタグ付き）。SRA の正規化された形式はバーコードが失われている
+    scope: 本番（②）：serum の後半の3時点 D14・D16.5・D18（各 C1・C2 の 6 ライブラリ、10x 3' v2）の Cell Ranger の BAM を STARsolo で直接数え（fastq_counts 版8）、
+      wot のチュートリアルのデータの著者の細胞 12,202・細胞の集合（ラベル）・FLE を付けて scVelo で解析。選んだ理由：著者の示した運命の分かれ（iPSC・間質・
+      上皮・栄養膜・神経）がそろい、細かい集合（栄養膜の前駆 → 海綿状栄養膜・らせん動脈栄養膜巨細胞、放射状グリア → ニューロン・OPC・アストロサイト）も見える
+      day 14 以降から、間隔をあけて3時点（細胞の合計 1.5 万以下）。条件は serum にそろえた（らせん動脈栄養膜巨細胞は serum だけ。本文）。
+      C1・C2 は別のチャネルでバーコードが重なるため、ライブラリごとに数えて後でまとめる（docs/reports/GSE122662/summary.md 1節）
+    source_url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE122662
+    files:
+      # wot のチュートリアルの入力データ（https://broadinstitute.github.io/wot/tutorial/ の「Download tutorial input data」。Google Drive の data.zip、
+      # 1,614,028,414 B、sha256 30ec0a316a57a9866db3525a70d125cd934054c65470b9303d449b8a86913e57、Last-Modified 2019-06-10）から 2026-12-05 に取り出したもの。
+      # wot のコードは BSD 3-Clause。データのライセンスの記載は見つからない（チュートリアルのページに無い）ので、リポジトリ・報告書に載せず、注釈 CSV を作るのにだけ使う。S3 には置かない
+      - name: cell_days.txt   # 細胞 id・day（236,285 細胞）
+        url: https://broadinstitute.github.io/wot/tutorial/   # data.zip の data/cell_days.txt
+        mode: labels
+        sha256: cc3bb29ef90c28e3b3a6c0c971f9b180a27a50f7e77a9619a26cd7f04bb6f1f7
+        size: 8109725
+      - name: serum_cell_ids.txt   # serum の細胞の id
+        url: https://broadinstitute.github.io/wot/tutorial/   # data.zip の data/serum_cell_ids.txt
+        mode: labels
+        sha256: fd44731c7945e0fb3c1f0cb50b29433e73bc441f46443eb9a66cf832ff4f22e9
+        size: 5488285
+      - name: major_cell_sets.gmt   # 大きい細胞の集合（IPS・Stromal・Neural・Trophoblast・Epithelial）
+        url: https://broadinstitute.github.io/wot/tutorial/   # data.zip の data/major_cell_sets.gmt
+        mode: labels
+        sha256: 06804dc9f4a71b744983793dcc01c946181a4f60ea592e5474dea5a901b10b27
+        size: 3802864
+      - name: cell_sets.gmt   # 大きい集合 ＋ MET ＋ 細かい集合（神経・栄養膜など。重なりあり）
+        url: https://broadinstitute.github.io/wot/tutorial/   # data.zip の data/cell_sets.gmt
+        mode: labels
+        sha256: 644865f0f5a20a98020d4daae1553d8c47dfcdb2aa86e28712cb78a44ec1d986
+        size: 5078215
+      - name: fle_coords.txt   # FLE の座標（全時点・両条件の 251,203 細胞）
+        url: https://broadinstitute.github.io/wot/tutorial/   # data.zip の data/fle_coords.txt
+        mode: labels
+        sha256: becce04429e1b8c07e54b01e4f62b3f7e2ff80122f9c8ca19ec6f0270edf29d1
+        size: 13066847
+      # 自分で作るもの（scripts/gse122662_annotation.py。上の wot のファイルから。2026-12-05 に scvelo イメージで作った）。S3 の inputs/GSE122662/ に置いて照合
+      - name: GSE122662_serum_late.annotation.csv
+        url: null
+        mode: labels
+        source: scripts/gse122662_annotation.py
+        sha256: 4119224727f4f47ce9ee5578620e2205de10f4a3f5ce8a90100d01b69afb0a00
+        size: 1119754
+      - name: GSE122662_serum_late.barcode_to_cell.tsv
+        url: null
+        mode: labels
+        source: scripts/gse122662_annotation.py
+        sha256: 3d5919f9850dd11c44b26d676a0af423b5f56b50464012326f726c81e0d5fbae
+        size: 775135
+      - name: GSE122662_D14_serum_C1.author_cells.barcodes.tsv
+        url: null
+        mode: labels
+        source: scripts/gse122662_annotation.py
+        sha256: 6c909e08fb3ad53c7f0caae26a00035420ff48f4bf09cb9aedabb85e1af33a1c
+        size: 34544
+      - name: GSE122662_D14_serum_C2.author_cells.barcodes.tsv
+        url: null
+        mode: labels
+        source: scripts/gse122662_annotation.py
+        sha256: fde99b47ec2ee672033137008d918b1f07aa0363abbd50e1ca789d1c95a2aa01
+        size: 29342
+      - name: GSE122662_D16.5_serum_C1.author_cells.barcodes.tsv
+        url: null
+        mode: labels
+        source: scripts/gse122662_annotation.py
+        sha256: cf7e51f7d42b6ef45e48c37b9df2dd3ef0b9c9b08d5c6fa09428f6d577317f75
+        size: 39950
+      - name: GSE122662_D16.5_serum_C2.author_cells.barcodes.tsv
+        url: null
+        mode: labels
+        source: scripts/gse122662_annotation.py
+        sha256: 60e0f42f8258692f36863a61a849213e7ee6552bc91a9a6ec9a9c79ba56b6520
+        size: 39015
+      - name: GSE122662_D18_serum_C1.author_cells.barcodes.tsv
+        url: null
+        mode: labels
+        source: scripts/gse122662_annotation.py
+        sha256: d9268f16edc901d3aca742f693f5c520b176130ab307c27e11f6926d686ba16c
+        size: 32249
+      - name: GSE122662_D18_serum_C2.author_cells.barcodes.tsv
+        url: null
+        mode: labels
+        source: scripts/gse122662_annotation.py
+        sha256: 31dcddbc8d5e055119010d96e78814a2f234dc121f30b5ac13845f2c2f9bdb56
+        size: 32334
+      # Cell Ranger の BAM（SRA に投稿された元のファイル。AWS の s3://sra-pub-src-1/<SRR>/<名前>、us-east-1。大きさは ENA の submitted_bytes と一致）。
+      # 2026-12-07 に scripts/copy_sra.sh --submitted sra-pub-src-1 で s3://<S3_BUCKET>/raw/submitted/<SRR>/ に写した（大きさが一致。s3_checksum_crc64nvme はコピー先の値）。
+      # 判定（解析完了）の後に、東京の S3 の写しを削除した（2026-12-08、s3_deleted）。作り直すときは copy_sra.sh --submitted（約30分）で写し、大きさ・CRC64NVME を照合してから s3_deleted を消す
+      # ENA の submitted_md5（BAM;BAI）は url の後のコメントに控える（照合はしていない）
+      - {name: D14_serum_C1.bam.1, url: "https://sra-pub-src-1.s3.amazonaws.com/SRR7357326/D14_serum_C1.bam.1", mode: fastq, sha256: null, size: 6741275358, s3_checksum_crc64nvme: "xpEUMnAIxrs=", s3_deleted: "2026-12-08"}   # GSM3195736、ENA の md5 c97d008a3357ab28daee3c619cb92e8b
+      - {name: D14_serum_C2.bam.1, url: "https://sra-pub-src-1.s3.amazonaws.com/SRR7357327/D14_serum_C2.bam.1", mode: fastq, sha256: null, size: 9341674004, s3_checksum_crc64nvme: "42Yj23BbHbs=", s3_deleted: "2026-12-08"}   # GSM3195737、ENA の md5 70df1c0ef49abf80a632efba7bb2092b
+      - {name: D16.5_serum_C1.bam.1, url: "https://sra-pub-src-1.s3.amazonaws.com/SRR7357346/D16.5_serum_C1.bam.1", mode: fastq, sha256: null, size: 12919393107, s3_checksum_crc64nvme: "vsyeO2Z4h18=", s3_deleted: "2026-12-08"}   # GSM3195756、ENA の md5 a031bed85ab34df7462a897328a6e122
+      - {name: D16.5_serum_C2.bam.1, url: "https://sra-pub-src-1.s3.amazonaws.com/SRR7357347/D16.5_serum_C2.bam.1", mode: fastq, sha256: null, size: 5119805433, s3_checksum_crc64nvme: "mfPccYe0MwQ=", s3_deleted: "2026-12-08"}   # GSM3195757、ENA の md5 11cdc7d87478d64c52b49670803e4201
+      - {name: D18_serum_C1.bam.1, url: "https://sra-pub-src-1.s3.amazonaws.com/SRR7357358/D18_serum_C1.bam.1", mode: fastq, sha256: null, size: 11186132442, s3_checksum_crc64nvme: "LdHT3TaEoEc=", s3_deleted: "2026-12-08"}   # GSM3195768、ENA の md5 7dc02f07d35da8eef81aa1be33beeeb8
+      - {name: D18_serum_C2.bam.1, url: "https://sra-pub-src-1.s3.amazonaws.com/SRR7357359/D18_serum_C2.bam.1", mode: fastq, sha256: null, size: 7455185422, s3_checksum_crc64nvme: "9FFL8EHqZXg=", s3_deleted: "2026-12-08"}   # GSM3195769、ENA の md5 1ac7f9da3580ed2a42fb3c91e4d1b3e1
+    # BAM の構成は 2026-12-05 に D14_serum_C1 の BAM の先頭（8 MB、20,000 記録）で確かめた（summary.md 2節）：@PG は STAR 2.5.1b・refdata-cellranger-mm10-1.2.0。
+    # 全記録に CR（16）・CY・UR（10）・UY・BC（8）、98% に CB、ほぼ全てに UB。読みは 98 bp。二次の位置合わせ（flag 256・272）が 7%、位置の合わない読みも入っている（outSAMunmapped Within）。
+    # @CO に 10x_bam_to_fastq の指定（R1 = CR:CY,UR:UY）があり、10x の bamtofastq でも FASTQ に戻せる。CR 16 ＋ UR 10 は 10x 3' v2 の形
+    fastq_input:
+      input_format: cellranger_bam   # fastq_counts 版8：BAM を STARsolo に直接読ませる（--readFilesType SAM SE、CR・UR のタグ）
+      read_lengths: [26, 98]         # CR ＋ UR（細胞バーコード 16 ＋ UMI 10。10x v2）、cDNA
+      reference: ensembl84           # 練習 B・① と同じ Ensembl 84（GRCm38。mm10-1.2.0 と同じ元のファイル）。sjdbOverhang 150（98 bp の読みにも使える）
+      chemistry: 10x_v2
+      # 試料 = ライブラリ（10x のチャネル）。C1・C2 の間でバーコードが重なるため、ライブラリごとに STARsolo を流す。
+      # expected_cells は wot の著者の細胞の数（細胞の組は著者の細胞を使う）
+      samples:
+        - sample_id: D14_serum_C1             # GSM3195736
+          expected_cells: 2032
+          cell_set:
+            label: author_cells
+            barcodes: GSE122662_D14_serum_C1.author_cells.barcodes.tsv
+          runs:
+            - {sra_file: SRR7357326, expected_spots: 70077873, bam_file: D14_serum_C1.bam.1}
+        - sample_id: D14_serum_C2             # GSM3195737
+          expected_cells: 1726
+          cell_set:
+            label: author_cells
+            barcodes: GSE122662_D14_serum_C2.author_cells.barcodes.tsv
+          runs:
+            - {sra_file: SRR7357327, expected_spots: 97873582, bam_file: D14_serum_C2.bam.1}
+        - sample_id: D16.5_serum_C1             # GSM3195756
+          expected_cells: 2350
+          cell_set:
+            label: author_cells
+            barcodes: GSE122662_D16.5_serum_C1.author_cells.barcodes.tsv
+          runs:
+            - {sra_file: SRR7357346, expected_spots: 135481875, bam_file: D16.5_serum_C1.bam.1}
+        - sample_id: D16.5_serum_C2             # GSM3195757
+          expected_cells: 2295
+          cell_set:
+            label: author_cells
+            barcodes: GSE122662_D16.5_serum_C2.author_cells.barcodes.tsv
+          runs:
+            - {sra_file: SRR7357347, expected_spots: 52474229, bam_file: D16.5_serum_C2.bam.1}
+        - sample_id: D18_serum_C1             # GSM3195768
+          expected_cells: 1897
+          cell_set:
+            label: author_cells
+            barcodes: GSE122662_D18_serum_C1.author_cells.barcodes.tsv
+          runs:
+            - {sra_file: SRR7357358, expected_spots: 118165004, bam_file: D18_serum_C1.bam.1}
+        - sample_id: D18_serum_C2             # GSM3195769
+          expected_cells: 1902
+          cell_set:
+            label: author_cells
+            barcodes: GSE122662_D18_serum_C2.author_cells.barcodes.tsv
+          runs:
+            - {sra_file: SRR7357359, expected_spots: 77222647, bam_file: D18_serum_C2.bam.1}
+    # velocity の入力（workflows/fastq_annotated_input 版3）：ライブラリごとの STARsolo の h5ad（6試料）を、試料・バーコード → wot の細胞 id の表
+    # （cell_id_map）で細胞名を wot の id にしてまとめ、注釈 CSV と対応づける
+    main_input:
+      name: GSE122662_serum_late
+      matrix: GSE122662_serum_late.h5ad
+      annotation: GSE122662_serum_late.annotation.csv   # files の name（mode: labels）
+      cell_id_column: cell
+      cell_id_map: GSE122662_serum_late.barcode_to_cell.tsv   # 試料・バーコード → 細胞 id（files の name）
+      cell_id_map_column: cell_id
+      sample_filter: []
+      label_column: cell_set
+      embedding_columns: [fle_1, fle_2]   # wot の FLE（全時点・両条件の 251,203 細胞で作られたもの）
+      embedding_key: X_fle
+      color_column: null
+      # fastq_annotated_input 版3の出力（6 ライブラリの著者の細胞 12,202、遺伝子 27,998、X = spliced）。2026-12-08 に run の出力から
+      # s3://<S3_BUCKET>/inputs/GSE122662_serum_late/ に S3→S3 で写し、大きさと CRC64NVME が run の出力と、sha256 が <name>.annotated_input.json と一致。
+      # 注釈の 12,202 細胞は全て STARsolo の組にあった（n_missing_in_starsolo 0）
+      sha256: 5f30571cb78b7d3b057ac1b7c58ee77c31ec6346bb61514eccf2e794d6ab0f23
+      size: 448225359
+    expected_transitions:
+      label_column: cell_set
+      pairs:
+        - [Epithelial, Trophoblast]
+        - [Epithelial, RadialGlia]
+        - [RadialGlia, Neuron]
+        - [RadialGlia, OPC]
+        - [RadialGlia, Astrocyte]
+        - [ProgenitorTropho, SpongioTropho]
+        - [ProgenitorTropho, SpiralArteryTrophoGiant]
+      caution:
+        - pair: [Epithelial, RadialGlia]
+          reason: 本文は上皮様の細胞が day 12.5 に上皮の署名を失い、神経の署名を得て「neural spike」に入り、その根元の細胞が放射状グリアの印を出すと書く。放射状グリアの署名の細胞は day 12.5 に現れるので、移り変わりの多くは選んだ時点（day 14 以降）より前（推測）
+        - pair: [RadialGlia, OPC]
+          reason: 本文の「放射状グリアがアストロサイト・オリゴデンドロサイト・ニューロンを生む」は正常発生の説明。グリアの集合は大きく重なり（本文「the glial populations overlap substantially」）、OPC だけに属す細胞は 49
+        - pair: [RadialGlia, Astrocyte]
+          reason: 同上。アストロサイトだけに属す細胞は 23（day 14 には 0）
+        - pair: [ProgenitorTropho, SpongioTropho]
+          reason: 本文の「栄養膜の前駆が海綿状栄養膜・栄養膜巨細胞を生む」は正常発生の説明で、初期化の中での順は示されていない。前駆だけに属す細胞は 48（多くは day 14）
+        - pair: [ProgenitorTropho, SpiralArteryTrophoGiant]
+          reason: 同上
+      source: Schiebinger 2019（Cell 176:928）の本文（著者原稿 PMC6402800）「Other cells in the MET region first assume an epithelial-like state which gives rise to trophoblasts and neural cells (in serum)」、
+        「Cells near the base of the spike express radial glial and neural stem-cell markers, and cells further out along the spike express markers of neuronal differentiation」、
+        「Cells expressing mature neurons and glia signatures emerge on day 14 ... Their ancestors are concentrated in the RGCs on day 13.5」、
+        「the extraembryonic trophoblast progenitors (TPs) give rise to ... spongiotrophoblasts (SpTBs) subtypes and trophoblast giant cells (TGCs), including spiral artery trophoblast giant cells」。
+        ラベルは wot の cell_sets.gmt・major_cell_sets.gmt から scripts/gse122662_annotation.py で作った cell_set
+      notes: |-
+        ラベル（cell_set）の細胞の数（D14・D16.5・D18 の計）：Stromal 5,235、Epithelial 1,633、Unassigned 1,212、Neural 1,044、IPS 990、Trophoblast 842、SpiralArteryTrophoGiant 477、
+        RadialGlia 286、Neuron 223、SpongioTropho 136、OPC 49、ProgenitorTropho 48、Astrocyte 23、Multiple 4
+        Neural・Trophoblast は、細かい集合に属さないか、2つ以上に属す細胞（例：RadialGlia と OPC の両方 225）
+        Stromal は行き止まり（本文「terminal stromal state」）、iPSC は MET の領域から狭いボトルネックを通る（day 8〜11 ごろ）ので、選んだ時点の中の組には入れない
+        時点をまたぐ参考：latent time と velocity の向きが時点の順（D14 → D16.5 → D18）と合うかを、summary に参考として書く（組には入れない）
+    analysis:
+      preprocess:
+        min_shared_counts: 20
+        n_top_genes: 2000
+        n_pcs: 30
+        n_neighbors: 30
+      preprocess_source: 論文では velocity をしていないため、A（GSE132188）と同じ scVelo チュートリアルの条件（GSE146736・GSE288441・GSE229578・GSE200198 と同じ）
+      subset: null
+      embeddings:
+        - basis: fle
+          from: obsm
+          key: X_fle
+          role: primary
+        - basis: umap
+          from: recompute
+          role: reference
+      embeddings_source: 著者の FLE（wot の fle_coords.txt。全時点・両条件の 251,203 細胞で作られたもので、選んだ3時点の細胞だけを取り出して使う）を主にする。
+        参考に、選んだ細胞だけで UMAP を作り直したもの（CBDir は参考扱い）
+      label_color_column: null
+      label_palette: scanpy
+      latent_time_root: Epithelial
+  - geo_id: GSE229578
+    category: 2
+    species: Homo sapiens
+    species_common: ヒト
+    target: ES細胞由来胚モデル（4・6・8日目）
+    velocity_in_paper: not_confirmed
+    role: main_candidate
+    selected_main: true
+    notes: |-
+      ナイーブ型のヒト ES 細胞（遺伝子を改変しない）から作った胚モデル SEM（胚盤葉上層・胚の外の中胚葉 ExEM・卵黄嚢 YS・羊膜・栄養膜）。10x 3' v3.1、NovaSeq 6000
+      論文：Oldak B ほか、Nature 2023（doi:10.1038/s41586-023-06604-5、https://pmc.ncbi.nlm.nih.gov/articles/PMC10584686/ ）。論文では RNA velocity をしていない（monocle3 1.3.1 の擬似時間）。
+      解析のコード：https://github.com/hannalab/Human_SEM_scAnalysis （Seurat 4.3.0。UMAP の座標・Seurat オブジェクトは公開されていない）
+      GEO の data_processing：cellranger 7.1.0 count → cellranger aggr（1 = W3_SEM_Day4、2 = Day6、3 = Day8）、遺伝子 1,000 未満・8,000 超・ミトコンドリア 15% 超の細胞を除く（12,190 細胞）、hg38
+    scope: 本番（②）：3時点（Day4・6・8）× 2 レーンの 6 run（spot 計 323,850,110、FASTQ 約 17.9 GB、SRA 12.6 GB）、著者の細胞 12,190（GEO の注釈）。3時点を試料ごとに STARsolo に流し、細胞名を <バーコード>-<1|2|3> にしてまとめる
+    source_url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE229578
+    files:
+      # GEO の注釈（2026-11-25 に Mac に取得。S3 の inputs/GSE229578/ に置いて大きさと x-amz-meta-sha256 を照合）。
+      # cell（<バーコード16文字>-<1|2|3>）・sample（W3_SEM_Day4/6/8）・seurat_cluster（13）・seurat cluster annotation（13）・cell curated annotation（16）など。埋め込みの列は無い
+      - name: GSE229578_norm_meta_annotations.csv.gz
+        url: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE229nnn/GSE229578/suppl/GSE229578_norm_meta_annotations.csv.gz
+        mode: labels
+        sha256: b593847d0f038201e207a40229b8f60caff9ba387406c5da04a3ac05d60b5021
+        size: 249553
+      # GEO の注釈から作った表（scripts/gse229578_annotation.py）：注釈 CSV（列名を整えた形。ラベルは cell_type = cell curated annotation）、
+      # 試料・バーコード → 細胞 ID の表（cell_id_map）、時点ごとの著者の細胞のバーコード（cell_set）。バーコードは全て 10x v3 の許可リストにある
+      - name: GSE229578_SEM.annotation.csv
+        url: null
+        mode: labels
+        source: scripts/gse229578_annotation.py
+        sha256: bbc46e77687fd35222ab0d9e434c932bb69471c95b52a70cd8ef84880d81e75d
+        size: 985556
+      - name: GSE229578_SEM.cell_id_map.tsv
+        url: null
+        mode: labels
+        source: scripts/gse229578_annotation.py
+        sha256: e443cb87a3cb23971dfe9e06a44f72ccb502473333c8bddff32fded9b775ed47
+        size: 548581
+      - name: GSE229578_SEM_Day4.author_cells.barcodes.tsv
+        url: null
+        mode: labels
+        source: scripts/gse229578_annotation.py
+        sha256: 776423646925cacb2a0edcfe9b8dbdfe2e7e8c195d1d252991b8f145c022eb57
+        size: 50269
+      - name: GSE229578_SEM_Day6.author_cells.barcodes.tsv
+        url: null
+        mode: labels
+        source: scripts/gse229578_annotation.py
+        sha256: 6325603dd29aa8a43d2a4df8785ae1fa0ef779ce4b0528f66680bebf9edeeb35
+        size: 101847
+      - name: GSE229578_SEM_Day8.author_cells.barcodes.tsv
+        url: null
+        mode: labels
+        source: scripts/gse229578_annotation.py
+        sha256: 8ff0a8600d4f7e991789e144ed98a2619c22c639f6a6b884ad075de9c1d9fd11
+        size: 55114
+      # SRA 形式（AWS の公開データ。大きさは 2026-11-25 の copy_sra.sh --check-only の値。コピー元の CRC64NVME は無い）。2026-11-26 に東京に写し、大きさが一致。CRC64NVME は写しの値
+      # 東京の S3 の写し（raw/sra/<SRR>/<SRR>）は、GSE229578 の判定（解析完了）の後に削除した（2026-11-28、s3_deleted）。scripts/copy_sra.sh で写し直せる（約10分）
+      # 読み：2本とも BIOLOGICAL、R1 28 bp（CB 16 ＋ UMI 12）・R2 90 bp（6 run の先頭 5,000 spot で確かめた。ENA の base_count / read_count = 118）
+      - {name: SRR24152059, url: "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR24152059/SRR24152059", mode: fastq, sha256: null, size: 2083825464, s3_checksum_crc64nvme: "ms2B77mMRFc=", s3_deleted: "2026-11-28"}   # Day4（GSM7165773）
+      - {name: SRR24152058, url: "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR24152058/SRR24152058", mode: fastq, sha256: null, size: 2103547007, s3_checksum_crc64nvme: "FI9EPMYMXJc=", s3_deleted: "2026-11-28"}   # Day4（GSM7165773）
+      - {name: SRR24152057, url: "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR24152057/SRR24152057", mode: fastq, sha256: null, size: 1995744469, s3_checksum_crc64nvme: "SLC8QjY0i+0=", s3_deleted: "2026-11-28"}   # Day6（GSM7165774）
+      - {name: SRR24152056, url: "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR24152056/SRR24152056", mode: fastq, sha256: null, size: 2015034744, s3_checksum_crc64nvme: "5/WvvCxlLn8=", s3_deleted: "2026-11-28"}   # Day6（GSM7165774）
+      - {name: SRR24152054, url: "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR24152054/SRR24152054", mode: fastq, sha256: null, size: 2208022989, s3_checksum_crc64nvme: "AWwmWE9w89Y=", s3_deleted: "2026-11-28"}   # Day8（GSM7165775）
+      - {name: SRR24152055, url: "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR24152055/SRR24152055", mode: fastq, sha256: null, size: 2192494454, s3_checksum_crc64nvme: "M6U4hOV3VCA=", s3_deleted: "2026-11-28"}   # Day8（GSM7165775）
+      # FASTQ（sra_to_fastq 版3 の出力を 2026-11-26 に raw/fastq/<SRR>/ に S3→S3 で写した。sha256 は run の集計、size・CRC64NVME は写しが run の出力と一致）
+      # _1 = R1（CB 16 ＋ UMI 12、28 bp）、_2 = R2（cDNA、90 bp）
+      # raw/fastq/<SRR>/ の写しと sra_to_fastq の run の出力の FASTQ は、GSE229578 の判定（解析完了）の後に削除した（2026-11-28、s3_deleted）。
+      # 必要なら copy_sra.sh → sra_to_fastq で作り直せる（約30分・約 0.5 USD）。作り直したら sha256・size・s3_checksum_crc64nvme を照合し、s3_deleted を消す
+      - {name: SRR24152059_1.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: feefc30f166990101ac498c6ad1c6f8842f96370b546e61db80d4e2430826423, size: 1388205899, s3_checksum_crc64nvme: "SWNT6RXhwhI=", s3_deleted: "2026-11-28"}   # Day4
+      - {name: SRR24152059_2.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 2d8f63d8d9ca376c953ec730f70c29c28f1d392264957d5295cda3af4f37b197, size: 2764003778, s3_checksum_crc64nvme: "5tc2oeMbEM8=", s3_deleted: "2026-11-28"}   # Day4
+      - {name: SRR24152058_1.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 236817d0080b8f8dbc4bb8c99278500fb34b0946cacad8414713036f3c47b50a, size: 1402916340, s3_checksum_crc64nvme: "0yrNjb1oMXE=", s3_deleted: "2026-11-28"}   # Day4
+      - {name: SRR24152058_2.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: e1a555f879f27beaace226e3bd072fcdfef0bab6827260cb79954a7b6d8c3eef, size: 2791447780, s3_checksum_crc64nvme: "caD3DyEq45A=", s3_deleted: "2026-11-28"}   # Day4
+      - {name: SRR24152057_1.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: bab3b2b7b4334c88938d66d7c2280d683c068c9e016354ae42eb3874f62be2df, size: 1300962513, s3_checksum_crc64nvme: "jNmZU1Nr7vE=", s3_deleted: "2026-11-28"}   # Day6
+      - {name: SRR24152057_2.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 59abe3e3e395afc2f2e3e0f94b085e4599cca68a8abefb249af8ef0f9e37e29e, size: 2668818620, s3_checksum_crc64nvme: "z3htd592OTE=", s3_deleted: "2026-11-28"}   # Day6
+      - {name: SRR24152056_1.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 52de78e5111ba214da283373b0573dbf4c43085345fa7cb247e2d28e8aa680cc, size: 1314408525, s3_checksum_crc64nvme: "7ZU297f6wuA=", s3_deleted: "2026-11-28"}   # Day6
+      - {name: SRR24152056_2.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: c74e01bef6ae095bf7c968e7c462f172bdc836844dbaf712ac7f469ad6f175bc, size: 2696132962, s3_checksum_crc64nvme: "0wEvaE/JOnc=", s3_deleted: "2026-11-28"}   # Day6
+      - {name: SRR24152054_1.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 8db1c644dd750ad13b5d16a496699c309790e9e71991e8d203debaf7585b89d7, size: 1436439404, s3_checksum_crc64nvme: "zuKamCZzX/0=", s3_deleted: "2026-11-28"}   # Day8
+      - {name: SRR24152054_2.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 8b88849279451a9a215e207c61c9fd4749d3646839ef8fe5d35da712e0a1cde7, size: 2968059715, s3_checksum_crc64nvme: "ivk0Uo+13IQ=", s3_deleted: "2026-11-28"}   # Day8
+      - {name: SRR24152055_1.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 2d76752dccaa76049ed9d217c7c8ab96a35a88380f3dbab18b9c0927b3ddcfe9, size: 1424251537, s3_checksum_crc64nvme: "DZWIOHO+n3k=", s3_deleted: "2026-11-28"}   # Day8
+      - {name: SRR24152055_2.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 980b42622a81ee1f98893b41c178ca350a944806bfab6a32ab552d3897724d9c, size: 2945950551, s3_checksum_crc64nvme: "t9w6bQN2thA=", s3_deleted: "2026-11-28"}   # Day8
+    fastq_input:
+      read_lengths: [28, 90]
+      r1_read: 1
+      r2_read: 2
+      reference: gencode_v32_grch38_10x2020a
+      chemistry: 10x_v3
+      # 試料 = 時点（GEM のウェル 1つ = 1 時点。2 レーン）。著者も時点ごとに cellranger count を流し、aggr でまとめた。
+      # expected_cells は著者の細胞の数（細胞の組は著者の細胞を使う。STARsolo の判定は参考）
+      samples:
+        - sample_id: SEM_Day4             # GSM7165773（W3_SEM_Day4。cellranger aggr の -1）。2 レーン・spot 109,194,123、著者の細胞 2,957
+          expected_cells: 2957
+          cell_set:
+            label: author_cells
+            barcodes: GSE229578_SEM_Day4.author_cells.barcodes.tsv
+          runs:
+            - {sra_file: SRR24152059, expected_spots: 54237094, r1_file: SRR24152059_1.fastq.gz, r2_file: SRR24152059_2.fastq.gz}
+            - {sra_file: SRR24152058, expected_spots: 54957029, r1_file: SRR24152058_1.fastq.gz, r2_file: SRR24152058_2.fastq.gz}
+        - sample_id: SEM_Day6             # GSM7165774（W3_SEM_Day6。cellranger aggr の -2）。2 レーン・spot 102,168,129、著者の細胞 5,991
+          expected_cells: 5991
+          cell_set:
+            label: author_cells
+            barcodes: GSE229578_SEM_Day6.author_cells.barcodes.tsv
+          runs:
+            - {sra_file: SRR24152057, expected_spots: 50747395, r1_file: SRR24152057_1.fastq.gz, r2_file: SRR24152057_2.fastq.gz}
+            - {sra_file: SRR24152056, expected_spots: 51420734, r1_file: SRR24152056_1.fastq.gz, r2_file: SRR24152056_2.fastq.gz}
+        - sample_id: SEM_Day8             # GSM7165775（W3_SEM_Day8。cellranger aggr の -3）。2 レーン・spot 112,487,858、著者の細胞 3,242
+          expected_cells: 3242
+          cell_set:
+            label: author_cells
+            barcodes: GSE229578_SEM_Day8.author_cells.barcodes.tsv
+          runs:
+            - {sra_file: SRR24152054, expected_spots: 56558045, r1_file: SRR24152054_1.fastq.gz, r2_file: SRR24152054_2.fastq.gz}
+            - {sra_file: SRR24152055, expected_spots: 55929813, r1_file: SRR24152055_1.fastq.gz, r2_file: SRR24152055_2.fastq.gz}
+    # velocity の入力（workflows/fastq_annotated_input 版3）：時点ごとの STARsolo の h5ad（3試料）を、試料・バーコード → 細胞 ID の表
+    # （cell_id_map。細胞 ID = <バーコード>-<1|2|3>）で細胞名を著者の細胞 ID にしてまとめ、注釈 CSV の cell と対応づける。
+    # 著者の埋め込みが公開されていないので embedding_columns は書かない（obsm に入れない。scvelo0.3.4-10 から）。UMAP は velocity_batch で作り直す
+    main_input:
+      name: GSE229578_SEM
+      matrix: GSE229578_SEM.h5ad
+      annotation: GSE229578_SEM.annotation.csv   # files の name（mode: labels）
+      cell_id_column: cell
+      cell_id_map: GSE229578_SEM.cell_id_map.tsv   # 試料・バーコード → 細胞 ID（files の name）
+      cell_id_map_column: cell_id
+      label_column: cell_type
+      color_column: null
+      # fastq_annotated_input 版3の出力（3試料 SEM_Day4 2,957・Day6 5,991・Day8 3,242 をまとめて細胞名を <バーコード>-<1|2|3> に。遺伝子 36,601、X = spliced）。
+      # 2026-11-26 に run の出力から s3://<S3_BUCKET>/inputs/GSE229578_SEM/ に S3→S3 で写し、大きさと sha256 が <name>.annotated_input.json と一致
+      # （CRC64NVME も run の出力と一致）。注釈の 12,190 細胞は全て STARsolo の組にあった（n_missing_in_starsolo 0）
+      sha256: 1250f0c7d960fbea7d5024251ff77f449171c4026214f7d8ff0a02fe74684583
+      size: 502852392
+    analysis:
+      preprocess:
+        min_shared_counts: 20
+        n_top_genes: 2000
+        n_pcs: 30
+        n_neighbors: 30
+      preprocess_source: 論文では velocity をしていないため、A（GSE132188）と同じ scVelo チュートリアルの条件（GSE146736・GSE288441 と同じ）
+      subset: null
+      embeddings:
+        - basis: umap
+          from: recompute
+          role: primary
+      embeddings_source: 著者の UMAP は公開されていない（GEO の注釈に埋め込みの列が無く、解析のコードの sem.rds も公開されていない）ので作り直す
+        （scVelo の前処理の近傍のグラフから）。作り直した埋め込みの上の CBDir は、同じ近傍のグラフから埋め込みと velocity の両方を作るため、
+        判断に使いにくい。ICVCoh と図の目視を合わせて判断する（summary.md 4節）。著者の UMAP（Seurat の統合 → PCA 10 次元 → RunUMAP）とは別のもの
+      label_color_column: null
+      label_palette: scanpy
+      # 起点：胚盤葉上層の系列の擬似時間の始まり（ED Fig. 11c「epiblast-like から」）。SEM は胚盤葉上層・栄養膜・原始内胚葉を別々に誘導した細胞を
+      # 合わせて作るので、系列をまたいだ latent time の順は比べられない（summary.md 5節）
+      latent_time_root: Epiblast_1
+    expected_transitions:
+      label_column: cell_type
+      pairs:
+        - [Epiblast_1, Posterior_Epiblast_2]
+        - [Epiblast_1, Commited_Epiblast_3]
+        - [YS_1, SYS]
+        - [YS_2, SYS]
+        - [Early_ExEM_2, ExEM_1]
+        - [CTB_like, STB_like]
+      caution:
+        - pair: [Early_ExEM_2, ExEM_1]
+          reason: 論文に ExEM の擬似時間は無い。解析のコードの Early_vs_Late_ExEM_markers.csv（Seurat の cluster 2・8 を早い ExEM、6・0 を遅い ExEM として比べた差の表）と、クラスタ名（Early_ExEM_2 = cluster 2、ExEM_1 = cluster 0）からの推測
+        - pair: [CTB_like, STB_like]
+          reason: 細胞が少ない（CTB_like 31、STB_like 100。どちらも Day4 だけ）。論文に栄養膜の擬似時間は無く、栄養膜の細胞（CTB）が融合して合胞体栄養膜（STB）になるという一般の知見による（論文は CTB_like を羊膜の cluster 10 の一部としている。ED Fig. 12d・e）
+        - pair: [YS_2, SYS]
+          reason: 論文は YS の系列を「YS-like から SYS-like へ」としている（ED Fig. 13c）。本文は YS-like を cluster 3・5・9、ED Fig. 13b の凡例は「2つの YS-like のクラスタ（3 と 9）」と食い違い、cluster 5（YS_2）が擬似時間に入っているかは分からない
+      source: Oldak 2023（Nature）：胚盤葉上層の擬似時間は「epiblast-like から始まり、committed epiblast-like と posterior epiblast-like の2つの道筋に進む」（ED Fig. 11b–d、本文 Fig. 6 の節）、
+        YS の擬似時間は「YS-like から始まり SYS-like の区画で終わる」（ED Fig. 13c）。どちらも monocle3 1.3.1。クラスタ名は GEO の注釈の cell curated annotation（16）
+      notes: |-
+        細胞型（cell curated annotation）と時点（Day4・Day6・Day8）の細胞数（GEO の注釈。計 12,190）：
+        ExEM_1 1,963（175・835・953）、Epiblast_1 1,483（670・670・143）、Early_ExEM_2 1,431（159・636・636）、YS_1 1,344（392・729・223）、
+        Posterior_Epiblast_2 1,265（454・651・160）、YS_2 957（139・747・71）、ExEM_3 905（77・420・408）、Commited_Epiblast_3 898（387・234・277）、
+        ExEM_4 662（50・530・82）、SYS 448（67・241・140）、Amnion 381（94・157・130）、Epiblast_4 265（119・131・15）、STB_like 100（100・0・0）、
+        ExEM_like 37（27・10・0）、CTB_like 31（31・0・0）、Trophoblast 20（16・0・4）
+        Seurat のクラスタ（seurat_cluster）との対応：Epiblast_1 = 1、Posterior_Epiblast_2 = 4、Commited_Epiblast_3 = 7、Epiblast_4 = 11、YS_1 = 3、YS_2 = 5、SYS = 9、
+        ExEM_1 = 0、Early_ExEM_2 = 2、ExEM_3 = 6、ExEM_4 = 8、羊膜の cluster 10（441）は Amnion 381・CTB_like 31・ExEM_like など、cluster 12（128）は STB_like 100・Trophoblast など
+        Epiblast_4（cluster 11）は ED Fig. 11 の再クラスタ A〜E との対応が分からないので組に入れない。胚盤葉上層 → 羊膜は論文に擬似時間が無いので入れない
+        ED Fig. 11c の起点（E＋A）と、コードの order_cells の root（monocle3 の別のクラスタ 6）が Seurat のどのクラスタかは分からない。起点は Epiblast_1 とみなした（推測）
+
+  # ③ その他の生物種の比較的単純な系
+  - geo_id: GSE106269
+    category: 3
+    species: Ambystoma mexicanum
+    species_common: アホロートル
+    target: 肢の結合組織 → 再生芽 → 再分化
+    velocity_in_paper: not_confirmed
+    role: main_candidate
+    notes: 結合組織系を対象
+    scope: null
+    source_url: null
+    files: []
+
+  - geo_id: GSE99844
+    category: 3
+    species: Ciona robusta
+    species_common: ホヤ
+    target: 心臓・咽頭筋の共通前駆細胞の分岐
+    velocity_in_paper: not_confirmed
+    role: main_candidate
+    notes: 既知の分岐・採取時点あり
+    scope: null
+    source_url: null
+    files: []
+
+  - geo_id: GSE79866
+    category: 3
+    species: Schmidtea mediterranea
+    species_common: プラナリア
+    target: 頭部の幹細胞 → 神経系
+    velocity_in_paper: not_confirmed
+    role: main_candidate
+    notes: 168細胞と小規模
+    scope: null
+    source_url: null
+    files: []
+
+  - geo_id: GSE288441
+    category: 3
+    species: Nematostella vectensis
+    species_common: イソギンチャク
+    target: 成体の神経関連細胞
+    velocity_in_paper: not_confirmed
+    role: main_candidate
+    selected_main: true
+    notes: |-
+      神経関連細胞を濃縮（KikGR のレポーター Elav・SoxC・FoxL2 の陽性細胞を FACS で 384 ウェルに分けた MARS-seq。84 ライブラリ〔半分のプレート〕、92 run、12,352 細胞）
+      論文：Plessier F, Marlow H、Nat Commun 2026;17:2611（doi:10.1038/s41467-026-68802-9、https://pmc.ncbi.nlm.nih.gov/articles/PMC13003132/ ）。論文では RNA velocity をしていない（Slingshot、光変換による時間の記録）
+      光変換：光を当てた日（day 0）に KikGR を赤に変え、2・4・7日後に取る。green = day 0 の後に発現を始めた新しい細胞、red = day 0 に発現していて今は発現していない子孫、orange = 発現が続いている細胞（論文 Fig. 1A）
+    scope: 本番（③）：SoxC>KikGR の 24 ライブラリ（28 run、spot 計 340,977,558、FASTQ 約 18.7 GB、著者の細胞 3,451。2・4・7日後）。レポーターのうち SoxC を選んだ理由（2026-11-24）：前駆細胞（SoxC は前駆の目印）・刺胞細胞の発生途中と成熟・ニューロン・分泌細胞がそろい、FASTQ は Elav（15.3 GB）に次いで小さい（FoxL2 は 35.0 GB）。Elav は刺胞細胞の発生途中が 31 細胞と少ない。著者の pool ごとに STARsolo を流す（3試料。docs/reports/GSE288441/summary.md）。参照は著者のゲノム（jaNemVect1.1 ＋ KikGR ＋ ERCC）
+    source_url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE288441
+    files:
+      # GEO の注釈と pool ごとのバーコードの表（2026-11-24 に Mac に取得し、S3 の inputs/GSE288441/ に置いて大きさと x-amz-meta-sha256 を照合）。
+      # 注釈：Well_ID（例：RP0762_W001 = プレート ＋ ウェル）・Library_identifier・Reporter_line・Day_post_photoconversion・cluster_annotation（45 クラスタ）・
+      #   broad_cluster（13）・reporter_color_status（green・orange・red・NA）など。埋め込み（UMAP）の列は無い
+      # SB42 の表は SoxC のライブラリを含まないので使わない（取得はした）
+      - name: GSE288441_cell_metadata_GlobalKikGRclustering.txt.gz
+        url: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE288nnn/GSE288441/suppl/GSE288441_cell_metadata_GlobalKikGRclustering.txt.gz
+        mode: labels
+        sha256: 7d4cddfbb6dc750a0efd6a5669acf1757ac4c7ce31e275155571eb11a528285c
+        size: 83300
+      - name: GSE288441_cellBarcodeToCellIdentifier_DemultiplexingPoolSB34withResequencedLibraries_forSOLODemultiplexing.txt.gz
+        url: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE288nnn/GSE288441/suppl/GSE288441_cellBarcodeToCellIdentifier_DemultiplexingPoolSB34withResequencedLibraries_forSOLODemultiplexing.txt.gz
+        mode: labels
+        sha256: 107bfbbbf3dbdb4cea66c769808d4e0b8bdd11a35a1adba8cb945fc20a36ecb0
+        size: 15154
+      - name: GSE288441_cellBarcodeToCellIdentifier_DemultiplexingPoolSB40_forSOLODemultiplexing.txt.gz
+        url: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE288nnn/GSE288441/suppl/GSE288441_cellBarcodeToCellIdentifier_DemultiplexingPoolSB40_forSOLODemultiplexing.txt.gz
+        mode: labels
+        sha256: b9c5634597eefcef4dc4d7f3655d9492a8f84f07bd28e7ac51867a7ac22cde31
+        size: 30884
+      - name: GSE288441_cellBarcodeToCellIdentifier_DemultiplexingPoolSB41_forSOLODemultiplexing.txt.gz
+        url: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE288nnn/GSE288441/suppl/GSE288441_cellBarcodeToCellIdentifier_DemultiplexingPoolSB41_forSOLODemultiplexing.txt.gz
+        mode: labels
+        sha256: 1256d00f8de9204799872abd59ba5f63fb4bb82fe746df87fe8be677dbe802dc
+        size: 11627
+      # 自分で作るもの（scripts/gse288441_barcode_tables.py。上の注釈と表から。2026-11-24 に scvelo イメージで作り、S3 の inputs/GSE288441/ に置いて照合）
+      # 表に無い4つの O のライブラリ（RP0762_O・RP0773_O・RP0777_O・RP0789_O、著者の細胞 574）は、読みの先頭 4 塩基とウェルの 7 塩基から作った（summary.md 2節）
+      - name: GSE288441_SoxC.barcode_to_well.tsv
+        url: null
+        mode: labels
+        source: scripts/gse288441_barcode_tables.py
+        sha256: 0b1a4eeaa2cbd47cd6237869b4cc77c42c8b0a2eec3fdca4febdbaced89ca35a
+        size: 328616
+      - name: GSE288441_SoxC_SB34.whitelist.txt
+        url: null
+        mode: labels
+        source: scripts/gse288441_barcode_tables.py
+        sha256: c80d3c80b39929c95eee5db2e01c94d54f478fd4f5ca54a019b6ef358773e1de
+        size: 18432
+      - name: GSE288441_SoxC_SB34.author_cells.barcodes.tsv
+        url: null
+        mode: labels
+        source: scripts/gse288441_barcode_tables.py
+        sha256: f1461ae1b88c6a096bf80869c88779e0e46c156139ef0e9ae863f30a9846c82a
+        size: 13536
+      - name: GSE288441_SoxC_SB40.whitelist.txt
+        url: null
+        mode: labels
+        source: scripts/gse288441_barcode_tables.py
+        sha256: fde5fadc4ce8cbbcdc87fcb101db05b1bca2a5e3b5347dae77b1dc01554c1458
+        size: 23040
+      - name: GSE288441_SoxC_SB40.author_cells.barcodes.tsv
+        url: null
+        mode: labels
+        source: scripts/gse288441_barcode_tables.py
+        sha256: 7e2509ebba12a0741e27a8060805c003b51e84575ccc39a7e85338226e61cdd6
+        size: 16872
+      - name: GSE288441_SoxC_SB41.whitelist.txt
+        url: null
+        mode: labels
+        source: scripts/gse288441_barcode_tables.py
+        sha256: 237541009699f120a38f68568a3344af626744f8dbfab3a7cc224f633609aaba
+        size: 13824
+      - name: GSE288441_SoxC_SB41.author_cells.barcodes.tsv
+        url: null
+        mode: labels
+        source: scripts/gse288441_barcode_tables.py
+        sha256: ac48fcdb399b2312b8c08dbb6bbc003c0e24a10f8be7b1b9ed977137499add76
+        size: 11004
+      # 著者の SoxC の細胞だけの Seurat オブジェクト（UMAP を取り出す。workflows/seurat_labels、labels_input）。取得元は Zenodo の記録
+      # 10.5281/zenodo.18225118（概念 DOI 10.5281/zenodo.14977132、Plessier・Marlow、ライセンス CC-BY-4.0）の zip
+      # PlessierMarlow_2026_CodeDataFilesZenodoArchive.zip（6,914,015,654 バイト、md5 954a217d0cc3ae6bf622e049430bf9ba）の中の
+      # _SeuratObjects/02_SeuratObj_Subclustering_SoxCKikGRcellsonly_annot_Frozen.RDS（888,489,337 バイト、CRC32 0xda00b098、
+      # sha256 b403f52b4db066bfe8141d048b210c44e481e7d5fdbd43ced6fbef3cda091432）。2026-11-25 に zip の目次から位置を読み、その範囲だけを
+      # HTTP の Range で取って展開し、CRC32 と大きさを zip の目次と照合した。seurat_labels が rds.gz を読むので gzip -1 -n にして S3 に置いた
+      - name: GSE288441_Zenodo_02_SeuratObj_Subclustering_SoxCKikGRcellsonly_annot_Frozen.RDS.gz
+        url: https://zenodo.org/records/18225118/files/PlessierMarlow_2026_CodeDataFilesZenodoArchive.zip
+        mode: labels
+        license: CC-BY-4.0
+        source: Zenodo の zip から取り出して gzip（上のコメント）
+        sha256: 2b3dd9c9d7438320cb64fe5602dfb9978e0a534649a8d01c083345f809a98e00   # S3 に置いて大きさと x-amz-meta-sha256 を照合
+        size: 888575769
+      # 上の Seurat オブジェクトから取り出した CSV（seurat_labels 版1、2026-11-25）。SoxC の 3,451 細胞（細胞名 = Well_ID）、Seurat v5.0.2、
+      # meta.data の current_clusters_annot（41）・broad_cluster（13。SoxC の細胞だけで作り直したクラスタ）、reductions の umap（2次元）・pca
+      - name: GSE288441_SoxC_Seurat.labels.csv
+        url: null
+        mode: labels
+        source: workflows/seurat_labels（labels_input）の出力
+        sha256: 7da5a60357ed6c2b06ea04ea67641b55ea6a4253fa1d24a441e2edeb429eec9e   # run の記録の labels_csv_sha256 と同じ。S3 に置いて照合
+        size: 872375
+      # velocity の入力の注釈 CSV（main_input.annotation）。上の CSV のラベル・UMAP と、GEO の注釈の光変換の色などを Well_ID で合わせた
+      # （scripts/gse288441_annotation.py。Seurat と GEO の SoxC の細胞は 3,451 で1対1、光変換の後の日数も一致）
+      - name: GSE288441_SoxC.annotation.csv
+        url: null
+        mode: labels
+        source: scripts/gse288441_annotation.py
+        sha256: 3e8db8aa24a116f8b7d38acf42c0aea2916cf642a3ffd24a1af854847907fc6f   # S3 に置いて照合
+        size: 520262
+      # SRA 形式（AWS の公開データ）。2026-11-25 に scripts/copy_sra.sh で東京の S3 に写した（28 件・11.4 GB。コピー元の CRC64NVME と照合し、大きさも 2026-11-24 の Content-Length と一致）
+      # 東京の S3 の写し（raw/sra/<SRR>/<SRR>）は、FASTQ を照合した後、GSE288441 の判定の後に削除した（2026-11-25、s3_deleted）。scripts/copy_sra.sh で写し直せる（約5分）
+      - {name: SRR32182079, url: "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR32182079/SRR32182079", mode: fastq, sha256: null, size: 459017607, s3_checksum_crc64nvme: "e19I1Vx1vWE=", s3_deleted: "2026-11-25"}   # RP0833_O（GSM8767920）
+      - {name: SRR32182080, url: "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR32182080/SRR32182080", mode: fastq, sha256: null, size: 545891689, s3_checksum_crc64nvme: "nkpJc4YK5ZM=", s3_deleted: "2026-11-25"}   # RP0836_O（GSM8767919）
+      - {name: SRR32182081, url: "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR32182081/SRR32182081", mode: fastq, sha256: null, size: 508459650, s3_checksum_crc64nvme: "mHdokt3H0vw=", s3_deleted: "2026-11-25"}   # RP0836_E（GSM8767918）
+      - {name: SRR32182082, url: "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR32182082/SRR32182082", mode: fastq, sha256: null, size: 580256654, s3_checksum_crc64nvme: "Kp7GmG47S8s=", s3_deleted: "2026-11-25"}   # RP0843_O（GSM8767917）
+      - {name: SRR32182084, url: "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR32182084/SRR32182084", mode: fastq, sha256: null, size: 711779716, s3_checksum_crc64nvme: "VkgeMXYz+TI=", s3_deleted: "2026-11-25"}   # RP0843_E（GSM8767915）
+      - {name: SRR32182085, url: "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR32182085/SRR32182085", mode: fastq, sha256: null, size: 529514715, s3_checksum_crc64nvme: "aAzwlh6xxDs=", s3_deleted: "2026-11-25"}   # RP0833_E（GSM8767914）
+      - {name: SRR32182090, url: "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR32182090/SRR32182090", mode: fastq, sha256: null, size: 283947540, s3_checksum_crc64nvme: "Y7iIF1V+pZM=", s3_deleted: "2026-11-25"}   # RP0776_O（GSM8767909）
+      - {name: SRR32182092, url: "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR32182092/SRR32182092", mode: fastq, sha256: null, size: 429733201, s3_checksum_crc64nvme: "mTqxBvWYYVg=", s3_deleted: "2026-11-25"}   # RP0763_E（GSM8767907）
+      - {name: SRR32182094, url: "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR32182094/SRR32182094", mode: fastq, sha256: null, size: 353985460, s3_checksum_crc64nvme: "OEvsOd9S4No=", s3_deleted: "2026-11-25"}   # RP0763_O（GSM8767905）
+      - {name: SRR32182098, url: "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR32182098/SRR32182098", mode: fastq, sha256: null, size: 387453526, s3_checksum_crc64nvme: "qeV+jti+Usk=", s3_deleted: "2026-11-25"}   # RP0774_E（GSM8767901）
+      - {name: SRR32182105, url: "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR32182105/SRR32182105", mode: fastq, sha256: null, size: 420912509, s3_checksum_crc64nvme: "esblIbZA2pw=", s3_deleted: "2026-11-25"}   # RP0837_O（GSM8767898）
+      - {name: SRR32182107, url: "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR32182107/SRR32182107", mode: fastq, sha256: null, size: 376709679, s3_checksum_crc64nvme: "HVYGe3WouYo=", s3_deleted: "2026-11-25"}   # RP0838_E（GSM8767896）
+      - {name: SRR32182109, url: "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR32182109/SRR32182109", mode: fastq, sha256: null, size: 469369940, s3_checksum_crc64nvme: "TSOJO5S/v+Q=", s3_deleted: "2026-11-25"}   # RP0837_E（GSM8767894）
+      - {name: SRR32182111, url: "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR32182111/SRR32182111", mode: fastq, sha256: null, size: 432351413, s3_checksum_crc64nvme: "5rH4J0JIS4g=", s3_deleted: "2026-11-25"}   # RP0776_E（GSM8767892）
+      - {name: SRR32182112, url: "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR32182112/SRR32182112", mode: fastq, sha256: null, size: 474542815, s3_checksum_crc64nvme: "db2mIFSc2Rs=", s3_deleted: "2026-11-25"}   # RP0838_O（GSM8767891）
+      - {name: SRR32182115, url: "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR32182115/SRR32182115", mode: fastq, sha256: null, size: 352583432, s3_checksum_crc64nvme: "UDzm1KSeOK0=", s3_deleted: "2026-11-25"}   # RP0774_O（GSM8767888）
+      - {name: SRR32182116, url: "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR32182116/SRR32182116", mode: fastq, sha256: null, size: 447781864, s3_checksum_crc64nvme: "gy3XEnnS+xw=", s3_deleted: "2026-11-25"}   # RP0773_E（GSM8767887）
+      - {name: SRR32182118, url: "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR32182118/SRR32182118", mode: fastq, sha256: null, size: 460757056, s3_checksum_crc64nvme: "aGGeGT3PClg=", s3_deleted: "2026-11-25"}   # RP0789_E（GSM8767885）
+      - {name: SRR32182139, url: "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR32182139/SRR32182139", mode: fastq, sha256: null, size: 429781384, s3_checksum_crc64nvme: "nHSb8TL9xNc=", s3_deleted: "2026-11-25"}   # RP0777_E（GSM8767880）
+      - {name: SRR32182140, url: "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR32182140/SRR32182140", mode: fastq, sha256: null, size: 794825257, s3_checksum_crc64nvme: "Lkns9QR08xg=", s3_deleted: "2026-11-25"}   # RP0762_E（GSM8767879）
+      - {name: SRR32182144, url: "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR32182144/SRR32182144", mode: fastq, sha256: null, size: 9483288, s3_checksum_crc64nvme: "BrLFPUrDUgg=", s3_deleted: "2026-11-25"}   # RP0789_O（GSM8767875）
+      - {name: SRR32182145, url: "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR32182145/SRR32182145", mode: fastq, sha256: null, size: 489087814, s3_checksum_crc64nvme: "PaHI5TQM84o=", s3_deleted: "2026-11-25"}   # RP0789_O（GSM8767875）
+      - {name: SRR32182148, url: "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR32182148/SRR32182148", mode: fastq, sha256: null, size: 39186599, s3_checksum_crc64nvme: "qLLQOCKPVXQ=", s3_deleted: "2026-11-25"}   # RP0773_O（GSM8767873）
+      - {name: SRR32182149, url: "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR32182149/SRR32182149", mode: fastq, sha256: null, size: 463297209, s3_checksum_crc64nvme: "BhEq64BMVz8=", s3_deleted: "2026-11-25"}   # RP0773_O（GSM8767873）
+      - {name: SRR32182154, url: "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR32182154/SRR32182154", mode: fastq, sha256: null, size: 13696725, s3_checksum_crc64nvme: "c2axocYaZO8=", s3_deleted: "2026-11-25"}   # RP0762_O（GSM8767870）
+      - {name: SRR32182155, url: "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR32182155/SRR32182155", mode: fastq, sha256: null, size: 480536270, s3_checksum_crc64nvme: "Hp1TPLPa+c8=", s3_deleted: "2026-11-25"}   # RP0762_O（GSM8767870）
+      - {name: SRR32182156, url: "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR32182156/SRR32182156", mode: fastq, sha256: null, size: 8891418, s3_checksum_crc64nvme: "YB4CzP0loGU=", s3_deleted: "2026-11-25"}   # RP0777_O（GSM8767869）
+      - {name: SRR32182157, url: "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR32182157/SRR32182157", mode: fastq, sha256: null, size: 480388194, s3_checksum_crc64nvme: "hvQwLZm7eSY=", s3_deleted: "2026-11-25"}   # RP0777_O（GSM8767869）
+      # FASTQ（sra_to_fastq 版2 の出力を raw/fastq/<SRR>/ に S3→S3 で写した。2026-11-25）。sha256 は run の集計（read_stats.tsv）、
+      # size と CRC64NVME（FULL_OBJECT）は写した後の値。28 run とも読みの数 = spot 数、読みの長さも期待どおり（バーコード 19、mRNA 66 か 42）。計 22.1 GB。
+      # 東京の S3 の写し（raw/fastq/<SRR>/）と sra_to_fastq の run の出力の FASTQ は、GSE288441 の判定（解析完了）の後に削除した（2026-11-25、s3_deleted）。
+      # 必要なら copy_sra.sh → sra_to_fastq で作り直せる（約30分・版3で 1 USD 未満の見込み）。作り直したら sha256・size・s3_checksum_crc64nvme を照合し、s3_deleted を消す
+      - {name: SRR32182155_2.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 8a83501417267d159ff3703d79dab51b601b74bdea70a8994aa98b4752316eaf, size: 292967965, s3_checksum_crc64nvme: "b/GwYjGaPWI=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182155_1.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: ba28e267ed0e9caaed7a4fa70018ec0e8ff43db7428e613eaaf6b41b7c6220db, size: 580222252, s3_checksum_crc64nvme: "7EW1ghe2CPI=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182149_2.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: a61a7395530641ba6478b88d63af74ade0d28318d913215a840d102d32264c1a, size: 293059241, s3_checksum_crc64nvme: "WN9DfjHohz4=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182149_1.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 8b830088b48aace38b91b35baf0fc1f75686473dda2e3da96a49460410643192, size: 573743976, s3_checksum_crc64nvme: "meAKVGGD/aQ=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182157_2.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 0602e108967813e7926686003b37eb8be038eb0cb5b33f762e96f6bd79fc74e9, size: 305084276, s3_checksum_crc64nvme: "rDmjLgCHo2g=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182157_1.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: bea76afa8b1e6b2c9e798580c8c018d9b27744644422eac2f83ec1f2f2037a44, size: 572844084, s3_checksum_crc64nvme: "B1BfBJ+SUbw=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182145_2.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 14a8b4349a00666fae5bfe34396e4bf1ec0e78eb2f38d7472656a4b2b9b07ddb, size: 305997309, s3_checksum_crc64nvme: "XDbDSVLFEpU=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182145_1.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 62ce575910bee73db1c5923ee0a46ebfdeee33642964c846dcd58af84f74b12a, size: 589530547, s3_checksum_crc64nvme: "HJd2naRAVgw=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182092_2.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: fd6a62239d85c4cb2bc5b09e4386961221604837d2ea04b848badbaaae8f8595, size: 270560610, s3_checksum_crc64nvme: "FvABCdowTFE=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182092_1.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 7f2bb26dd888382d6a5844968caee1fa16cea3ca5041c7eaed0bb260854ff96b, size: 539537315, s3_checksum_crc64nvme: "nhgY9Llb/4g=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182094_2.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 74036403ada09b996878a401173bbcdbde083b40ad06fe155bdf77e595e3f3fe, size: 224019483, s3_checksum_crc64nvme: "v83/NCzRMjc=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182094_1.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 8a764cf9b84b2de464704d235cc15710b3c162505ef905c7d768bd6f6c284a98, size: 450476723, s3_checksum_crc64nvme: "+Xm40eVANlA=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182098_2.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 16f1c4bd265affbe6a58ed881059aaf32c6aff6befc4de0b77cd1d2fe48e0277, size: 244717275, s3_checksum_crc64nvme: "LkYCaBjECA8=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182098_1.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 2744857478f9d8f50cb1f65a9ad7a5ea2dc688e3fa5e11b6514b8d04f368e244, size: 487638247, s3_checksum_crc64nvme: "kis/pp1hlho=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182115_2.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: e4c9985e5149a04c81deb99ed59bd79485c411f033ef755a32de035e69619d06, size: 224790008, s3_checksum_crc64nvme: "sUn2WWOG5gc=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182115_1.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 7a95d762243e85a47637257c1559965f0a9cdaecf077680efd8aeadda02d4872, size: 451708311, s3_checksum_crc64nvme: "gEXqYRYf3PM=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182111_2.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 7ed46366d18418eaed45998c7f91eb642c7ea6e72658bc1c22980585078c285d, size: 273023409, s3_checksum_crc64nvme: "qqxwNfmMSSA=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182111_1.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 34ce62b5e72c3cdddafb1ca8706f90daee512d0d268f9e8fb46623d6612426e1, size: 547258345, s3_checksum_crc64nvme: "f3iD0wVw/FE=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182090_2.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: aad79999dd4aeaea8139da022f680df9a095c79de4593e05a6de810f6001f4a1, size: 179361679, s3_checksum_crc64nvme: "AgbrZdWeDkg=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182090_1.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 28635b7bdf12be6fb733e72cc4b946e206a8d755c7d43fa0917be46855b36aa6, size: 357434706, s3_checksum_crc64nvme: "ZPmxHV0rPZw=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182109_2.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 4a569c1ed0faa34fb51532344f22f9a1f8d5f46b12737379dac50e34fb78b3b1, size: 295269951, s3_checksum_crc64nvme: "n6QFSYgQy10=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182109_1.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 5f816a10c9261525ecbe0031deff450addc280b0ee8dd2edc34b7e14132df836, size: 579973624, s3_checksum_crc64nvme: "lI/a/9wA+lM=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182105_2.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 63245e9a41b1930cf36622f07316813c42000c35e8d361806ab40c50361700ff, size: 265288848, s3_checksum_crc64nvme: "1QewL/EV6UQ=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182105_1.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: fd26d1b74b494c66ed5d7a9e344ade294144588e69542772064f0d39c5f3db19, size: 520509419, s3_checksum_crc64nvme: "bW1B3dzxFxc=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182107_2.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 7f69b1b48c146dbef6cdbadc485689ddd8187df0fa001cf5990979a4b9dd8bfa, size: 236433097, s3_checksum_crc64nvme: "1o/Cu4DUiJw=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182107_1.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 6ea52d5cdb4f93b4693283bfbbb3b93856fc8a7e23794e01af632e71b1dda105, size: 491676809, s3_checksum_crc64nvme: "O6lTE12EvFQ=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182112_2.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: e0f8bb1cf058f14757279e974140c13e0b7f81c72e79a42c548856522312f8b3, size: 301767427, s3_checksum_crc64nvme: "2ZvV3L7/LUU=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182112_1.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: e6197916f66c219644632a4ad7807879430be11f1cc2358626d13f37765b0d57, size: 639398424, s3_checksum_crc64nvme: "z+c4bu3DVlo=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182085_2.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 2da972c7fbf4c1b7e6e5c0a7f4cfaa28a966df590ea8f6ddcbc18b89b2510b42, size: 328865815, s3_checksum_crc64nvme: "s6m2wc/v41Y=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182085_1.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 835c5a5259bdd96025047662f3c2f0df21948dd1aa28f332268545be37228cd4, size: 651147267, s3_checksum_crc64nvme: "2MP3KBpP9xk=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182079_2.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: f3fb40f365d4b45d661679f4ad61a9ccbd25d7863001deec16520c58b9dc0299, size: 287709180, s3_checksum_crc64nvme: "3VnH0mcqPQk=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182079_1.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 0f0486eda7003316ca2a026ad686ddc4380d20d52b32047c59978c6002e59067, size: 574594630, s3_checksum_crc64nvme: "580UxXYSg54=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182081_2.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: e5a6a333f33d63d991d16d62f53d5d58c4e19306e73ac579f6b80e678df231f3, size: 317795297, s3_checksum_crc64nvme: "2QHw5lM3C6o=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182081_1.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 8265ad23bf7a29b99fc60a7ca079dce4cce6f745a393c400c07a16e1c3f1c116, size: 664371946, s3_checksum_crc64nvme: "7JJA2fuOG7k=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182080_2.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 7c041c7991ee5495be9dcd2fbfee01ef06d82f8dcfb8747bfca6c276030ac20d, size: 340363068, s3_checksum_crc64nvme: "KBCmYlY6EKs=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182080_1.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: e93fb0df727f80120cdf3016b35e638a152f33f29c6a98802cef07060023b985, size: 711966501, s3_checksum_crc64nvme: "NgTqjg16DH8=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182084_2.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 0726592d7c6de1315aa8c23854be780f3b443e27c641323a489005887b7eee4a, size: 439732104, s3_checksum_crc64nvme: "l/jpjc2oPWc=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182084_1.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 5b8a2391fb7fb0f613f130572bf154066ca8e779f30f88965da6189a0b330113, size: 886469473, s3_checksum_crc64nvme: "xL1fQ9Kl0zQ=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182082_2.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 65cf214d76d8b0058692e43013f378ab96bb017ac00cb325e15c6b19a00f0aae, size: 362123850, s3_checksum_crc64nvme: "ZbgHmlY0GXE=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182082_1.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: f650a03ea3d0c573ddc3f94b634b2f7e1d5296cadc4aefcddeff8fa60de9324d, size: 720246911, s3_checksum_crc64nvme: "umDpUBWnCM0=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182140_2.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: fc1faa48e0afacdcafe2a045983d5c5c35bf842a4c65a48e41ff85df8ee05548, size: 688089571, s3_checksum_crc64nvme: "qFd0gnOmMx8=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182140_1.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 2a7a973e973ec8dbfb34ed613955c78979889c14036ef4c8de20e994cc70a2de, size: 999558163, s3_checksum_crc64nvme: "iMXkcWA0bpA=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182154_2.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 65c62860377a4d1bb3a9872773affe618ab5a47199c8827691a1b34547bed189, size: 12167301, s3_checksum_crc64nvme: "dJnt3FScREU=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182154_1.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: b841884c96c36164d7ac7775791c30d6daf1f281b1ff112b7359ead3786cfbd4, size: 18378788, s3_checksum_crc64nvme: "EY4XNrlgryE=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182116_2.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 01f647545266f68f632400138508023e99abe9fffdfea358391071a0018a0e63, size: 392713552, s3_checksum_crc64nvme: "m6MhMzwFKG4=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182116_1.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 69983f599712cef7ca8c0a6dcedec4e6145539ff95bb78aeeb527d32fde1e3fa, size: 577802754, s3_checksum_crc64nvme: "EMprZbAlyyc=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182148_2.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 32dd06d85f1b5abaee88a1e57df4b559c4091de0bbf017ca34bb13ca1df2f973, size: 35357232, s3_checksum_crc64nvme: "JO8VR21h8SM=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182148_1.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: bfb14eb3cad22736da1ff46bc486951e6a22ea439d7a7b545b3d4c37ed49dba1, size: 51968728, s3_checksum_crc64nvme: "ztDafc2LWtY=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182139_2.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 991338d48870ded1a03f4f7a94f0a1d6b2c320ca0e02228d73c9ee33e7f0aa1c, size: 373319705, s3_checksum_crc64nvme: "XhmxSrDQ2Ts=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182139_1.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: c9189c619b2b78511fb7ca581e508acccfcded6726a2ae37d0a6acb5376f5e93, size: 531207979, s3_checksum_crc64nvme: "hZRKubXNSso=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182156_2.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 45255406faaacfd08e17dbdb9676f5900ae4644c61e42ef441c30b59530f0f4b, size: 8004343, s3_checksum_crc64nvme: "MBAYeQDLX2E=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182156_1.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 3a7e0c6e050b39f51f7c2823bd9658cd6e404f38a44bfe0de68eb525d81868f6, size: 11009960, s3_checksum_crc64nvme: "coVuG3pEIh4=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182118_2.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: f7ba699601ecad24804cacc08011412ad4eee5ade3887724bc865cdfa2fd2d2b, size: 405308702, s3_checksum_crc64nvme: "VbQZfbWW4KE=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182118_1.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 5e1b66d405408ec7e7c4d6a05f4f73fa7be8bd0cb9aa452e13290843bd1cd9e4, size: 583432421, s3_checksum_crc64nvme: "isztuereA78=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182144_2.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 24f44212f21d375c83d474d3bebf6ec6c40dfa03ddc9eb5c90581bec1d21e056, size: 8500248, s3_checksum_crc64nvme: "UJSnDGuh6Zo=", s3_deleted: "2026-11-25"}
+      - {name: SRR32182144_1.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 9072472103d230fea4b1c4118704766a06ca1ea444abb021b2c705d76458bf10, size: 11190843, s3_checksum_crc64nvme: "MWC4DJtXTts=", s3_deleted: "2026-11-25"}
+    # SRA → FASTQ（sra_to_fastq 版2）と FASTQ → STARsolo（fastq_counts 版5）。読みの構成は 2026-11-24 に 28 run とも先頭 5,000 spot で確かめた
+    # （vdb-dump・fastq-dump。summary.md 2節）：読みは2本とも biological。1本目が mRNA（20 run は 66 bp、8 run は 42 bp）、2本目が 19 bp
+    # （バーコード 11 ＋ UMI 8）。どの run も1つのライブラリだけ（先頭 4 塩基が 100% 同じ）。pool の表と1塩基違いまでで 91〜96% 一致
+    # sra_to_fastq は読みの長さの同じ run ごとに流す（make_run_inputs.py sra_to_fastq --read-lengths 66,19 と 42,19）
+    fastq_input:
+      read_lengths: [66, 19]      # mRNA、バーコード ＋ UMI（42 bp の run は run ごとの read_lengths）
+      r1_read: 2                  # バーコードの読み（fastq_counts の R1）
+      r2_read: 1                  # mRNA の読み（fastq_counts の R2）
+      reference: janemvect1_1_kikgr_ercc
+      chemistry: mars_seq_reformatted
+      # 試料 = 著者の pool（pool の間でバーコードが重なるため、pool ごとに STARsolo を流す）。expected_cells はウェルの数（細胞の組は著者の細胞を使う）
+      samples:
+        - sample_id: SoxC_SB34           # pool SB34withResequencedLibraries（と表に無い O の4ライブラリ）。8 ライブラリ・12 run・spot 137,257,380
+          expected_cells: 1536
+          cb_whitelist: GSE288441_SoxC_SB34.whitelist.txt
+          cell_set:
+            label: author_cells
+            barcodes: GSE288441_SoxC_SB34.author_cells.barcodes.tsv
+          runs:
+            - {sra_file: SRR32182140, expected_spots: 30792094, r1_file: SRR32182140_2.fastq.gz, r2_file: SRR32182140_1.fastq.gz, read_lengths: [42, 19]}   # RP0762_E
+            - {sra_file: SRR32182154, expected_spots: 505484, r1_file: SRR32182154_2.fastq.gz, r2_file: SRR32182154_1.fastq.gz, read_lengths: [42, 19]}   # RP0762_O
+            - {sra_file: SRR32182155, expected_spots: 12959833, r1_file: SRR32182155_2.fastq.gz, r2_file: SRR32182155_1.fastq.gz}   # RP0762_O
+            - {sra_file: SRR32182116, expected_spots: 17175482, r1_file: SRR32182116_2.fastq.gz, r2_file: SRR32182116_1.fastq.gz, read_lengths: [42, 19]}   # RP0773_E
+            - {sra_file: SRR32182148, expected_spots: 1477848, r1_file: SRR32182148_2.fastq.gz, r2_file: SRR32182148_1.fastq.gz, read_lengths: [42, 19]}   # RP0773_O
+            - {sra_file: SRR32182149, expected_spots: 12858709, r1_file: SRR32182149_2.fastq.gz, r2_file: SRR32182149_1.fastq.gz}   # RP0773_O
+            - {sra_file: SRR32182139, expected_spots: 16247559, r1_file: SRR32182139_2.fastq.gz, r2_file: SRR32182139_1.fastq.gz, read_lengths: [42, 19]}   # RP0777_E
+            - {sra_file: SRR32182156, expected_spots: 329683, r1_file: SRR32182156_2.fastq.gz, r2_file: SRR32182156_1.fastq.gz, read_lengths: [42, 19]}   # RP0777_O
+            - {sra_file: SRR32182157, expected_spots: 13483178, r1_file: SRR32182157_2.fastq.gz, r2_file: SRR32182157_1.fastq.gz}   # RP0777_O
+            - {sra_file: SRR32182118, expected_spots: 17616678, r1_file: SRR32182118_2.fastq.gz, r2_file: SRR32182118_1.fastq.gz, read_lengths: [42, 19]}   # RP0789_E
+            - {sra_file: SRR32182144, expected_spots: 351862, r1_file: SRR32182144_2.fastq.gz, r2_file: SRR32182144_1.fastq.gz, read_lengths: [42, 19]}   # RP0789_O
+            - {sra_file: SRR32182145, expected_spots: 13458970, r1_file: SRR32182145_2.fastq.gz, r2_file: SRR32182145_1.fastq.gz}   # RP0789_O
+        - sample_id: SoxC_SB40           # pool SB40。10 ライブラリ・10 run・spot 111,596,829
+          expected_cells: 1920
+          cb_whitelist: GSE288441_SoxC_SB40.whitelist.txt
+          cell_set:
+            label: author_cells
+            barcodes: GSE288441_SoxC_SB40.author_cells.barcodes.tsv
+          runs:
+            - {sra_file: SRR32182092, expected_spots: 11986656, r1_file: SRR32182092_2.fastq.gz, r2_file: SRR32182092_1.fastq.gz}   # RP0763_E
+            - {sra_file: SRR32182094, expected_spots: 9871900, r1_file: SRR32182094_2.fastq.gz, r2_file: SRR32182094_1.fastq.gz}   # RP0763_O
+            - {sra_file: SRR32182098, expected_spots: 10938399, r1_file: SRR32182098_2.fastq.gz, r2_file: SRR32182098_1.fastq.gz}   # RP0774_E
+            - {sra_file: SRR32182115, expected_spots: 9902982, r1_file: SRR32182115_2.fastq.gz, r2_file: SRR32182115_1.fastq.gz}   # RP0774_O
+            - {sra_file: SRR32182111, expected_spots: 12135770, r1_file: SRR32182111_2.fastq.gz, r2_file: SRR32182111_1.fastq.gz}   # RP0776_E
+            - {sra_file: SRR32182090, expected_spots: 7917388, r1_file: SRR32182090_2.fastq.gz, r2_file: SRR32182090_1.fastq.gz}   # RP0776_O
+            - {sra_file: SRR32182109, expected_spots: 13179078, r1_file: SRR32182109_2.fastq.gz, r2_file: SRR32182109_1.fastq.gz}   # RP0837_E
+            - {sra_file: SRR32182105, expected_spots: 11829177, r1_file: SRR32182105_2.fastq.gz, r2_file: SRR32182105_1.fastq.gz}   # RP0837_O
+            - {sra_file: SRR32182107, expected_spots: 10424396, r1_file: SRR32182107_2.fastq.gz, r2_file: SRR32182107_1.fastq.gz}   # RP0838_E
+            - {sra_file: SRR32182112, expected_spots: 13411083, r1_file: SRR32182112_2.fastq.gz, r2_file: SRR32182112_1.fastq.gz}   # RP0838_O
+        - sample_id: SoxC_SB41           # pool SB41。6 ライブラリ・6 run・spot 92,123,349
+          expected_cells: 1152
+          cb_whitelist: GSE288441_SoxC_SB41.whitelist.txt
+          cell_set:
+            label: author_cells
+            barcodes: GSE288441_SoxC_SB41.author_cells.barcodes.tsv
+          runs:
+            - {sra_file: SRR32182085, expected_spots: 14547941, r1_file: SRR32182085_2.fastq.gz, r2_file: SRR32182085_1.fastq.gz}   # RP0833_E
+            - {sra_file: SRR32182079, expected_spots: 12681917, r1_file: SRR32182079_2.fastq.gz, r2_file: SRR32182079_1.fastq.gz}   # RP0833_O
+            - {sra_file: SRR32182081, expected_spots: 14034757, r1_file: SRR32182081_2.fastq.gz, r2_file: SRR32182081_1.fastq.gz}   # RP0836_E
+            - {sra_file: SRR32182080, expected_spots: 15091787, r1_file: SRR32182080_2.fastq.gz, r2_file: SRR32182080_1.fastq.gz}   # RP0836_O
+            - {sra_file: SRR32182084, expected_spots: 19655059, r1_file: SRR32182084_2.fastq.gz, r2_file: SRR32182084_1.fastq.gz}   # RP0843_E
+            - {sra_file: SRR32182082, expected_spots: 16111888, r1_file: SRR32182082_2.fastq.gz, r2_file: SRR32182082_1.fastq.gz}   # RP0843_O
+    # ラベルの取り出し（workflows/seurat_labels）：著者の SoxC の Seurat オブジェクトから、細胞名・クラスタ・meta.data・UMAP を CSV に出す
+    labels_input:
+      rds: GSE288441_Zenodo_02_SeuratObj_Subclustering_SoxCKikGRcellsonly_annot_Frozen.RDS.gz   # files の name（mode: labels）
+      prefix: GSE288441_SoxC_Seurat
+      sample_column: orig.ident
+    # velocity の入力（workflows/fastq_annotated_input 版3）：pool ごとの STARsolo の h5ad（3試料）を、試料・バーコード → Well_ID の表
+    # （cell_id_map）で細胞名を Well_ID にしてまとめ、注釈 CSV の Well_ID と対応づける
+    main_input:
+      name: GSE288441_SoxC
+      matrix: GSE288441_SoxC.h5ad
+      # 注釈：著者の SoxC の Seurat オブジェクトのクラスタ（broad_cluster）と UMAP に、GEO の光変換の色（reporter_color_status）を合わせた CSV。
+      # ラベルは UMAP と同じ解析（SoxC の細胞だけのクラスタ）にした。GEO の注釈の broad_cluster（全 KikGR 細胞のクラスタ）は global_broad_cluster
+      # として残す（同じ名前のクラスタは大部分が一致：Progenitor 96 のうち 76、Developing cnidocytes 184 のうち 172、Neural 4 264 のうち 237）
+      annotation: GSE288441_SoxC.annotation.csv   # files の name（mode: labels）
+      cell_id_column: Well_ID
+      cell_id_map: GSE288441_SoxC.barcode_to_well.tsv   # 試料・バーコード → Well_ID（files の name）
+      cell_id_map_column: well_id                       # cell_id_map の細胞 ID の列
+      sample_filter: ["Reporter_line=SoxC>KikGR"]
+      label_column: broad_cluster
+      embedding_columns: [umap_1, umap_2]   # 著者の SoxC の細胞の UMAP（Seurat の reductions の umap）
+      color_column: null
+      # fastq_annotated_input 版3の出力（3試料 SoxC_SB34 1,128・SB40 1,406・SB41 917 をまとめて細胞名を Well_ID に。遺伝子 38,094、X = spliced）。
+      # 2026-11-25 に run の出力から s3://<S3_BUCKET>/inputs/GSE288441_SoxC/ に S3→S3 で写し、大きさと sha256 が <name>.annotated_input.json と一致。
+      # 注釈の 3,451 細胞は全て STARsolo の組にあった（n_missing_in_starsolo 0）
+      sha256: f3e0e9294fb4a55f7377cca37e6e3069d1a2f92338724624c435a1915af58b30
+      size: 28929909
+    analysis:
+      preprocess:
+        min_shared_counts: 20
+        n_top_genes: 2000
+        n_pcs: 30
+        n_neighbors: 30
+      preprocess_source: 論文では velocity をしていないため、A（GSE132188）と同じ scVelo チュートリアルの条件（GSE146736 と同じ）
+      subset: null
+      embeddings:
+        - basis: umap
+          from: obsm
+          key: X_umap
+          role: primary
+      embeddings_source: 著者の SoxC の細胞の UMAP（Zenodo 10.5281/zenodo.18225118 の Seurat オブジェクトの reductions の umap。CC-BY-4.0。
+        2026-11-25 に受託者の判断で使うことにした）。論文の Supplementary Fig. 11 の SoxC の細胞の UMAP と同じもの（推測。zip の中の図の名前から）
+      label_color_column: null
+      label_palette: scanpy
+      latent_time_root: Progenitor
+      # 光変換の色と latent time の順位相関（summary.md 5節の案2。2026-11-25 受託者の判断で案2だけ）。
+      # クラスタごとに green の割合（分母は green・orange・red。NA を除く）と latent time の中央値を比べる。負になるはず
+      color_check:
+        column: reporter_color_status
+        value: green cell
+        exclude_values: ["NA"]
+        min_cells: 20
+        expected_sign: negative
+        source: Plessier・Marlow 2026 Fig. 1A（day 0 に KikGR を赤に変える。green = その後に発現を始めた新しい細胞、red = day 0 に発現していて今は発現していない子孫）。GEO の注釈の reporter_color_status
+    expected_transitions:
+      label_column: broad_cluster
+      pairs:
+        - [Progenitor, Developing cnidocytes]
+        - [Developing cnidocytes, Neural 4]
+        - [Progenitor, Neural 1]
+        - [Progenitor, Neural 2]
+      caution:
+        - pair: [Developing cnidocytes, Neural 4]
+          reason: 論文は Neural 4 を「Eag+ の成熟した刺胞細胞などを含む神経の細胞」としている（Fig. 3）。Neural 4（cluster 6 の 4 - Neural 4 - Anoctamin8）を成熟した刺胞細胞とみなした（推測）。SoxC の細胞で green の割合は Developing cnidocytes 57%、Neural 4 10%（注釈 CSV から数えた。分母は NA を除く）で、発生途中 → 成熟の順と合う
+        - pair: [Progenitor, Neural 2]
+          reason: 論文は Neural 1・2 を Elav の高い・低いペプチド作動性ニューロンとし、ペプチド作動性ニューロンが多能性の前駆から直接できると書いている（abstract）。Neural 2 が前駆から直接できるかは書いていない（推測）
+      source: Plessier・Marlow 2026（Nat Commun 17:2611）：SoxC+ の前駆が SoxC 陰性のニューロンと刺胞細胞を生む（Fig. 3A）、ペプチド作動性ニューロンは多能性の前駆から直接できる（abstract）、刺胞細胞は中間の段階を経て成熟する（abstract）。クラスタ名は GEO の注釈の broad_cluster（13）
+      notes: |-
+        SoxC の細胞の broad_cluster（Seurat の SoxC の細胞だけのクラスタ）：Secretory 910、Gastrodermis 747、Neural 1 444、Secretory - Mucous cells 291、
+        Neural 4 264、Neural 3 210、Developing cnidocytes 184、Progenitor 96、Epidermis 90、Undetermined 79、Neural 2 60、Muscle 41、Neural 0 35
+        （GEO の注釈の全 KikGR 細胞のクラスタでは Progenitor 78、Neural 2 149 など。main_input のコメント）
+        分泌細胞は入れない（論文は SoxC が分泌細胞で発現するとは書いているが、SoxC+ の前駆から分泌細胞ができるとは書いていない）
+        細かいクラスタ（cluster_annotation、45）は細胞が少ない（SoxC の 0 - Progenitor 78、14 - Cnidocyte - developing 177、6 - Neural 4 - Anoctamin8 250）ので、broad_cluster を使う
+
+  # ④ その他の生物種の複雑な系
+  - geo_id: GSE103633
+    category: 4
+    species: Schmidtea mediterranea
+    species_common: プラナリア
+    target: 全身の幹細胞 → 多数の系列
+    velocity_in_paper: done
+    role: practice_candidate
+    selected_practice: true
+    practice_mode: [downstream]
+    notes: 原著で velocyto。再現用データあり
+    scope: |-
+      A（下流の再現）：著者ポータル（PSCA）の velocyto loom（all_sgete_4GU75.loom.gz、19,141細胞）と注釈CSV（Planaria_Seurat_annot.csv）。工数がかかりすぎる場合は理由を記録して2件で終える
+      絞り込み：表皮系列だけを使う。条件は final_Id が epidermal neoblasts / early epidermal progenitors / late epidermal progenitors 1 / late epidermal progenitors 2 / epidermis の5クラスタで、loom の細胞（注釈CSVと照合できた19,141細胞）のうち3,514細胞
+      この条件は、PAGA のノートブック（theislab/paga の planaria/velocyto_analysis/planaria_velocyto_epidermis.ipynb の epidermal_clusters と filter_cells）と同じ。遷移確率の行列が 3,514×3,514 であることも planaria/planaria_paga_velocyto.ipynb で確かめた
+      含めないクラスタ：activated early epidermal progenitors（45細胞）、epidermis DVb neoblast（201細胞）、epidermis DVb（87細胞）。どのノートブックの epidermal_clusters にも入っていない
+      サンプル（orig.ident・time）では絞らない（PAGA のノートブックと同じ）
+    source_url: https://shiny.mdc-berlin.de/psca/
+    files:
+      # A：著者ポータル（PSCA）の downloads（実体は bimsbstatic.mdc-berlin.de）
+      - name: all_sgete_4GU75.loom.gz
+        url: https://bimsbstatic.mdc-berlin.de/rajewsky/PSCA/all_sgete_4GU75.loom.gz
+        mode: downstream
+        sha256: b2b29501cd3dbefd77473b3b9ed1511e6c7cdc318c46ec9cdc0dec78f51f584a
+      - name: Planaria_Seurat_annot.csv
+        url: https://bimsbstatic.mdc-berlin.de/rajewsky/PSCA/Planaria_Seurat_annot.csv
+        mode: downstream
+        sha256: 1bc5387b905873df5c338855907dcac1bd4b5352f5dca4f37fe0a5aa9da14198
+    downstream_input:
+      matrix: all_sgete_4GU75.loom.gz
+      annotation: Planaria_Seurat_annot.csv
+      # 著者のノートブック（rajewsky-lab/planarian_lineages の PlanariaVelocytoAnalysis.ipynb）と同じく、
+      # loom の CellID の x[16:29] を注釈CSV の New_CBC と対応づける
+      annotation_cell_id: New_CBC
+      cell_id_slice: [16, 29]
+      label_column: final_Id
+    expected_transitions:
+      label_column: final_Id
+      pairs:
+        - [epidermal neoblasts, early epidermal progenitors]
+        - [early epidermal progenitors, late epidermal progenitors 1]
+        - [late epidermal progenitors 1, late epidermal progenitors 2]
+        - [late epidermal progenitors 2, epidermis]
+      caution:
+        - pair: [late epidermal progenitors 1, late epidermal progenitors 2]
+          reason: 順序は著者のノートブックの経路に合わせたが、PAGA の結合の強さ（late 1 と epidermis の方が強い）と食い違う可能性がある
+        - pair: [late epidermal progenitors 2, epidermis]
+          reason: 同上。著者のノートブックも epidermis への移行は離れているように見えるとしている
+      source: 原著（Plass et al. 2018, Science）の表皮系列（epidermal neoblasts → early → late epidermal progenitors → epidermis）。late 1 と 2 の順は、著者のノートブック（rajewsky-lab/planarian_lineages の paga/epidermal-lineage.ipynb）の paga_path の経路（neoblast 1 → epidermal neoblasts → early → late 1 → late 2 → epidermis）に従う
+      notes: |-
+        クラスタ名は注釈CSV の final_Id の綴り（データ確認の run の celltype_counts で確かめた）
+        late 1 → late 2 → epidermis の順は、著者のノートブックが明示した経路に合わせた（2026-11-11 受託者判断。練習の目的が報告結果の再現のため）
+        ただし、PAGA の結合の強さと食い違う可能性がある。同じノートブックの PAGA の結合の強さでは、epidermis は late 2（21）より late 1（66）と強くつながり、late 1 と late 2 の間は 499 だった。原著の本文は購読制で未確認
+        評価では組ごとに CBDir を出す。late 1 → late 2（と late 2 → epidermis）の組は、向きや値が他の組と違っても、この食い違いの可能性を踏まえて慎重に解釈する
+        著者のノートブックにも「epidermis への移行は離れているように見える」とある。原著も「Velocyto cannot provide information from disconnected clusters」と注意している
+    analysis:
+      preprocess:
+        min_shared_counts: 20
+        n_top_genes: 2000
+        n_pcs: 30
+        n_neighbors: 30
+      preprocess_source: 著者は velocyto.py（score_cv_vs_mean(4000)、knn_imputation(k=200) など）で、scVelo の条件は無い。scVelo での試行として、scVelo チュートリアルの既定（膵臓と同じ値）を使う。論文結果の再現（velocyto.py）とは別の出力として扱う（docs/architecture.md 8節の8）
+      subset:
+        column: final_Id
+        values:
+          - epidermal neoblasts
+          - early epidermal progenitors
+          - late epidermal progenitors 1
+          - late epidermal progenitors 2
+          - epidermis
+      embeddings:
+        - basis: tsne
+          from: annotation
+          columns: [tSNE1, tSNE2]
+          role: primary
+        - basis: umap
+          from: recompute
+          role: reference
+      embeddings_source: 論文と比べる図と CBDir は、注釈CSV の著者の tSNE（全細胞で作られたもの）を使う。表皮系列で作り直した UMAP は参考（PAGA のノートブックは表皮系列の UMAP を使っている）
+      label_color_column: col_hex
+      # 著者の col_hex は表皮系列の5クラスタがすべて青の濃淡で見分けにくいので、scVelo での試行の図は scanpy の既定の色にする
+      # （docs/architecture.md 12節の3）。label_color_column は velocyto_repro（著者の図と同じ色）で使うので残す
+      label_palette: scanpy
+      latent_time_root: null
+    # 論文結果の再現（velocyto.py。workflows/velocyto_repro、src/rnavelocity/velocyto_repro.py、docs/methods.md 3節）。
+    # 上の analysis（scVelo での試行）とは別の出力にする（docs/architecture.md 8節の8）。
+    # 入力は downstream_input と同じ loom と注釈CSV。絞り込みはしない（著者と同じ全 19,141細胞）。
+    repro_velocyto:
+      source: 著者のノートブック rajewsky-lab/planarian_lineages の PlanariaVelocytoAnalysis.ipynb（コミット f778d76887f557764cd16aae441550caa4a0f23b、2018-04-11 実行、Python 3.6.3。velocyto.py の版は書かれていない）。https://github.com/rajewsky-lab/planarian_lineages/blob/f778d76887f557764cd16aae441550caa4a0f23b/PlanariaVelocytoAnalysis.ipynb
+      embedding_columns: [tSNE1, tSNE2]
+      # np.random と numba の乱数（解析の最初に固定。estimate_transition_prob は自身の既定 15071990 で固定し直す）
+      seed: 0
+      # 関数ごとの引数（ノートブックのセルの値をそのまま書く。n_jobs はタスクの cpu から渡す）
+      params:
+        # cell 10
+        score_cv_vs_mean: {N: 4000, max_expr_avg: 35}
+        # cell 11
+        score_detection_levels: {min_expr_counts: 3, min_cells_express: 3, min_expr_counts_U: 3, min_cells_express_U: 3}
+        # cell 14：n_comps = np.where(np.diff(np.diff(np.cumsum(explained_variance_ratio_)) > 0.002))[0][0]（著者の出力は 75）
+        pca_n_comps_threshold: 0.002
+        # cell 15：k = 200、b_sight = k*8、b_maxl = k*4（著者は n_jobs=16）
+        knn_imputation: {k: 200, balanced: true, b_sight: 1600, b_maxl: 800}
+        # cell 17〜18
+        fit_gammas: {limit_gamma: true}
+        calculate_shift: {assumption: constant_velocity}
+        extrapolate_cell_at_t: {delta_t: 1}
+        # cell 19。psc はノートブックには無い。著者の版と思われる 0.13.8 の既定（1.0）を明示する（0.17.17 の既定は 1e-10）。
+        # 2026-11-16 受託者判断（docs/reports/GSE103633/summary.md 9.6・9.7）。1回目の run は psc を指定しない（0.17.17 の既定）で行った
+        estimate_transition_prob: {hidim: Sx_sz, embed: ts, transform: sqrt, n_neighbors: 5000, knn_random: true, sampled_fraction: 1, psc: 1.0}
+        # cell 21
+        calculate_embedding_shift: {sigma_corr: 0.02}
+        # cell 24
+        calculate_grid_arrows: {smooth: 0.5, steps: [50, 50], n_neighbors: 300}
+        plot_grid_arrows_min_mass: 15
+        # cell 26〜28（forward が終点、backwards が始点）
+        markov:
+          grid_steps: [200, 200]
+          forward_n_steps: 2500
+          backward_n_steps: 3000
+          forward_percentiles: [3, 97]
+          backward_percentiles: [3, 98]
+      # 評価（著者のノートブックには無い。scVelo での試行と比べるため、同じ指標を出す。docs/methods.md 3.4）
+      evaluation:
+        # CBDir・ICVCoh の近傍：velocyto の PCA（n_comps 成分）での kNN。数は scVelo での試行（n_neighbors: 30）に合わせる
+        n_neighbors: 30
+
+  - geo_id: GSE121617
+    category: 4
+    species: Hydra vulgaris
+    species_common: ヒドラ
+    target: 3つの幹細胞系列
+    velocity_in_paper: not_confirmed
+    role: main_candidate
+    notes: null
+    scope: null
+    source_url: null
+    files: []
+
+  - geo_id: GSE200198
+    category: 4
+    species: Nematostella vectensis
+    species_common: イソギンチャク
+    target: 発生段階をまたぐ全身
+    velocity_in_paper: not_confirmed
+    role: main_candidate
+    # 本番の2件目（④。2026-12-04 受託者の指定）
+    selected_main: true
+    notes: |-
+      発生の時系列（18 hpf の原腸胚〜16日目の初期ポリプ）と成体の組織の 10x 3'（v2 と v3 が混在）。GEO の試料 16（2022 年の 12 は NextSeq 500、2024 年に足した 4 は NovaSeq 6000）
+      論文：Steger J, Cole AG ほか、Cell Rep 2022;40(12):111370（doi:10.1016/j.celrep.2022.111370）。要旨：ニューロン・刺胞細胞・腺細胞は共通の多能性の前駆からでき、
+      SoxC がすべての神経腺の系列の上流にある。論文では RNA velocity をしていない（Monocle3 の軌跡と CytoTRACE。著者のコード https://github.com/technau/CellReports2022 、CC0）。
+      Nv2 への再マップ：Cole AG ほか、Front Zool 2024;21:8（doi:10.1186/s12983-024-00529-z、CC BY 4.0）
+      著者の数え方：cellranger（既定、7,000 細胞を強制）、JGI のゲノム（Vs1）と NVE モデルを 3' 側に 1 kb 延ばした GTF（GEO の data_processing）
+    scope: 本番（④）：2日目のプラヌラ planula2d（GSM6021902、10x 3' v3、4 run・spot 64,939,313、SRA 3.7 GB）の、著者の神経分泌の部分集合
+      （UCSC Cell Browser の sea-anemone-atlas/neurosec-subsets/dev）の 2,323 細胞。選んだ理由：前駆（progenitor 557・NPCs 229）→ 発生途中の刺胞細胞
+      （nematocyte 368）→ 成熟した刺胞細胞（cnidocytes.mature 98）と、ニューロン（Nl 128・Ni+ 40）がそろい、③ GSE288441（成体の SoxC の系列）と同じ組を作れる。
+      v3 の試料の中で SRA が最も小さい（v2 と v3 を混ぜない。docs/reports/GSE200198/summary.md 1節）。参照は ③ と同じ著者のゲノム（jaNemVect1.1 ＋ KikGR ＋ ERCC）
+    source_url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE200198
+    files:
+      # UCSC Cell Browser（https://cells.ucsc.edu/sea-anemone-atlas/ 、提供者 Cole・Steger、2022-09-09 版3）から 2026-12-04 に Mac に取得。大きさは HTTP の Content-Length と一致
+      # （Last-Modified 2024-03-13）。ライセンスの記載は無い（Cell Browser の説明に無い）ので、リポジトリ・報告書に載せず、注釈 CSV を作るのにだけ使う。S3 には置かない
+      # 部分集合 neurosec-subsets/dev（「PLANULA - PRIMARY POLYP SUBSET」、10,819 細胞、7 ライブラリ）：Cell（<ライブラリ>_<バーコード>-1）・orig.ident・IDs.new（16）など
+      - name: neurosec-subsets_dev.meta.tsv
+        url: https://cells.ucsc.edu/sea-anemone-atlas/neurosec-subsets/dev/meta.tsv
+        mode: labels
+        sha256: 0d6749e3ea42177c468c509c3733979bd9c4cc926795765bcbb197079defdd6d
+        size: 807872
+      - name: neurosec-subsets_dev.UMAP.coords.tsv.gz
+        url: https://cells.ucsc.edu/sea-anemone-atlas/neurosec-subsets/dev/UMAP.coords.tsv.gz
+        mode: labels
+        sha256: 760181855b880c6058b3cc52e4f88c4ff5193d197fe937484fd7340d105372de
+        size: 165869
+      # 全体（all、55,042 細胞）：IDs（大分類）を部分集合の細胞の global_cluster として残す
+      - name: all.meta.tsv
+        url: https://cells.ucsc.edu/sea-anemone-atlas/all/meta.tsv
+        mode: labels
+        sha256: 2f769d19b9a198c40c87ac637652a7bb7201fe10049a7ae80fec14bfcf837e7a
+        size: 5581817
+      # 自分で作るもの（scripts/gse200198_annotation.py。上の3つから。2026-12-04 に scvelo イメージで作った）。S3 の inputs/GSE200198/ に置いて照合
+      - name: GSE200198_planula2d.annotation.csv
+        url: null
+        mode: labels
+        source: scripts/gse200198_annotation.py
+        sha256: 990b4f34f4de0464c76b9c192980e1aa7a1a802d590e21cd94679b88869e59d7
+        size: 202766
+      - name: GSE200198_planula2d.author_cells.barcodes.tsv
+        url: null
+        mode: labels
+        source: scripts/gse200198_annotation.py
+        sha256: 33bbbbe48e574ee29a93de824baefa499a7a5aacfa7b050c447afaef99076346
+        size: 39491
+      # SRA 形式（AWS の公開データ）。2026-12-04 に scripts/copy_sra.sh で東京の S3 に写した（大きさは copy_sra.sh --check-only の値。コピー元の CRC64NVME は無い）
+      # 東京の S3 の写しは、GSE200198 の判定（解析完了）の後に削除した（2026-12-07、s3_deleted）。scripts/copy_sra.sh で写し直せる（約2分）
+      - {name: SRR18643549, url: "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR18643549/SRR18643549", mode: fastq, sha256: null, size: 959212226, s3_checksum_crc64nvme: "XJJ66/NNwlU=", s3_deleted: "2026-12-07"}   # planula2d（GSM6021902）
+      - {name: SRR18643550, url: "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR18643550/SRR18643550", mode: fastq, sha256: null, size: 943131158, s3_checksum_crc64nvme: "8ucyp9F76nw=", s3_deleted: "2026-12-07"}   # planula2d（GSM6021902）
+      - {name: SRR18643551, url: "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR18643551/SRR18643551", mode: fastq, sha256: null, size: 851719434, s3_checksum_crc64nvme: "8G8rokuzR2A=", s3_deleted: "2026-12-07"}   # planula2d（GSM6021902）
+      - {name: SRR18643552, url: "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR18643552/SRR18643552", mode: fastq, sha256: null, size: 970553914, s3_checksum_crc64nvme: "Aqq0iGTjIp4=", s3_deleted: "2026-12-07"}   # planula2d（GSM6021902）
+      # FASTQ（sra_to_fastq 版3 の出力を 2026-12-04 に raw/fastq/<SRR>/ に S3→S3 で写した。sha256 は run の集計〔read_stats.tsv〕、size・CRC64NVME は写しが run の出力と一致）。
+      # <SRR>_2 = R1（CB 16 ＋ UMI 12、28 bp）、<SRR>_3 = R2（cDNA、98 bp）。I1 は消した。4 run とも読みの数 = spot 数、長さも期待どおり
+      # raw/fastq/<SRR>/ の写しと sra_to_fastq の run の出力の FASTQ は、GSE200198 の判定（解析完了）の後に削除した（2026-12-07、s3_deleted）。
+      # 必要なら copy_sra.sh → sra_to_fastq で作り直せる（約20分・約 0.1 USD）。作り直したら sha256・size・s3_checksum_crc64nvme を照合し、s3_deleted を消す
+      - {name: SRR18643549_2.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 65ba66a9e653ad89c8274ea546445cff8721b3e6c792289a3161034eb13e38a7, size: 474296820, s3_checksum_crc64nvme: "/S0eAzLUVuc=", s3_deleted: "2026-12-07"}
+      - {name: SRR18643549_3.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: a76494319013ef4b33d941ad6f1ef67a642c741fb2f9aad139b90b5c6be4ae49, size: 1135110749, s3_checksum_crc64nvme: "91LLrJgEAAo=", s3_deleted: "2026-12-07"}
+      - {name: SRR18643550_2.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 7283665abc51c2c04d87077a3b439419a3bd98ae7d4ab31ad65aa4c38548640f, size: 471598894, s3_checksum_crc64nvme: "QIru3ytJLJc=", s3_deleted: "2026-12-07"}
+      - {name: SRR18643550_3.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: fa2fe98fdeed032dec95380e93817289a1315e56d3e4bab201441086a3272a6b, size: 1115855677, s3_checksum_crc64nvme: "qDVxcIYouRg=", s3_deleted: "2026-12-07"}
+      - {name: SRR18643551_2.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: fd4438a5d57736b54c3a62fa558a48181316d6ece36a617f53575bc2c6b8991b, size: 427444240, s3_checksum_crc64nvme: "wr7RiXzd3uU=", s3_deleted: "2026-12-07"}
+      - {name: SRR18643551_3.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: ed4451ddf0cb78b6255c06eecff19f769411ac640c82b0d86d8de03cb05924ca, size: 1011527004, s3_checksum_crc64nvme: "XytJhDqgE10=", s3_deleted: "2026-12-07"}
+      - {name: SRR18643552_2.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 18e1178200a87282bf92e495737940b4d4ce070a476111c8bbbae4d61fc17279, size: 485129239, s3_checksum_crc64nvme: "FTtH1Smtwno=", s3_deleted: "2026-12-07"}
+      - {name: SRR18643552_3.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: e6884a1029c4d947b895a4f4e4805726c0551f7bc28806ba2f360b35e37332b9, size: 1148556561, s3_checksum_crc64nvme: "HeeSOVKOAsI=", s3_deleted: "2026-12-07"}
+    # 読みの構成は 2026-12-04 に4 run とも先頭 5,000 spot で確かめた（vdb-dump・fastq-dump。summary.md 2節）：I1 8・R1 28（どちらも TECHNICAL）・R2 98（BIOLOGICAL）。
+    # R1 の先頭16塩基は 10x v3 の許可リストと 94.7〜96.3% 一致（1塩基違いまで 97.7〜98.1%）、v2 とは 1.7〜1.9%。著者の 2,323 細胞のバーコードは全て v3 のリストにある。
+    # GEO の記載は「v2/v3」だけで試料ごとの版が無い。R1 が 28 bp でも v2 の試料がある（tentaclebud5d の SRR18643521・22 は v2 と 96% 一致）
+    fastq_input:
+      sample_id: GSM6021902       # planula2d
+      runs:
+        - {sra_file: SRR18643549, expected_spots: 16413466, r1_file: SRR18643549_2.fastq.gz, r2_file: SRR18643549_3.fastq.gz}
+        - {sra_file: SRR18643550, expected_spots: 16462208, r1_file: SRR18643550_2.fastq.gz, r2_file: SRR18643550_3.fastq.gz}
+        - {sra_file: SRR18643551, expected_spots: 15134466, r1_file: SRR18643551_2.fastq.gz, r2_file: SRR18643551_3.fastq.gz}
+        - {sra_file: SRR18643552, expected_spots: 16929173, r1_file: SRR18643552_2.fastq.gz, r2_file: SRR18643552_3.fastq.gz}
+      read_lengths: [8, 28, 98]   # I1、R1（細胞バーコード 16 ＋ UMI 12）、R2（cDNA）
+      r1_read: 2
+      r2_read: 3
+      reference: janemvect1_1_kikgr_ercc   # ③ GSE288441 と同じ（sjdbOverhang 65。R2 98 bp でも使える。summary.md 3節）
+      chemistry: 10x_v3
+      # 想定細胞数（cell_filter）。著者は 7,000 細胞を強制（GEO）。全体のデータの planula2d は 3,974 細胞（Cell Browser の all）
+      expected_cells: 7000
+      # 細胞の組：著者の神経分泌の部分集合の planula2d の 2,323 細胞（docs/architecture.md 8節の13）
+      cell_set:
+        label: author_cells
+        barcodes: GSE200198_planula2d.author_cells.barcodes.tsv   # files の name（mode: labels）
+    # 本番の velocity の入力（workflows/fastq_annotated_input → S3 の inputs/<name>/ → velocity_batch --main）。X = STARsolo の spliced
+    main_input:
+      name: GSE200198_planula2d
+      matrix: GSE200198_planula2d.h5ad
+      annotation: GSE200198_planula2d.annotation.csv   # files の name（mode: labels）
+      cell_id_column: cell
+      # 細胞 ID は planula2d_<バーコード16文字>-1（Cell Browser）。ライブラリ名まで照合する
+      cell_id_regex: "^planula2d_(?P<barcode>[ACGT]{16})-1$"
+      sample_filter: ["sample=planula2d"]
+      label_column: cluster
+      embedding_columns: [umap_1, umap_2]   # 部分集合（7 ライブラリ）の著者の UMAP
+      embedding_key: X_umap
+      color_column: null
+      # fastq_annotated_input 版3の出力（細胞の組は著者の 2,323 細胞、遺伝子 38,094、X = spliced）。2026-12-04 に run の出力から
+      # s3://<S3_BUCKET>/inputs/GSE200198_planula2d/ に S3→S3 で写し、大きさと CRC64NVME が run の出力と、sha256 が <name>.annotated_input.json と一致。
+      # 注釈の 2,323 細胞は全て STARsolo の組にあった（n_missing_in_starsolo 0）
+      sha256: f915266931ec913d804c9ab73f1eaed815bb9194e8b92f803f8c44ae9db31336
+      size: 47336612
+    expected_transitions:
+      label_column: cluster
+      pairs:
+        - [progenitor, nematocyte]
+        - [nematocyte, cnidocytes.mature]
+        - [progenitor, Nl]
+        - [progenitor, Ni+]
+        - [progenitor, gland.M]
+      caution:
+        - pair: [nematocyte, cnidocytes.mature]
+          reason: 発生途中 → 成熟の順はクラスタ名と全体の分類（nematocyte の 363/368 が cnidocyte、cnidocytes.mature の 98/98 が cnidocyte.mature）からの推測。論文の本文は読めていない（Cole 2024 は「Steger 2022 の刺胞細胞の軌跡が再現された」〔Fig. 6〕と書く）
+        - pair: [progenitor, Nl]
+          reason: Nl を幼生のニューロン（Cole 2024 の N1.L〔larval〕に当たる）とみなした（推測。全体の分類では 127/128 が neuronal）。論文の要旨は「ニューロンは共通の前駆からできる」とだけ書く。progenitor と NPCs のどちらが直接の起点かは分からない
+        - pair: [progenitor, Ni+]
+          reason: Ni+ を INSM 陽性のニューロン（Cole 2024 の N1）とみなした（推測）。planula2d では 40 細胞と少ない
+        - pair: [progenitor, gland.M]
+          reason: gland.M を粘液の腺細胞とみなした（全体の分類で 157/159 が gland.mucous）。腺細胞が共通の前駆からできることは要旨による。③ では分泌細胞を組に入れていない
+      source: Steger 2022（Cell Rep 40:111370）の要旨「neurons, stinging cells, and gland cells arise from a common multipotent progenitor population」（本文は出版社・PMC・bioRxiv の前刷りのどれからも読めなかった。2026-12-04・12-05）、
+        Cole 2024（Front Zool 21:8）の「NPC = ectodermal neuroglandular progenitors」。クラスタ名は Cell Browser の neurosec-subsets/dev の IDs.new（著者のコード DataS6_Merge2Figures.R の ectderiv.dev〔Fig. 3C〕）
+      notes: |-
+        planula2d の部分集合の細胞数（IDs.new）：cycling cells 601、progenitor 557、nematocyte 368、NPCs 229、gland.M 159、Nl 128、cnidocytes.mature 98、gland.D 59、
+        Ni+ 40、S1 34、spirocyte 33、neurons.eN.1 7、S1/FoxQ2d 5、Ni- 4、S2 1
+        ③ GSE288441 との対応（比べる表に使う。推測）：progenitor ↔ Progenitor、nematocyte ↔ Developing cnidocytes、cnidocytes.mature ↔ Neural 4、Nl・Ni+ ↔ Neural 1・2（ニューロン）
+        NPCs と cycling cells は組に入れない（progenitor との前後関係が書かれていない。全体の分類ではどちらも NPC）
+        caution の理由（2026-12-05 見直し）：本文で確かめられず、組を変える根拠も無いので、組は変えず caution を続ける。本文が入手できたら、刺胞細胞の成熟の向き・Nl と Ni+ をニューロンとみなすこと・progenitor と NPCs の前後関係を見直す
+    analysis:
+      preprocess:
+        min_shared_counts: 20
+        n_top_genes: 2000
+        n_pcs: 30
+        n_neighbors: 30
+      preprocess_source: 論文では velocity をしていないため、A（GSE132188）と同じ scVelo チュートリアルの条件（GSE146736・GSE288441・GSE229578 と同じ）
+      subset: null
+      embeddings:
+        - basis: umap
+          from: obsm
+          key: X_umap
+          role: primary
+      embeddings_source: 著者の神経分泌の部分集合（7 ライブラリ）の UMAP（Cell Browser の neurosec-subsets/dev の UMAP.coords.tsv.gz。著者のコードの ectderiv.dev の RunUMAP）。
+        planula2d の細胞だけを取り出して使う
+      label_color_column: null
+      label_palette: scanpy
+      latent_time_root: progenitor
+
+  - geo_id: GSE160701
+    category: 4
+    species: Ciona robusta
+    species_common: ホヤ
+    target: 64細胞期 → 112細胞期 → 原腸胚
+    velocity_in_paper: not_confirmed
+    role: main_candidate
+    notes: 初回は無処理群
+    scope: null
+    source_url: null
+    files: []
+
+  - geo_id: GSE277281
+    category: 4
+    species: Platynereis dumerilii
+    species_common: 環形動物
+    target: 後端再生組織
+    velocity_in_paper: not_confirmed
+    role: main_candidate
+    notes: null
+    scope: null
+    source_url: null
+    files: []
+
+  - geo_id: GSE146736
+    category: 4
+    species: Schistosoma mansoni
+    species_common: マンソン住血吸虫
+    target: 成体全身の幹細胞 → 組織維持系列
+    velocity_in_paper: not_confirmed
+    role: main_candidate
+    # 本番の対象（2026-11-21。④のおすすめ。docs/survey/production_candidates.md）
+    selected_main: true
+    notes: |-
+      論文：Wendt G ほか、Science 2020;369:1644（doi:10.1126/science.abb7709、https://pmc.ncbi.nlm.nih.gov/articles/PMC7875187/ ）。論文では RNA velocity をしていない
+      10x Genomics Chromium 3'（v3。R1 のバーコードが v3 の許可リストと一致〔2026-11-23。下の fastq_input〕。調査の時点では R1 26 bp から v2 としていた）。9試料（成体の雄 Male 1〜3、成熟した雌 Female 1〜3、未成熟〔未交配〕の雌 IM1〜3）、各4レーン（NextSeq 500）、計 43,642 細胞・68 クラスタ
+      GEO の試料の説明は「8bp index, 28bp barcode, 58bp insert」（v3 の R1 28 bp と同じ）だが、SRA の読みは I1 8・R1 26・R2 58（2026-11-21 に確かめた。下の fastq_input）
+    scope: 本番（④）：成熟した雌 Female 3（GSM4405006。SRR11281996〜SRR11281999 の4レーン、spot 計 433,497,491）。卵黄腺の系列（S1 → 卵黄細胞）は成熟した雌にしか無いため、成熟した雌3試料のうち spot 数が最も少ないものを選んだ（2026-11-21。rds のクラスタの細胞数を見る前の選択。理由は docs/reports/GSE146736/summary.md）。参照は WBPS19 の SM_V10（論文は v7）
+    source_url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE146736
+    files:
+      # ラベルの元：著者の Seurat の rds（GEO の補足ファイル）。workflows/seurat_labels で CSV を取り出す（labels_input）
+      # 置き場所：s3://<S3_BUCKET>/inputs/GSE146736/<name>。sha256 は S3 に置いて照合した後に書く（未取得のうちは null）
+      - name: GSE146736_adult_scseq_seurat.rds.gz
+        url: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE146nnn/GSE146736/suppl/GSE146736_adult_scseq_seurat.rds.gz
+        mode: labels
+        sha256: 3df854c84923db91e4b79ef8c6570b9488006153574eaafa7c6f9158475e2b73   # 2026-11-23 に Mac に取得（gzip -t も通った）して S3 に置き、大きさと x-amz-meta-sha256 を照合
+        size: 3755975058          # GEO の Content-Length（2026-11-21）。更新日 2020-03-10。取得したものと一致
+      # クラスタのマーカーの表（GEO の補足ファイル。68 クラスタの名前と遺伝子 ID。参照用で、S3 には置かない）。
+      # 2026-11-21 に取得して列名とクラスタ名を確かめた（cluster 列の68個の名前を expected_transitions に使う）
+      - name: GSE146736_adult_scseq_clusters.xlsx
+        url: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE146nnn/GSE146736/suppl/GSE146736_adult_scseq_clusters.xlsx
+        mode: labels
+        sha256: 9b6b1d77e4de492ec8490ef8568aef9d3fc3b07ea1465ddccd16ed9c56f9f242
+        size: 1538138
+      # seurat_labels の出力（rds から取り出した注釈 CSV）。run の出力から s3://<S3_BUCKET>/inputs/GSE146736/ に写した後に sha256 を書く
+      # 2026-11-23 の run（seurat_labels 版1）の出力を S3→S3 で写し、大きさと x-amz-meta-sha256 を照合した。
+      # 中身：43,642 細胞（9試料）、active_ident 68 種（名前は xlsx の cluster 列と全て一致）、umap_1・umap_2・pca_1・pca_2 あり。
+      #   細胞 ID は <バーコード16文字>_<試料の番号>（Female_3 は _3。9試料で 1〜9）。rds は Seurat 3.0.0.9000、active.assay は integrated
+      - name: GSE146736_adult.labels.csv
+        url: null                 # 自分で作るもの（workflows/seurat_labels）
+        mode: labels
+        source: seurat_labels
+        sha256: 698d5de5be8ec649568ba5586c8d055ebddc8f169578531eaa69dfe9909a4b6f
+        size: 7485145
+      # 著者の Female 3 の細胞のバーコード（fastq_input.cell_set。fastq_compare 版4の細胞の組 author_cells）。上の注釈 CSV の orig.ident = Female_3 の
+      # 7,037 行の cell 列から main_input.cell_id_regex でバーコード16文字を取り出し、CSV の行の並びで1行に1つ書いたもの（重複なし）。
+      # 2026-11-24 に scvelo イメージの python で作り（docs/reports/GSE146736/summary.md）、S3 の inputs/GSE146736/ に置いて大きさと x-amz-meta-sha256 を照合
+      - name: GSE146736_Female3.author_cells.barcodes.tsv
+        url: null                 # 自分で作るもの（注釈 CSV から）
+        mode: labels
+        source: GSE146736_adult.labels.csv
+        sha256: b427e84b9c7738e7c6b2f58778e5724819e84cc8c82a09d619ca53e2e8c013c1
+        size: 119629
+      # SRA（AWS の公開データ）。scripts/copy_sra.sh で s3://<S3_BUCKET>/raw/sra/<SRR>/<SRR> に写した後に size・s3_checksum_crc64nvme を書く
+      # 2026-11-23 に4つとも写して大きさを照合した（各 3〜4分）
+      # 東京の S3 の写しは、FASTQ に変換して raw/fastq/ に写し照合した後に削除した（2026-11-23、s3_deleted）。必要なら scripts/copy_sra.sh で
+      # 写し直せる（写し直したら、照合の後に s3_deleted を消す。make_run_inputs.py sra_to_fastq は s3_deleted があると止まる）
+      # size は公開データの Content-Length（2026-11-21。コピーの後に照合する）。sha256 は取らない（GSE132188 と同じ）
+      - {name: SRR11281996, url: "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR11281996/SRR11281996", mode: fastq, sha256: null, size: 6049636770, s3_checksum_crc64nvme: "TkifnPc8+ds=", s3_deleted: "2026-11-23"}
+      - {name: SRR11281997, url: "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR11281997/SRR11281997", mode: fastq, sha256: null, size: 6088275351, s3_checksum_crc64nvme: "2BLPmxYeuTM=", s3_deleted: "2026-11-23"}
+      - {name: SRR11281998, url: "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR11281998/SRR11281998", mode: fastq, sha256: null, size: 6090417018, s3_checksum_crc64nvme: "ZrUNd2APm40=", s3_deleted: "2026-11-23"}
+      - {name: SRR11281999, url: "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR11281999/SRR11281999", mode: fastq, sha256: null, size: 5958670614, s3_checksum_crc64nvme: "RCgrJ2yZZJ0=", s3_deleted: "2026-11-23"}
+      # FASTQ（sra_to_fastq 版2の出力。<SRR>_2 = R1〔26 bp〕、<SRR>_3 = R2〔58 bp〕。I1 は消す）。s3://<S3_BUCKET>/raw/fastq/<SRR>/<name> に写した後に
+      # sha256・size（run の集計 read_stats.tsv の値）と s3_checksum_crc64nvme を書く
+      # 2026-11-23 の run（sra_to_fastq 版2）の出力を S3→S3 で写し、コピーの前後の大きさと CRC64NVME が一致することを確かめた。
+      # 4 run とも読みの数 = spot 数、R1 は全て 26 bp、R2 は全て 58 bp（read_stats.tsv）
+      # 東京の S3 の写し（raw/fastq/<SRR>/）は、GSE146736 の判定（解析完了）の後に削除した（2026-11-24、s3_deleted）。必要なら copy_sra.sh → sra_to_fastq で
+      # 作り直せる（約40分・約 1.1 USD）。作り直したら sha256・size・s3_checksum_crc64nvme を照合し、s3_deleted を消す
+      - {name: SRR11281996_2.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: bd91aec50de382ec1613d4f1fdefb058b019ba552a30e5308df0cbace8b7a303, size: 2844379711, s3_checksum_crc64nvme: "aYp9EXSU850=", s3_deleted: "2026-11-24"}
+      - {name: SRR11281996_3.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 2632935bf86bc0d1be4ae4e73ae34f45c9d428dbcec93046795810eefbe173be, size: 5063325215, s3_checksum_crc64nvme: "odYIZV2yiS8=", s3_deleted: "2026-11-24"}
+      - {name: SRR11281997_2.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: 77969b5b1d44c02dc28a64ff99dd23ac2aa1d09b02b0b762bf1ae767b745564f, size: 2844623258, s3_checksum_crc64nvme: "qg2oFJDE43w=", s3_deleted: "2026-11-24"}
+      - {name: SRR11281997_3.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: d4aae0a8cf47f29eaafba522df4d9a96e86f252aa974ffbf0f3c3c19e1eef628, size: 5111324660, s3_checksum_crc64nvme: "UxwBYzPABCU=", s3_deleted: "2026-11-24"}
+      - {name: SRR11281998_2.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: e8c13b15bf7cfda90bb337307656b2f65ff6d2cfb9d7106a7fc6bf5c5903aaf6, size: 2851211562, s3_checksum_crc64nvme: "wFS6RMNGeYs=", s3_deleted: "2026-11-24"}
+      - {name: SRR11281998_3.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: cc038f875f3d320777ce91487309bf9832e57d85dbf0729b26cbefd21a805649, size: 5122842992, s3_checksum_crc64nvme: "Wbti/ysdaFQ=", s3_deleted: "2026-11-24"}
+      - {name: SRR11281999_2.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: f34f6a2726d2ccc1399697ca8c8a62aadc6133d728726ef885cd63346fc245e3, size: 2805015226, s3_checksum_crc64nvme: "3TEN0teDY0E=", s3_deleted: "2026-11-24"}
+      - {name: SRR11281999_3.fastq.gz, url: null, mode: fastq, source: sra_to_fastq, sha256: c87e4d2a51d48fe367d5736ba88e7c04a51f89352334220a3ea0dfcd910b69a6, size: 4995936058, s3_checksum_crc64nvme: "A6o7XstBbOA=", s3_deleted: "2026-11-24"}
+    # SRA → FASTQ（workflows/sra_to_fastq 版2）と FASTQ → STARsolo（workflows/fastq_counts 版3）。1試料の4レーンをまとめて渡す
+    # 読みの構成は 2026-11-21 に4レーンとも先頭 5,000 spot で確かめた（vdb-dump・fastq-dump。本番 GSE146736）：
+    #   I1 8 bp・R1 26 bp が technical、R2 58 bp が biological（fastq-load.py で登録）。全 spot 92 bp（ENA の base_count / read_count は 58 で、
+    #   ENA の FASTQ には R2 しか無い）。
+    # R1 の先頭16塩基の許可リストとの照合（2026-11-23。同じ 5,000 spot）：10x v3（3M-february-2018_TRU）と 91.4〜95.9% 一致、
+    #   10x v2（737K-august-2016）とは 1.2〜1.5%。v3 の R1（28 bp）を 26 bp に切ったものと判断した（UMI は先頭10塩基。docs/reports/GSE146736/summary.md）
+    fastq_input:
+      sample_id: GSM4405006       # Female 3。fastq_counts 以降の出力のファイル名の先頭
+      runs:
+        - {sra_file: SRR11281996, expected_spots: 109205165, r1_file: SRR11281996_2.fastq.gz, r2_file: SRR11281996_3.fastq.gz}
+        - {sra_file: SRR11281997, expected_spots: 109198232, r1_file: SRR11281997_2.fastq.gz, r2_file: SRR11281997_3.fastq.gz}
+        - {sra_file: SRR11281998, expected_spots: 108452481, r1_file: SRR11281998_2.fastq.gz, r2_file: SRR11281998_3.fastq.gz}
+        - {sra_file: SRR11281999, expected_spots: 106641613, r1_file: SRR11281999_2.fastq.gz, r2_file: SRR11281999_3.fastq.gz}
+      read_lengths: [8, 26, 58]   # I1、R1（細胞バーコード 16 ＋ UMI 12 のうち先頭 10。10x v3 を切ったもの）、R2（cDNA）
+      r1_read: 2
+      r2_read: 3
+      reference: wbps19_smansoni  # config/references.yaml のキー（star_index を持つもの）
+      chemistry: 10x_v3_r1_26     # config/chemistries.yaml のキー
+      # 想定細胞数（fastq_counts の cell_filter）。ラベルの Female 3 の細胞数 7,037（2026-11-23）の約2倍にした
+      # （著者の細胞を STARsolo の判定で落とさないため。fastq_annotated_input は注釈の細胞だけを使う）
+      expected_cells: 14000
+      # 細胞の組（fastq_compare 版4）：著者の Female 3 の 7,037 細胞を使う（docs/architecture.md 8節の13。2026-11-24 受託者判断）。
+      # STARsolo の判定（CellRanger2.2 14000 0.99 10）の 4,531 細胞には著者の細胞が 3,295（47%）しか入らなかった（UMI の下限が 3,787 で、
+      # 著者の細胞は最小 1,501）。著者の細胞は全て raw の行列にあり、細胞ごとの UMI 数は著者の nCount_RNA とほぼ同じ（比の中央値 1.01）
+      cell_set:
+        label: author_cells
+        barcodes: GSE146736_Female3.author_cells.barcodes.tsv   # files の name（mode: labels）
+    # ラベルの取り出し（workflows/seurat_labels。make_run_inputs.py seurat_labels が読む）
+    labels_input:
+      rds: GSE146736_adult_scseq_seurat.rds.gz   # files の name（mode: labels）
+      prefix: GSE146736_adult                     # 出力の名前（<prefix>.labels.csv など）
+      sample_column: orig.ident                   # クラスタ × 試料の表に使う列（rds に無ければ表は空。取り出しの後に確かめる）
+    # 本番の velocity の入力（workflows/fastq_annotated_input → S3 の inputs/<name>/ → velocity_batch --main）
+    # X = STARsolo の spliced（練習 B と同じ）。遺伝子は STARsolo の全遺伝子（WBPS19 の 9,920）
+    # 未定（ラベルの取り出しの後に決める）：sample_filter（Female 3 の行を選ぶ列と値）と cell_id_regex（rds の細胞名の形から
+    # 16文字のバーコードを取り出す形）、label_column（active_ident か meta.data の列か）、埋め込みの列名
+    main_input:
+      name: GSE146736_Female3
+      matrix: GSE146736_Female3.h5ad
+      annotation: GSE146736_adult.labels.csv     # files の name（mode: labels）
+      cell_id_column: cell
+      # 細胞 ID は <バーコード16文字>_3（Female 3。2026-11-23 にラベルの CSV で確かめた。Female_3 の 7,037 細胞でバーコードの重複なし）。
+      # 末尾の _3 まで照合して、別の試料の細胞を取り違えないようにする
+      cell_id_regex: "^(?P<barcode>[ACGT]{16})_3$"
+      sample_filter: ["orig.ident=Female_3"]   # meta.data の orig.ident（9試料：Female_1〜3、IM1〜3、Male1〜3）
+      label_column: active_ident
+      embedding_columns: [umap_1, umap_2]
+      embedding_key: X_umap
+      color_column: null
+      # fastq_annotated_input 版1の出力（細胞の組は著者の Female 3 の 7,037 細胞〔fastq_input.cell_set〕、遺伝子 9,920、X = spliced）。
+      # 2026-11-24 に run の出力から s3://<S3_BUCKET>/inputs/GSE146736_Female3/ に S3→S3 で写し、大きさが <name>.annotated_input.json の h5ad_size と一致。
+      # 注釈の 7,037 細胞は全て STARsolo の組にあった（n_missing_in_starsolo 0）
+      sha256: c45edaa7bda3839f9205fb52659f67aa9043ffcea0d24d9df56ad48191122d8b
+      size: 152962190
+    expected_transitions:
+      label_column: active_ident
+      pairs:
+        - [neoblast, early tsp-2+]
+        - [early tsp-2+, tegument 1]
+        - [early tsp-2+, tegument 2]
+        - [eled+ neoblasts, gut]
+        - [S1, S1 progeny]
+        - [S1 progeny, early vitellocytes]
+        - [early vitellocytes, late vitellocytes]
+        - [late vitellocytes, mature vitellocytes]
+      caution:
+        - pair: [neoblast, early tsp-2+]
+          reason: 論文は外皮（tegument）の前駆を8クラスタとしているが、どれがどれかは書いていない。tsp-2 は外皮の前駆の目印（Wendt 2018 eLife）なので early tsp-2+ を代表にした（推測）
+        - pair: [S1, S1 progeny]
+          reason: S1 を卵黄腺の幹細胞とみなした（S1 は卵黄細胞の発生段階の名前で、Wang & Collins 2016 の目印。推測）。S1 progeny → early → late → mature の順もクラスタ名からの推測
+      source: Wendt 2020（Science 369:1644）本文：eled+ neoblasts から gut への細胞の道筋（Fig. 3・S12）、卵黄腺の「幹細胞から成熟した組織への系列」（Fig. 2）、外皮の前駆の8クラスタ（Fig. 1・S2）。クラスタ名は GEO の GSE146736_adult_scseq_clusters.xlsx の cluster 列（rds のクラスタ名と全て一致。2026-11-23）
+      notes: |-
+        neoblast → tegument progenitor → tegument、neoblast → gut、卵黄腺の幹細胞 → 卵黄細胞の3系列（受託者の指定）を、データのクラスタ名に当てはめた
+        neoblast → gut は、論文の「eled+ neoblasts（neoblast の一部）から gut」に合わせ、起点を eled+ neoblasts にした
+        卵黄腺の系列は成熟した雌にしか無い（Female 3 を選んだ理由）
+        ラベルの名前は rds のクラスタ名（active.ident）と全て一致した（2026-11-23）。Female 3 の細胞数：neoblast 375、early tsp-2+ 64、
+        tegument 1 234、tegument 2 11、eled+ neoblasts 103、gut 17、S1 136、S1 progeny 107、early vitellocytes 47、
+        late vitellocytes 68、mature vitellocytes 22（tegument 2 と gut は 20 未満で少ない）
+    analysis:
+      preprocess:
+        min_shared_counts: 20
+        n_top_genes: 2000
+        n_pcs: 30
+        n_neighbors: 30
+      preprocess_source: 論文では velocity をしていないため、A（GSE132188）と同じ scVelo チュートリアルの条件（filter_and_normalize(min_shared_counts=20, n_top_genes=2000)、moments(n_pcs=30, n_neighbors=30)）
+      subset: null
+      embeddings:
+        - basis: umap
+          from: obsm
+          key: X_umap
+          role: primary
+      embeddings_source: 著者の Seurat の rds の UMAP（全9試料で作ったもの。fastq_annotated_input が obsm の X_umap に入れる）
+      label_color_column: null
+      label_palette: scanpy       # 68 クラスタの色は rds に無い見込み（推測）なので scanpy の既定の色
+      latent_time_root: neoblast

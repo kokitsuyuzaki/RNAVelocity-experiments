@@ -1,0 +1,74 @@
+# ケミストリ（ライブラリの作り方）ごとの STARsolo の条件（docs/architecture.md 2.4節）
+# - workflows/fastq_counts の入力（cb_start・cb_len・umi_start・umi_len・cb_whitelist）を、scripts/make_run_inputs.py fastq_counts が
+#   ここから作る。datasets.yaml の fastq_input.chemistry でキーを選ぶ。
+# - whitelist は config/references.yaml のキー（許可リストのファイル。s3_key と sha256 が記録済みのもの）。per_sample は試料ごとの許可リスト
+#   （datasets.yaml の fastq_input.cb_whitelist。MARS-seq）。cb_match_wl_type・umi_dedup は STAR の --soloCBmatchWLtype・--soloUMIdedup（省けば STAR の既定。fastq_counts 版5）。
+# - 位置は R1 の中の位置（1 始まり）。STAR の --soloCBstart などと同じ。
+# - solo_type は今は CB_UMI_Simple だけ（fastq_counts の WDL に書いてある）。違うものを足すときは WDL も直す。
+chemistries:
+  10x_v2:
+    # 10x Chromium 3' v2：R1 26 bp = 細胞バーコード 16 ＋ UMI 10（https://github.com/alexdobin/STAR/blob/master/docs/STARsolo.md）
+    solo_type: CB_UMI_Simple
+    cb_start: 1
+    cb_len: 16
+    umi_start: 17
+    umi_len: 10
+    whitelist: 10x_v2_whitelist
+  10x_v3_r1_26:
+    # 10x Chromium 3' v3 で、R1 を 26 bp に切って登録したもの（GSE146736。SRA の R1 が 26 bp）。
+    # v3 の R1 は本来 28 bp = 細胞バーコード 16 ＋ UMI 12。ここでは UMI の先頭 10 塩基だけを使う（UMI の種類が減り、
+    # 同じ遺伝子の別の分子を1つと数える割合がわずかに増える。STARsolo の判定は 10x v2 と同じ形）。
+    # 細胞バーコードの照合は STAR の既定（1MM_multi）。Cell Ranger 4 以降に合わせた設定（1MM_multi_Nbase_pseudocounts など）は使わない（10x_v2 と同じ）
+    solo_type: CB_UMI_Simple
+    cb_start: 1
+    cb_len: 16
+    umi_start: 17
+    umi_len: 10
+    whitelist: 10x_v3_whitelist
+  10x_v3:
+    # 10x Chromium 3' v3・v3.1：R1 28 bp = 細胞バーコード 16 ＋ UMI 12（https://github.com/alexdobin/STAR/blob/master/docs/STARsolo.md）。GSE229578（v3.1）。
+    # GSE229578 の6 run の先頭 5,000 spot で、R1 は全て 28 bp、R2 は全て 90 bp。R1 の先頭16塩基は 91.5〜93.0% が v3 の許可リストと一致
+    # （1塩基違いまで 96.6〜97.7%）、v2 のリストとは 1.1〜1.6%。著者の細胞 12,190 のバーコードは全てこのリストにある（2026-11-25）。
+    # 照合と UMI の扱いは STAR の既定（10x_v2・10x_v3_r1_26 と同じ。Cell Ranger に合わせた 1MM_multi_Nbase_pseudocounts・1MM_CR などは使わない）
+    solo_type: CB_UMI_Simple
+    cb_start: 1
+    cb_len: 16
+    umi_start: 17
+    umi_len: 12
+    whitelist: 10x_v3_whitelist
+  mars_seq_reformatted:
+    # MARS-seq（384 ウェルのプレート、半分のプレートごとに1ライブラリ）を、著者が STARsolo 用に並べ直したもの（GSE288441。Plessier・Marlow 2026）。
+    # SRA の読み1が mRNA（66 bp か 42 bp。run による）、読み2（19 bp）= 細胞バーコード 11（ライブラリ 4 ＋ ウェル 7）＋ UMI 8。
+    # バーコードの読みは SRA の2本目なので、datasets.yaml では r1_read: 2・r2_read: 1（fastq_counts の R1 = バーコードの読み）。
+    # 著者の STARsolo（2.7.10b）の設定：--soloType CB_UMI_Simple --soloCBstart 1 --soloCBlen 11 --soloUMIstart 12 --soloUMIlen 8
+    #   --soloCBmatchWLtype 1MM --soloUMIdedup Exact（論文の Methods）。ここでは --soloFeatures に Velocyto を足す（fastq_counts の既定）。
+    # 許可リストは著者の pool ごとのバーコードの表から作る（試料ごと。fastq_input.cb_whitelist。scripts/gse288441_barcode_tables.py）。
+    # pool の間でバーコードが重なるので、pool ごとに STARsolo を流す（docs/reports/GSE288441/summary.md 2節）
+    solo_type: CB_UMI_Simple
+    cb_start: 1
+    cb_len: 11
+    umi_start: 12
+    umi_len: 8
+    whitelist: per_sample
+    cb_match_wl_type: 1MM
+    umi_dedup: Exact
+  pseudo10x_smartseq_unstranded:
+    # 1細胞 = 1 run の Smart-seq 型（RamDA-seq の GSE98664。UMI 無し・鎖の区別無し〔Nextera XT〕）を、workflows/sra_cells_to_fastq で
+    # 10x の形にしたもの（docs/architecture.md 12節の20、案 A。2026-11-29 受託者判断）。R1 28 bp = 仮の細胞バーコード 16 ＋ 仮の UMI 12、R2 = cDNA。
+    # STAR 2.7.11b の SmartSeq モード（--soloType SmartSeq）は Velocyto を数えられないため、この形で CB_UMI_Simple に渡す。
+    # - 照合は Exact（仮のバーコードは許可リストと完全に一致する）。UMI は読みごとに違うので、Exact でも重複は除かれず、読みの数を数える
+    #   （PCR の重複も数える。論文の sailfish の定量も読みの数）。10x（UMI で分子を数える）とはこの点が違う。
+    # - 鎖は Unstranded（fastq_counts 版6 の solo_strand）。逆向きに重なる2つの遺伝子にかかる読みは数えない。10x（Forward）とはこの点が違う。
+    # - UMI の絞り込みは -（--soloUMIfiltering。STAR の既定。fastq_counts 版7 で明示して渡す）。重複除きは必ず Exact にする：既定の 1MM_All では
+    #   1塩基違いの仮の UMI（番号が隣りの読み）がまとめられて読みの数より少なくなり、総当たりの比べ合わせで極端に重くなる（docs/architecture.md 12節の21）。
+    # 許可リストは細胞の表から作る（試料ごと。fastq_input.cb_whitelist。scripts/gse98664_cells.py）
+    solo_type: CB_UMI_Simple
+    cb_start: 1
+    cb_len: 16
+    umi_start: 17
+    umi_len: 12
+    whitelist: per_sample
+    cb_match_wl_type: Exact
+    umi_dedup: Exact
+    umi_filtering: "-"
+    solo_strand: Unstranded
