@@ -16,7 +16,7 @@ Mac の上で `docker run` して使う。HealthOmics では使わないので�
 | OS のパッケージ | ビルドのときに `apt-get upgrade` で、ベースイメージの取得先の最新版にする（他のイメージと同じ）。フォント以外の版は固定されない |
 | ENTRYPOINT | 書かない（ベースイメージのものを継承）。`PATH` に `/opt/conda/bin` を入れてある |
 | タグ | `pandoc3.14-2`（`config/containers.yaml`。版は pandoc の版。`-1` に matplotlib などを足して `-2` にした。下の「版の履歴」） |
-| 大きさ | 約 0.85 GB |
+| 大きさ | 約 0.98 GB（pandoc3.14-2。-1 は約 0.85 GB） |
 | ビルド時の Git のコミット | LABEL `org.opencontainers.image.revision` と環境変数 `RNAVELOCITY_REVISION` |
 
 固定した版（`env.yaml`。2026-12-03）

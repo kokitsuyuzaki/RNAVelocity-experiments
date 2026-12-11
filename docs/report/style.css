@@ -41,6 +41,9 @@ header .subtitle { font-size: 13pt; margin: 0 0 2em; }
 header .abstract { break-before: page; text-align: left; font-size: 9.5pt; line-height: 1.6; }
 header .abstract-title { font-size: 15pt; font-weight: bold; margin: 0 0 0.6em; padding-bottom: 0.15em; border-bottom: 1.2pt solid #333; }
 header .abstract p, header .abstract li { margin: 0.25em 0; text-align: left; }
+/* 要旨の後の概要図（report.md の abstract の中の .overview-page）。1つの囲みを1ページにする。目次には出さない（見出しにしない） */
+header .abstract .overview-page { break-before: page; }
+header .abstract .overview-page figure { margin: 0.6em auto 1.2em; }
 header .date { font-size: 11pt; }
 nav#TOC { break-after: page; font-size: 10pt; }
 nav#TOC h2#toc-title { font-size: 15pt; margin: 0 0 0.8em; }   /* 題は report.md の toc-title（Word と同じ） */

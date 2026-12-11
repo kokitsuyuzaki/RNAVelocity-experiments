@@ -10,9 +10,10 @@
 | `../../scripts/build_report.sh` | 作る（report イメージの中で pandoc・WeasyPrint を動かす） |
 | `../../scripts/report/status_table.lua` | 付録 A の実施状況一覧を `docs/status.tsv` から作る pandoc の Lua フィルタ |
 | `../../scripts/report/reference_docx.py` | Word の書式の見本（日本語のフォント、表の罫線、ページ番号）をビルドのたびに作る |
+| `../../scripts/report/fig_overview.py` | 要旨の後の概要図1〜3（`figures/fig_overview*.png`）を、`docs/status.tsv`・`config/datasets.yaml`・`figures/unspliced_vs_velocity.tsv`・`docs/reports/production_summary.md`・`report.md`（表7-1）から描く。値が材料どうしで合わなければ図を作らずに止まる。ビルドのたびに動く（日本語のフォントが要るので report イメージの中で） |
 | `../../scripts/report/check_outputs.py` | 出来上がりの確かめ（ページ数、フォント、表・図の数、表の幅など） |
 | `../../scripts/report/check_numbers.py` | 本文の数値が、出典に書いた結果のまとめ（summary.md）にそのまま載っているかの確かめ |
-| `../../containers/report/` | 作る環境のコンテナ（pandoc 3.14、WeasyPrint 70.0、Noto CJK。版を固定。PDF の作り方を選んだ理由もここ） |
+| `../../containers/report/` | 作る環境のコンテナ（pandoc 3.14、WeasyPrint 70.0、matplotlib 3.10.8、Noto CJK。版を固定。PDF の作り方を選んだ理由もここ） |
 
 ## 作り方
 
@@ -46,7 +47,7 @@ python3 scripts/report/check_numbers.py   # 見つからない数値があれば
 - 画像は `report.md` からの相対パスで書く（例：`![図1 …](../reports/GSE132188/GSE132188.dynamical.umap.stream.png){width=70%}`）。幅は本文の幅に対する割合で、PDF と .docx で同じ意味になる。
 - 付録 A の実施状況一覧は、`::: {#status-table}` の囲みに `docs/status.tsv` から自動で入る。手で写さない（status.tsv を直してから作り直す）。
 - 各章の `::: {custom-style="Memo"}` の囲みは、書くことのメモ（PDF では灰色の囲み、Word では「Memo」の段落スタイル）。本文を書いたら消す。
-- 要旨は report.md の先頭の `abstract`（YAML）に書く。表紙の次のページに入る（style.css の `header .abstract`）。数値の出典の行は字下げしてよい（check_numbers.py は字下げした「数値の出典」の行も区切りに使う）。
+- 要旨は report.md の先頭の `abstract`（YAML）に書く。表紙の次のページに入る（style.css の `header .abstract`）。要旨の後の概要図の2ページも `abstract` の中に置く（pandoc は目次を要旨と本文のあいだに入れるので、要旨の直後に置くにはここに書く）。見出しにしないので目次には出ない。改ページは PDF では `::: {.overview-page}`（style.css）、Word では `{=openxml}` のページ区切り。図の番号は既存の図1〜19 と別の「概要図1〜3」。数値の出典の行は字下げしてよい（check_numbers.py は字下げした「数値の出典」の行も区切りに使う）。
 - 数式は pandoc の HTML では崩れるので、LaTeX ではなく普通の文字（∈、∩、÷ など）で書く。
 - 図と表の番号は手で書く（図1、表4-1、表 A-1 など）。
 - **数値は結果のまとめ（`docs/reports/<GEO>/summary.md`、`production_summary.md`）から丸めずに写す**。各項の終わりに「数値の出典：<ファイル> の <節>」の行を書き、

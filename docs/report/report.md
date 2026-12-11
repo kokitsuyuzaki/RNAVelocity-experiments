@@ -22,6 +22,30 @@ abstract: |
   **ウニに向けた要点**（仮説。断定しない）：unspliced の少ない生物種では velocity 遺伝子が減り、向きが不安定になる可能性がある。解析の前に、①ケミストリを読みで照合し、②まず unspliced の割合と velocity 遺伝子の数を見て進めるかを考え（目安は表7-1。合否の基準ではない）、③同じ参照・同じ集計で比べ、④著者の細胞の組とラベルを使い、⑤遺伝子モデルの 3' 側の注釈を見直す案（未検証）を試し、⑥両モデルと固定した埋め込みで判断することを提案する。
 
   数値の出典：docs/reports/production_summary.md の 1節・2節・3節・6節。
+
+  ```{=openxml}
+  <w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/><w:rPr><w:sz w:val="2"/></w:rPr></w:pPr><w:r><w:rPr><w:sz w:val="2"/></w:rPr><w:br w:type="page"/></w:r></w:p>
+  ```
+
+  ::: {.overview-page}
+  **概要図**（要旨を図にしたもの。数値は本文と同じ材料から描いた）
+
+  ![概要図1　行ったこと。候補の4分類（①〜④）ごとの、解析したデータと練習・本番の別（付録 A）と、共通の処理の流れ（2・3章）。本業務で作成した図。](figures/fig_overview1.png){width=100%}
+
+  ![概要図2　主な結果。整合の判定（3.4 節）と、unspliced の割合（6.1 節・6.2 節、表6-2）。本業務で作成した図。](figures/fig_overview2.png){width=100%}
+  :::
+
+  ```{=openxml}
+  <w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/><w:rPr><w:sz w:val="2"/></w:rPr></w:pPr><w:r><w:rPr><w:sz w:val="2"/></w:rPr><w:br w:type="page"/></w:r></w:p>
+  ```
+
+  ::: {.overview-page}
+  ![概要図3　ウニに向けた要点（7.3 節・表7-1）。①〜⑥は 7.3 節の手順の順で、太字は各手順で確かめたいこと。図の「試薬キットの版」は、本文の「ケミストリ（試薬キットの版）」のこと（①は本文の「ケミストリを照合する」）。② の目安は表7-1 と同じで、合否の基準ではない。本業務で作成した図。](figures/fig_overview3.png){width=100%}
+  :::
+
+  ```{=openxml}
+  <w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/><w:rPr><w:sz w:val="2"/></w:rPr></w:pPr><w:r><w:rPr><w:sz w:val="2"/></w:rPr><w:br w:type="page"/></w:r></w:p>
+  ```
 ---
 
 <!--
