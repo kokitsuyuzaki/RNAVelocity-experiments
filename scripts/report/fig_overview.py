@@ -346,38 +346,43 @@ for k, a in enumerate(excl):
 save(fig, "fig_overview2.png")
 
 # ---------- 概要図3 ウニに向けた要点
-fig, ax = canvas(5.6)
-ax.text(0.02, 0.965, "ウニに向けた要点：解析の前に確かめたいこと（提案。どれも仮説）", fontsize=12, weight="bold", color=INK, va="top")
-box(ax, 0.02, 0.745, 0.96, 0.15, OTbg, OT, 1.0)
-ax.text(0.035, 0.82, "仮説：", fontsize=8.5, weight="bold", color=OT, va="center")
-ax.text(0.105, 0.85, "unspliced の少ない生物種では velocity に使える遺伝子が減り、向きが不安定になりうる"
-        "（イソギンチャク成体の例）。", fontsize=7.6, color=INK, va="center")
-ax.text(0.105, 0.79, f"ウニの unspliced の割合は本業務では測っていない。イソギンチャクは方法を変えても低かった（{nem}）。",
-        fontsize=7.6, color=INK, va="center")
-st = [("①", "試薬キットの版は\n合っているか", "違うと細胞を\nほとんど拾えない\n（読みで確かめる）"),
-      ("②", "velocity に足りる\n情報があるか", "unspliced の割合と\nvelocity 遺伝子の\n数を見る"),
-      ("③", "比べる条件は\nそろっているか", "集計の道具や参照が\n違うと unspliced の\n値が変わる"),
-      ("④", "細胞の分け方は\n信頼できるか", "著者の細胞の組と\nラベルを使う"),
-      ("⑤", "遺伝子の注釈は\n足りているか", "3' 側に延ばした\n遺伝子モデルでも\n数える"),
-      ("⑥", "向きは確かか", "2つのモデルと固定\nした埋め込みで\n一致を見る")]
-w, g, x0, y, h = 0.145, 0.0172, 0.02, 0.37, 0.30
+# 1ページを使い切る高さにする（本文の幅に置くと PDF で 0.95 倍、Word で 0.93 倍）。
+# 枠の中の文字は 8.8 pt 以上にして、紙面で 8 pt 以上になるようにする
+fig, ax = canvas(9.5)
+ax.text(0.02, 0.977, "ウニに向けた要点：解析の前に確かめたいこと（提案。どれも仮説）", fontsize=13, weight="bold", color=INK, va="top")
+box(ax, 0.02, 0.795, 0.96, 0.135, OTbg, OT, 1.0)
+ax.text(0.04, 0.8625, "仮説：", fontsize=10.5, weight="bold", color=OT, va="center")
+ax.text(0.125, 0.8625, "unspliced の少ない生物種では velocity に使える遺伝子が減り、\n"
+        "向きが不安定になりうる（イソギンチャク成体の例）。\n"
+        "ウニの unspliced の割合は本業務では測っていない。\n"
+        f"イソギンチャクは方法を変えても低かった（{nem}）。",
+        fontsize=9.8, color=INK, va="center", linespacing=1.6)
+st = [("①", "試薬キットの\n版は合って\nいるか", "違うと細胞を\n拾えない\n（読みの先頭で\n確かめる）"),
+      ("②", "velocity に\n足りる情報\nがあるか", "unspliced の\n割合と\nvelocity\n遺伝子の数\nを見る"),
+      ("③", "比べる条件は\nそろって\nいるか", "集計の道具や\n参照が違うと\nunspliced の\n値が変わる"),
+      ("④", "細胞の分け方\nは信頼\nできるか", "著者の細胞の\n組とラベルを\n使う"),
+      ("⑤", "遺伝子の注釈\nは足りて\nいるか", "3' 側に\n延ばした\n遺伝子モデル\nでも数える"),
+      ("⑥", "向きは\n確かか", "2つのモデル\nと固定した\n埋め込みで\n一致を見る")]
+w, g, x0, y, h = 0.150, 0.012, 0.02, 0.385, 0.375
 for k, (n, t, s) in enumerate(st):
     x = x0 + k * (w + g)
     box(ax, x, y, w, h, ACCbg, ACC, 1.5 if n == "②" else 0.9)
-    ax.text(x + w / 2, y + h - 0.045, n, ha="center", va="center", fontsize=11, weight="bold", color=ACC)
-    ax.text(x + w / 2, y + h * 0.60, t, ha="center", va="center", fontsize=7.8, weight="bold", color=INK, linespacing=1.3)
-    ax.text(x + w / 2, y + h * 0.23, s, ha="center", va="center", fontsize=6.8, color=SUB, linespacing=1.3)
+    ax.text(x + 0.014, y + h - 0.03, n, ha="left", va="center", fontsize=14, weight="bold", color=ACC)
+    ax.plot([x + 0.012, x + w - 0.012], [y + h * 0.52, y + h * 0.52], color=LINE, lw=0.7)
+    ax.text(x + w / 2, y + h * 0.71, t, ha="center", va="center", fontsize=11, weight="bold", color=INK, linespacing=1.4)
+    ax.text(x + w / 2, y + h * 0.27, s, ha="center", va="center", fontsize=9.6, color=SUB, linespacing=1.5)
     if n == "⑤":
-        ax.text(x + w - 0.008, y + h - 0.035, "未検証", ha="right", va="center", fontsize=6.5, color="white",
+        ax.text(x + w - 0.01, y + h - 0.03, "未検証", ha="right", va="center", fontsize=8.8, color="white",
                 bbox=dict(boxstyle="round,pad=0.25", fc=OT, ec="none"))
     if k < 5:
         arrow(ax, x + w + 0.001, y + h / 2, x + w + g - 0.001, y + h / 2)
-box(ax, 0.02, 0.03, 0.96, 0.26, GRbg, LINE, 0.9)
-ax.text(0.035, 0.25, f"② の目安（案。今回の{n_an}の解析の値から。合否の基準ではない）", fontsize=8, weight="bold", color=INK, va="center")
-tips = [f"前処理の後に残る遺伝子が {THRESH['genes']} を下回る → 深さ・細胞の数・条件を見直してから進める",
-        f"velocity 遺伝子が {THRESH['vgenes']} 前後かそれより少ない → 向きの解釈を慎重にする",
-        f"unspliced の割合が {THRESH['unspliced']} 前後以下 → 割合だけで止めず、細胞あたりの unspliced の数も見る",
-        f"見たい組の境界の細胞が {THRESH['boundary']} 未満 → 試料を足す"]
+box(ax, 0.02, 0.03, 0.96, 0.32, GRbg, LINE, 0.9)
+ax.text(0.04, 0.312, f"② の目安（案。今回の{n_an}の解析の値から。合否の基準ではない）", fontsize=10.5, weight="bold", color=INK, va="center")
+tips = [f"前処理の後に残る遺伝子が {THRESH['genes']} を下回る\n→ 深さ・細胞の数・条件を見直してから進める",
+        f"velocity 遺伝子が {THRESH['vgenes']} 前後かそれより少ない\n→ 向きの解釈を慎重にする",
+        f"unspliced の割合が {THRESH['unspliced']} 前後以下\n→ 割合だけで止めず、細胞あたりの unspliced の数も見る",
+        f"見たい組の境界の細胞が {THRESH['boundary']} 未満\n→ 試料を足す"]
 for k, t in enumerate(tips):
-    ax.text(0.045, 0.197 - k * 0.046, "・" + t, fontsize=7.4, color=INK, va="center")
+    ax.text(0.045, 0.275 - k * 0.062, "・", fontsize=10, color=INK, va="top")
+    ax.text(0.075, 0.275 - k * 0.062, t, fontsize=10, color=INK, va="top", linespacing=1.45)
 save(fig, "fig_overview3.png")
