@@ -1,0 +1,253 @@
+{
+  "geo_id": "GSE103633",
+  "container": {
+    "uri": "<ECR_REGISTRY>/rnavelocity/scvelo:scvelo0.3.4-4",
+    "digest": "sha256:fbb88254442bc6af7f8295fdb9ecf9a201cc30307c7090903dbfac27cbdf2b53",
+    "revision": "0384fb044c84c626442d6579bc0b8eb7c9606745"
+  },
+  "rnavelocity_version": "0.1.0",
+  "python": "3.12.16",
+  "packages": {
+    "scvelo": "0.3.4",
+    "scanpy": "1.11.5",
+    "anndata": "0.12.10",
+    "numpy": "2.3.5",
+    "scipy": "1.16.3",
+    "pandas": "2.3.3",
+    "scikit-learn": "1.7.2",
+    "umap-learn": "0.5.11",
+    "numba": "0.63.1",
+    "matplotlib": "3.10.8",
+    "loompy": "3.0.8",
+    "h5py": "3.15.1"
+  },
+  "config": {
+    "geo_id": "GSE103633",
+    "label_column": "final_Id",
+    "annotation_cell_id": "New_CBC",
+    "cell_id_slice": [
+      16,
+      29
+    ],
+    "label_color_column": "col_hex",
+    "label_palette": "scanpy",
+    "latent_time_root": null,
+    "subset": {
+      "column": "final_Id",
+      "values": [
+        "epidermal neoblasts",
+        "early epidermal progenitors",
+        "late epidermal progenitors 1",
+        "late epidermal progenitors 2",
+        "epidermis"
+      ]
+    },
+    "preprocess": {
+      "min_shared_counts": 20,
+      "n_top_genes": 2000,
+      "n_pcs": 30,
+      "n_neighbors": 30
+    },
+    "embeddings": [
+      {
+        "basis": "tsne",
+        "from": "annotation",
+        "columns": [
+          "tSNE1",
+          "tSNE2"
+        ],
+        "role": "primary"
+      },
+      {
+        "basis": "umap",
+        "from": "recompute",
+        "role": "reference"
+      }
+    ],
+    "expected_transitions": {
+      "label_column": "final_Id",
+      "pairs": [
+        [
+          "epidermal neoblasts",
+          "early epidermal progenitors"
+        ],
+        [
+          "early epidermal progenitors",
+          "late epidermal progenitors 1"
+        ],
+        [
+          "late epidermal progenitors 1",
+          "late epidermal progenitors 2"
+        ],
+        [
+          "late epidermal progenitors 2",
+          "epidermis"
+        ]
+      ],
+      "caution": [
+        {
+          "pair": [
+            "late epidermal progenitors 1",
+            "late epidermal progenitors 2"
+          ],
+          "reason": "順序は著者のノートブックの経路に合わせたが、PAGA の結合の強さ（late 1 と epidermis の方が強い）と食い違う可能性がある"
+        },
+        {
+          "pair": [
+            "late epidermal progenitors 2",
+            "epidermis"
+          ],
+          "reason": "同上。著者のノートブックも epidermis への移行は離れているように見えるとしている"
+        }
+      ]
+    },
+    "sources": {
+      "preprocess": "著者は velocyto.py（score_cv_vs_mean(4000)、knn_imputation(k=200) など）で、scVelo の条件は無い。scVelo での試行として、scVelo チュートリアルの既定（膵臓と同じ値）を使う。論文結果の再現（velocyto.py）とは別の出力として扱う（docs/architecture.md 8節の8）",
+      "embeddings": "論文と比べる図と CBDir は、注釈CSV の著者の tSNE（全細胞で作られたもの）を使う。表皮系列で作り直した UMAP は参考（PAGA のノートブックは表皮系列の UMAP を使っている）",
+      "expected_transitions": "原著（Plass et al. 2018, Science）の表皮系列（epidermal neoblasts → early → late epidermal progenitors → epidermis）。late 1 と 2 の順は、著者のノートブック（rajewsky-lab/planarian_lineages の paga/epidermal-lineage.ipynb）の paga_path の経路（neoblast 1 → epidermal neoblasts → early → late 1 → late 2 → epidermis）に従う"
+    }
+  },
+  "steps": [
+    {
+      "step": "prepare",
+      "n_cells_input": 19141,
+      "n_genes_input": 23663,
+      "annotation": {
+        "annotation_file": "Planaria_Seurat_annot.csv",
+        "cell_id_column": "New_CBC",
+        "cell_id_slice": [
+          16,
+          29
+        ],
+        "n_matrix_cells": 19141,
+        "n_annotation_rows": 21612,
+        "n_matched": 19141,
+        "n_unmatched_matrix_cells": 0
+      },
+      "n_cells_label_missing": 0,
+      "subset": {
+        "column": "final_Id",
+        "values": [
+          "epidermal neoblasts",
+          "early epidermal progenitors",
+          "late epidermal progenitors 1",
+          "late epidermal progenitors 2",
+          "epidermis"
+        ],
+        "n_cells_after": 3514
+      },
+      "label_colors": {
+        "palette": "scanpy",
+        "source": "scanpy の既定のパレット（label_palette: scanpy）",
+        "colors": {
+          "epidermal neoblasts": "#1f77b4",
+          "early epidermal progenitors": "#ff7f0e",
+          "late epidermal progenitors 1": "#279e68",
+          "late epidermal progenitors 2": "#d62728",
+          "epidermis": "#aa40fc"
+        }
+      },
+      "embeddings": [
+        {
+          "basis": "tsne",
+          "from": "annotation",
+          "columns": [
+            "tSNE1",
+            "tSNE2"
+          ],
+          "role": "primary",
+          "status": "注釈CSV の ['tSNE1', 'tSNE2'] を使う"
+        },
+        {
+          "basis": "umap",
+          "from": "recompute",
+          "role": "reference",
+          "status": "前処理（preprocess）で作り直す"
+        }
+      ],
+      "n_cells": 3514,
+      "n_genes": 23663,
+      "cells_per_label": {
+        "early epidermal progenitors": 2309,
+        "late epidermal progenitors 1": 389,
+        "epidermis": 276,
+        "late epidermal progenitors 2": 273,
+        "epidermal neoblasts": 267
+      },
+      "seconds": 47.0
+    },
+    {
+      "step": "preprocess",
+      "params": {
+        "min_shared_counts": 20,
+        "n_top_genes": 2000,
+        "n_pcs": 30,
+        "n_neighbors": 30,
+        "n_top_genes_used": 837,
+        "n_pcs_used": 30
+      },
+      "n_cells": 3514,
+      "n_genes_input": 23663,
+      "n_genes_after_min_shared_counts": 837,
+      "n_genes_after_hvg": 837,
+      "recomputed_embeddings": [
+        "umap"
+      ],
+      "seconds": 23.3
+    },
+    {
+      "step": "velocity",
+      "mode": "stochastic",
+      "n_jobs": 2,
+      "n_velocity_genes": 82,
+      "seconds_velocity_graph": 11.2,
+      "embeddings": [
+        "tsne",
+        "umap"
+      ],
+      "seconds": 12.7
+    },
+    {
+      "step": "velocity",
+      "mode": "dynamical",
+      "n_jobs": 16,
+      "seconds_recover_dynamics": 16.1,
+      "n_velocity_genes": 143,
+      "seconds_velocity_graph": 3.3,
+      "latent_time_root": {
+        "specified": false,
+        "method": "scVelo の自動推定（terminal_states）"
+      },
+      "latent_time": "ok",
+      "embeddings": [
+        "tsne",
+        "umap"
+      ],
+      "seconds": 21.7
+    },
+    {
+      "step": "summarize",
+      "mode": "stochastic",
+      "figures": [
+        "GSE103633.stochastic.tsne.stream.png",
+        "GSE103633.stochastic.tsne.arrow.png",
+        "GSE103633.stochastic.umap.stream.png",
+        "GSE103633.stochastic.umap.arrow.png"
+      ],
+      "seconds": 4.7
+    },
+    {
+      "step": "summarize",
+      "mode": "dynamical",
+      "figures": [
+        "GSE103633.dynamical.tsne.stream.png",
+        "GSE103633.dynamical.tsne.arrow.png",
+        "GSE103633.dynamical.umap.stream.png",
+        "GSE103633.dynamical.umap.arrow.png",
+        "GSE103633.dynamical.tsne.latent_time.png"
+      ],
+      "seconds": 5.1
+    }
+  ],
+  "written_at": "2026-11-17T12:04:59+0000"
+}

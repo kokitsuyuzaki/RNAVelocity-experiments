@@ -1,0 +1,567 @@
+{
+  "metrics_version": 2,
+  "geo_id": "GSE122662_serum_late",
+  "label_column": "cell_set",
+  "definitions": "docs/methods.md 1節（CBDir は埋め込み上、ICVCoh は高次元。近傍は前処理の kNN）",
+  "embeddings": [
+    {
+      "basis": "fle",
+      "role": "primary",
+      "from": "obsm",
+      "key": "X_fle"
+    },
+    {
+      "basis": "umap",
+      "role": "reference",
+      "from": "recompute"
+    }
+  ],
+  "pairs": [
+    [
+      "Epithelial",
+      "Trophoblast"
+    ],
+    [
+      "Epithelial",
+      "RadialGlia"
+    ],
+    [
+      "RadialGlia",
+      "Neuron"
+    ],
+    [
+      "RadialGlia",
+      "OPC"
+    ],
+    [
+      "RadialGlia",
+      "Astrocyte"
+    ],
+    [
+      "ProgenitorTropho",
+      "SpongioTropho"
+    ],
+    [
+      "ProgenitorTropho",
+      "SpiralArteryTrophoGiant"
+    ]
+  ],
+  "caution": [
+    {
+      "pair": [
+        "Epithelial",
+        "RadialGlia"
+      ],
+      "reason": "本文は上皮様の細胞が day 12.5 に上皮の署名を失い、神経の署名を得て「neural spike」に入り、その根元の細胞が放射状グリアの印を出すと書く。放射状グリアの署名の細胞は day 12.5 に現れるので、移り変わりの多くは選んだ時点（day 14 以降）より前（推測）"
+    },
+    {
+      "pair": [
+        "RadialGlia",
+        "OPC"
+      ],
+      "reason": "本文の「放射状グリアがアストロサイト・オリゴデンドロサイト・ニューロンを生む」は正常発生の説明。グリアの集合は大きく重なり（本文「the glial populations overlap substantially」）、OPC だけに属す細胞は 49"
+    },
+    {
+      "pair": [
+        "RadialGlia",
+        "Astrocyte"
+      ],
+      "reason": "同上。アストロサイトだけに属す細胞は 23（day 14 には 0）"
+    },
+    {
+      "pair": [
+        "ProgenitorTropho",
+        "SpongioTropho"
+      ],
+      "reason": "本文の「栄養膜の前駆が海綿状栄養膜・栄養膜巨細胞を生む」は正常発生の説明で、初期化の中での順は示されていない。前駆だけに属す細胞は 48（多くは day 14）"
+    },
+    {
+      "pair": [
+        "ProgenitorTropho",
+        "SpiralArteryTrophoGiant"
+      ],
+      "reason": "同上"
+    }
+  ],
+  "models": {
+    "stochastic": {
+      "n_cells": 12202,
+      "n_velocity_genes_used": 1551,
+      "n_neighbors_per_cell": {
+        "min": 29,
+        "max": 29
+      },
+      "cbdir": {
+        "fle": {
+          "role": "primary",
+          "from": "obsm",
+          "per_pair": {
+            "Epithelial -> Trophoblast": {
+              "source": "Epithelial",
+              "target": "Trophoblast",
+              "score": -0.006507000840283853,
+              "n_source_cells": 1633,
+              "n_boundary_cells": 294,
+              "n_target_cells": 842,
+              "caution": false,
+              "caution_reason": null
+            },
+            "Epithelial -> RadialGlia": {
+              "source": "Epithelial",
+              "target": "RadialGlia",
+              "score": 0.6888226347797565,
+              "n_source_cells": 1633,
+              "n_boundary_cells": 9,
+              "n_target_cells": 286,
+              "caution": true,
+              "caution_reason": "本文は上皮様の細胞が day 12.5 に上皮の署名を失い、神経の署名を得て「neural spike」に入り、その根元の細胞が放射状グリアの印を出すと書く。放射状グリアの署名の細胞は day 12.5 に現れるので、移り変わりの多くは選んだ時点（day 14 以降）より前（推測）"
+            },
+            "RadialGlia -> Neuron": {
+              "source": "RadialGlia",
+              "target": "Neuron",
+              "score": 0.9100750583952336,
+              "n_source_cells": 286,
+              "n_boundary_cells": 15,
+              "n_target_cells": 223,
+              "caution": false,
+              "caution_reason": null
+            },
+            "RadialGlia -> OPC": {
+              "source": "RadialGlia",
+              "target": "OPC",
+              "score": 0.19243610700068534,
+              "n_source_cells": 286,
+              "n_boundary_cells": 70,
+              "n_target_cells": 49,
+              "caution": true,
+              "caution_reason": "本文の「放射状グリアがアストロサイト・オリゴデンドロサイト・ニューロンを生む」は正常発生の説明。グリアの集合は大きく重なり（本文「the glial populations overlap substantially」）、OPC だけに属す細胞は 49"
+            },
+            "RadialGlia -> Astrocyte": {
+              "source": "RadialGlia",
+              "target": "Astrocyte",
+              "score": -0.3548592291538636,
+              "n_source_cells": 286,
+              "n_boundary_cells": 84,
+              "n_target_cells": 23,
+              "caution": true,
+              "caution_reason": "同上。アストロサイトだけに属す細胞は 23（day 14 には 0）"
+            },
+            "ProgenitorTropho -> SpongioTropho": {
+              "source": "ProgenitorTropho",
+              "target": "SpongioTropho",
+              "score": -0.20049891573872783,
+              "n_source_cells": 48,
+              "n_boundary_cells": 26,
+              "n_target_cells": 136,
+              "caution": true,
+              "caution_reason": "本文の「栄養膜の前駆が海綿状栄養膜・栄養膜巨細胞を生む」は正常発生の説明で、初期化の中での順は示されていない。前駆だけに属す細胞は 48（多くは day 14）"
+            },
+            "ProgenitorTropho -> SpiralArteryTrophoGiant": {
+              "source": "ProgenitorTropho",
+              "target": "SpiralArteryTrophoGiant",
+              "score": 0.44959196753812597,
+              "n_source_cells": 48,
+              "n_boundary_cells": 43,
+              "n_target_cells": 477,
+              "caution": true,
+              "caution_reason": "同上"
+            }
+          },
+          "mean": 0.23986580314013226
+        },
+        "umap": {
+          "role": "reference",
+          "from": "recompute",
+          "per_pair": {
+            "Epithelial -> Trophoblast": {
+              "source": "Epithelial",
+              "target": "Trophoblast",
+              "score": 0.19208052824471328,
+              "n_source_cells": 1633,
+              "n_boundary_cells": 294,
+              "n_target_cells": 842,
+              "caution": false,
+              "caution_reason": null
+            },
+            "Epithelial -> RadialGlia": {
+              "source": "Epithelial",
+              "target": "RadialGlia",
+              "score": 0.1965944677013085,
+              "n_source_cells": 1633,
+              "n_boundary_cells": 9,
+              "n_target_cells": 286,
+              "caution": true,
+              "caution_reason": "本文は上皮様の細胞が day 12.5 に上皮の署名を失い、神経の署名を得て「neural spike」に入り、その根元の細胞が放射状グリアの印を出すと書く。放射状グリアの署名の細胞は day 12.5 に現れるので、移り変わりの多くは選んだ時点（day 14 以降）より前（推測）"
+            },
+            "RadialGlia -> Neuron": {
+              "source": "RadialGlia",
+              "target": "Neuron",
+              "score": 0.6169456769956525,
+              "n_source_cells": 286,
+              "n_boundary_cells": 15,
+              "n_target_cells": 223,
+              "caution": false,
+              "caution_reason": null
+            },
+            "RadialGlia -> OPC": {
+              "source": "RadialGlia",
+              "target": "OPC",
+              "score": 0.09771153330630544,
+              "n_source_cells": 286,
+              "n_boundary_cells": 70,
+              "n_target_cells": 49,
+              "caution": true,
+              "caution_reason": "本文の「放射状グリアがアストロサイト・オリゴデンドロサイト・ニューロンを生む」は正常発生の説明。グリアの集合は大きく重なり（本文「the glial populations overlap substantially」）、OPC だけに属す細胞は 49"
+            },
+            "RadialGlia -> Astrocyte": {
+              "source": "RadialGlia",
+              "target": "Astrocyte",
+              "score": -0.08079573276648344,
+              "n_source_cells": 286,
+              "n_boundary_cells": 84,
+              "n_target_cells": 23,
+              "caution": true,
+              "caution_reason": "同上。アストロサイトだけに属す細胞は 23（day 14 には 0）"
+            },
+            "ProgenitorTropho -> SpongioTropho": {
+              "source": "ProgenitorTropho",
+              "target": "SpongioTropho",
+              "score": -0.5362251592771305,
+              "n_source_cells": 48,
+              "n_boundary_cells": 26,
+              "n_target_cells": 136,
+              "caution": true,
+              "caution_reason": "本文の「栄養膜の前駆が海綿状栄養膜・栄養膜巨細胞を生む」は正常発生の説明で、初期化の中での順は示されていない。前駆だけに属す細胞は 48（多くは day 14）"
+            },
+            "ProgenitorTropho -> SpiralArteryTrophoGiant": {
+              "source": "ProgenitorTropho",
+              "target": "SpiralArteryTrophoGiant",
+              "score": 0.3820843780837308,
+              "n_source_cells": 48,
+              "n_boundary_cells": 43,
+              "n_target_cells": 477,
+              "caution": true,
+              "caution_reason": "同上"
+            }
+          },
+          "mean": 0.12405652746972809
+        }
+      },
+      "icvcoh": {
+        "per_cluster": {
+          "Astrocyte": {
+            "score": 0.8568200069254407,
+            "n_cells": 23,
+            "n_scored_cells": 15
+          },
+          "Epithelial": {
+            "score": 0.8624597597867825,
+            "n_cells": 1633,
+            "n_scored_cells": 1633
+          },
+          "IPS": {
+            "score": 0.7950232802337945,
+            "n_cells": 990,
+            "n_scored_cells": 990
+          },
+          "Multiple": {
+            "score": 0.7205240832505491,
+            "n_cells": 4,
+            "n_scored_cells": 1
+          },
+          "Neural": {
+            "score": 0.8695255363862746,
+            "n_cells": 1044,
+            "n_scored_cells": 1044
+          },
+          "Neuron": {
+            "score": 0.9241074548697219,
+            "n_cells": 223,
+            "n_scored_cells": 223
+          },
+          "OPC": {
+            "score": 0.8960349888616713,
+            "n_cells": 49,
+            "n_scored_cells": 42
+          },
+          "ProgenitorTropho": {
+            "score": 0.8866031311004371,
+            "n_cells": 48,
+            "n_scored_cells": 44
+          },
+          "RadialGlia": {
+            "score": 0.8820774788656728,
+            "n_cells": 286,
+            "n_scored_cells": 282
+          },
+          "SpiralArteryTrophoGiant": {
+            "score": 0.8498217194241298,
+            "n_cells": 477,
+            "n_scored_cells": 474
+          },
+          "SpongioTropho": {
+            "score": 0.7917838054205215,
+            "n_cells": 136,
+            "n_scored_cells": 136
+          },
+          "Stromal": {
+            "score": 0.7964461073514782,
+            "n_cells": 5235,
+            "n_scored_cells": 5235
+          },
+          "Trophoblast": {
+            "score": 0.8284944344639895,
+            "n_cells": 842,
+            "n_scored_cells": 838
+          },
+          "Unassigned": {
+            "score": 0.8449884062174016,
+            "n_cells": 1212,
+            "n_scored_cells": 1196
+          }
+        },
+        "mean": 0.8431935852255619
+      }
+    },
+    "dynamical": {
+      "n_cells": 12202,
+      "n_velocity_genes_used": 947,
+      "n_neighbors_per_cell": {
+        "min": 29,
+        "max": 29
+      },
+      "cbdir": {
+        "fle": {
+          "role": "primary",
+          "from": "obsm",
+          "per_pair": {
+            "Epithelial -> Trophoblast": {
+              "source": "Epithelial",
+              "target": "Trophoblast",
+              "score": 0.2778935403289024,
+              "n_source_cells": 1633,
+              "n_boundary_cells": 294,
+              "n_target_cells": 842,
+              "caution": false,
+              "caution_reason": null
+            },
+            "Epithelial -> RadialGlia": {
+              "source": "Epithelial",
+              "target": "RadialGlia",
+              "score": 0.7670953696793917,
+              "n_source_cells": 1633,
+              "n_boundary_cells": 9,
+              "n_target_cells": 286,
+              "caution": true,
+              "caution_reason": "本文は上皮様の細胞が day 12.5 に上皮の署名を失い、神経の署名を得て「neural spike」に入り、その根元の細胞が放射状グリアの印を出すと書く。放射状グリアの署名の細胞は day 12.5 に現れるので、移り変わりの多くは選んだ時点（day 14 以降）より前（推測）"
+            },
+            "RadialGlia -> Neuron": {
+              "source": "RadialGlia",
+              "target": "Neuron",
+              "score": 0.9157954066912419,
+              "n_source_cells": 286,
+              "n_boundary_cells": 15,
+              "n_target_cells": 223,
+              "caution": false,
+              "caution_reason": null
+            },
+            "RadialGlia -> OPC": {
+              "source": "RadialGlia",
+              "target": "OPC",
+              "score": 0.058848156266857556,
+              "n_source_cells": 286,
+              "n_boundary_cells": 70,
+              "n_target_cells": 49,
+              "caution": true,
+              "caution_reason": "本文の「放射状グリアがアストロサイト・オリゴデンドロサイト・ニューロンを生む」は正常発生の説明。グリアの集合は大きく重なり（本文「the glial populations overlap substantially」）、OPC だけに属す細胞は 49"
+            },
+            "RadialGlia -> Astrocyte": {
+              "source": "RadialGlia",
+              "target": "Astrocyte",
+              "score": -0.37725588222195494,
+              "n_source_cells": 286,
+              "n_boundary_cells": 84,
+              "n_target_cells": 23,
+              "caution": true,
+              "caution_reason": "同上。アストロサイトだけに属す細胞は 23（day 14 には 0）"
+            },
+            "ProgenitorTropho -> SpongioTropho": {
+              "source": "ProgenitorTropho",
+              "target": "SpongioTropho",
+              "score": 0.06575587257857518,
+              "n_source_cells": 48,
+              "n_boundary_cells": 26,
+              "n_target_cells": 136,
+              "caution": true,
+              "caution_reason": "本文の「栄養膜の前駆が海綿状栄養膜・栄養膜巨細胞を生む」は正常発生の説明で、初期化の中での順は示されていない。前駆だけに属す細胞は 48（多くは day 14）"
+            },
+            "ProgenitorTropho -> SpiralArteryTrophoGiant": {
+              "source": "ProgenitorTropho",
+              "target": "SpiralArteryTrophoGiant",
+              "score": 0.26779477445403665,
+              "n_source_cells": 48,
+              "n_boundary_cells": 43,
+              "n_target_cells": 477,
+              "caution": true,
+              "caution_reason": "同上"
+            }
+          },
+          "mean": 0.2822753196824358
+        },
+        "umap": {
+          "role": "reference",
+          "from": "recompute",
+          "per_pair": {
+            "Epithelial -> Trophoblast": {
+              "source": "Epithelial",
+              "target": "Trophoblast",
+              "score": 0.37822954371986983,
+              "n_source_cells": 1633,
+              "n_boundary_cells": 294,
+              "n_target_cells": 842,
+              "caution": false,
+              "caution_reason": null
+            },
+            "Epithelial -> RadialGlia": {
+              "source": "Epithelial",
+              "target": "RadialGlia",
+              "score": 0.6511309173875832,
+              "n_source_cells": 1633,
+              "n_boundary_cells": 9,
+              "n_target_cells": 286,
+              "caution": true,
+              "caution_reason": "本文は上皮様の細胞が day 12.5 に上皮の署名を失い、神経の署名を得て「neural spike」に入り、その根元の細胞が放射状グリアの印を出すと書く。放射状グリアの署名の細胞は day 12.5 に現れるので、移り変わりの多くは選んだ時点（day 14 以降）より前（推測）"
+            },
+            "RadialGlia -> Neuron": {
+              "source": "RadialGlia",
+              "target": "Neuron",
+              "score": 0.674456489215952,
+              "n_source_cells": 286,
+              "n_boundary_cells": 15,
+              "n_target_cells": 223,
+              "caution": false,
+              "caution_reason": null
+            },
+            "RadialGlia -> OPC": {
+              "source": "RadialGlia",
+              "target": "OPC",
+              "score": -0.17578223431231618,
+              "n_source_cells": 286,
+              "n_boundary_cells": 70,
+              "n_target_cells": 49,
+              "caution": true,
+              "caution_reason": "本文の「放射状グリアがアストロサイト・オリゴデンドロサイト・ニューロンを生む」は正常発生の説明。グリアの集合は大きく重なり（本文「the glial populations overlap substantially」）、OPC だけに属す細胞は 49"
+            },
+            "RadialGlia -> Astrocyte": {
+              "source": "RadialGlia",
+              "target": "Astrocyte",
+              "score": -0.10965606495901223,
+              "n_source_cells": 286,
+              "n_boundary_cells": 84,
+              "n_target_cells": 23,
+              "caution": true,
+              "caution_reason": "同上。アストロサイトだけに属す細胞は 23（day 14 には 0）"
+            },
+            "ProgenitorTropho -> SpongioTropho": {
+              "source": "ProgenitorTropho",
+              "target": "SpongioTropho",
+              "score": -0.4787124425894057,
+              "n_source_cells": 48,
+              "n_boundary_cells": 26,
+              "n_target_cells": 136,
+              "caution": true,
+              "caution_reason": "本文の「栄養膜の前駆が海綿状栄養膜・栄養膜巨細胞を生む」は正常発生の説明で、初期化の中での順は示されていない。前駆だけに属す細胞は 48（多くは day 14）"
+            },
+            "ProgenitorTropho -> SpiralArteryTrophoGiant": {
+              "source": "ProgenitorTropho",
+              "target": "SpiralArteryTrophoGiant",
+              "score": 0.3060887687131997,
+              "n_source_cells": 48,
+              "n_boundary_cells": 43,
+              "n_target_cells": 477,
+              "caution": true,
+              "caution_reason": "同上"
+            }
+          },
+          "mean": 0.1779649967394101
+        }
+      },
+      "icvcoh": {
+        "per_cluster": {
+          "Astrocyte": {
+            "score": 0.7921971247823583,
+            "n_cells": 23,
+            "n_scored_cells": 15
+          },
+          "Epithelial": {
+            "score": 0.7749664791682339,
+            "n_cells": 1633,
+            "n_scored_cells": 1633
+          },
+          "IPS": {
+            "score": 0.6709499572251286,
+            "n_cells": 990,
+            "n_scored_cells": 990
+          },
+          "Multiple": {
+            "score": 0.8006031071446479,
+            "n_cells": 4,
+            "n_scored_cells": 1
+          },
+          "Neural": {
+            "score": 0.6790292449707357,
+            "n_cells": 1044,
+            "n_scored_cells": 1044
+          },
+          "Neuron": {
+            "score": 0.6438593136227297,
+            "n_cells": 223,
+            "n_scored_cells": 223
+          },
+          "OPC": {
+            "score": 0.7537027232494153,
+            "n_cells": 49,
+            "n_scored_cells": 42
+          },
+          "ProgenitorTropho": {
+            "score": 0.7939188655626392,
+            "n_cells": 48,
+            "n_scored_cells": 44
+          },
+          "RadialGlia": {
+            "score": 0.6584947260355667,
+            "n_cells": 286,
+            "n_scored_cells": 282
+          },
+          "SpiralArteryTrophoGiant": {
+            "score": 0.8571636810774033,
+            "n_cells": 477,
+            "n_scored_cells": 474
+          },
+          "SpongioTropho": {
+            "score": 0.7801048596309532,
+            "n_cells": 136,
+            "n_scored_cells": 136
+          },
+          "Stromal": {
+            "score": 0.8464039768371865,
+            "n_cells": 5235,
+            "n_scored_cells": 5235
+          },
+          "Trophoblast": {
+            "score": 0.8175276482478562,
+            "n_cells": 842,
+            "n_scored_cells": 838
+          },
+          "Unassigned": {
+            "score": 0.7301940602146582,
+            "n_cells": 1212,
+            "n_scored_cells": 1196
+          }
+        },
+        "mean": 0.7570796976978222
+      }
+    }
+  },
+  "revision": "3109f6192b5e7ebd48b7fc5ddd857636b3fe5ac8"
+}

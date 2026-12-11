@@ -1,0 +1,468 @@
+{
+  "geo_id": "GSE132188",
+  "sample_id": "SRR9201794",
+  "published": {
+    "file": "endocrinogenesis_day15.h5ad",
+    "n_cells": 3696,
+    "n_genes": 27998,
+    "counts": {
+      "spliced": 24670871.0,
+      "unspliced": 4801196.0,
+      "unspliced_fraction": 0.1629066600588279
+    },
+    "per_cell_unspliced_fraction": {
+      "n_cells": 3696,
+      "n_cells_zero": 0,
+      "min": 0.06514793721350187,
+      "q25": 0.12767097212899958,
+      "median": 0.16617283842232483,
+      "q75": 0.20147724932637134,
+      "max": 0.3662599263993802
+    },
+    "all_integer": true
+  },
+  "gene_mapping": {
+    "method": "GTF を gene_biotypes で絞った遺伝子名を、GTF に現れる順に anndata の make_index_unique で一意にし、公開 h5ad の var_names と照らした",
+    "n_gtf_genes": 27998,
+    "n_published_genes": 27998,
+    "n_mapped": 27998,
+    "published_names_equal_gtf_order": false,
+    "n_duplicated_names_in_gtf": 65
+  },
+  "cell_sets": {
+    "expected_3000": {
+      "h5ad": "SRR9201794.starsolo.expected_3000.h5ad",
+      "cells": {
+        "n_published": 3696,
+        "n_starsolo": 11308,
+        "n_common": 3629,
+        "fraction_of_published": 0.9818722943722944,
+        "n_published_only": 67,
+        "n_starsolo_only": 7679
+      },
+      "genes": {
+        "n_published": 27998,
+        "n_published_with_id": 27998,
+        "n_starsolo": 27998,
+        "n_common": 27998,
+        "n_published_only": 0,
+        "n_starsolo_only": 0,
+        "starsolo_ids_equal_gtf_ids": true
+      },
+      "starsolo_all": {
+        "counts": {
+          "spliced": 154920259.0,
+          "unspliced": 11910697.0,
+          "unspliced_fraction": 0.071393806554702,
+          "ambiguous": 5034017.0,
+          "total": 171864973.0,
+          "fraction_of_total": {
+            "spliced": 0.9014068212724183,
+            "unspliced": 0.06930264376790726,
+            "ambiguous": 0.02929053495967442
+          },
+          "unspliced_fraction_with_ambiguous": 0.06930264376790726
+        },
+        "per_cell_unspliced_fraction": {
+          "n_cells": 11308,
+          "n_cells_zero": 0,
+          "min": 0.0010566170643655896,
+          "q25": 0.050099937437503406,
+          "median": 0.06738082607732633,
+          "q75": 0.11090015224947078,
+          "max": 0.3083167406953592
+        },
+        "per_cell_unspliced_fraction_with_ambiguous": {
+          "n_cells": 11308,
+          "n_cells_zero": 0,
+          "min": 0.0010541110330288123,
+          "q25": 0.048841275604244457,
+          "median": 0.06554305779798839,
+          "q75": 0.10649706949477841,
+          "max": 0.29068592057761733
+        }
+      },
+      "common": {
+        "published": {
+          "counts": {
+            "spliced": 24439832.0,
+            "unspliced": 4739254.0,
+            "unspliced_fraction": 0.16241954939918268
+          },
+          "per_cell_unspliced_fraction": {
+            "n_cells": 3629,
+            "n_cells_zero": 0,
+            "min": 0.06514793721350187,
+            "q25": 0.1273481869812145,
+            "median": 0.16481672689726382,
+            "q75": 0.2009951400138857,
+            "max": 0.34878655880522713
+          }
+        },
+        "starsolo": {
+          "counts": {
+            "spliced": 25687203.0,
+            "unspliced": 3924012.0,
+            "unspliced_fraction": 0.1325177639620664,
+            "ambiguous": 1346695.0,
+            "total": 30957910.0,
+            "fraction_of_total": {
+              "spliced": 0.8297460325971617,
+              "unspliced": 0.12675313029852467,
+              "ambiguous": 0.043500837104313565
+            },
+            "unspliced_fraction_with_ambiguous": 0.12675313029852467
+          },
+          "per_cell_unspliced_fraction": {
+            "n_cells": 3629,
+            "n_cells_zero": 0,
+            "min": 0.0469156066201614,
+            "q25": 0.10279399499582986,
+            "median": 0.13485266366671506,
+            "q75": 0.16724545075704958,
+            "max": 0.3083167406953592
+          },
+          "per_cell_unspliced_fraction_with_ambiguous": {
+            "n_cells": 3629,
+            "n_cells_zero": 0,
+            "min": 0.04555112881806109,
+            "q25": 0.09874451972897569,
+            "median": 0.12900686087054325,
+            "q75": 0.15878718206638884,
+            "max": 0.29068592057761733
+          }
+        },
+        "per_cell_total_correlation": {
+          "spliced": {
+            "n": 3629,
+            "pearson": 0.9962898170949731,
+            "spearman": 0.9972422768047848,
+            "pearson_log1p": 0.9968760151084151,
+            "ratio_y_over_x": {
+              "n": 3629,
+              "min": 1.018920326332234,
+              "q25": 1.0411214953271029,
+              "median": 1.0462860310421287,
+              "q75": 1.052397077169845,
+              "max": 1.3233565919941241,
+              "mean": 1.0514728987863773
+            }
+          },
+          "unspliced": {
+            "n": 3629,
+            "pearson": 0.9643017467799868,
+            "spearman": 0.9863620359792227,
+            "pearson_log1p": 0.978693100760383,
+            "ratio_y_over_x": {
+              "n": 3629,
+              "min": 0.4568023833167825,
+              "q25": 0.8084832904884319,
+              "median": 0.8362831858407079,
+              "q75": 0.8582089552238806,
+              "max": 0.938969764837626,
+              "mean": 0.8286192186875885
+            }
+          }
+        },
+        "per_gene_total_correlation": {
+          "spliced": {
+            "n": 27998,
+            "pearson": 0.9332173874131826,
+            "spearman": 0.9912784580728484,
+            "pearson_log1p": 0.994024851148299,
+            "ratio_y_over_x": {
+              "n": 17733,
+              "min": 0.0,
+              "q25": 0.9935691318327974,
+              "median": 1.0,
+              "q75": 1.006993006993007,
+              "max": 433.0,
+              "mean": 1.1869952374758783
+            }
+          },
+          "unspliced": {
+            "n": 27998,
+            "pearson": 0.33662859073352974,
+            "spearman": 0.9793581108562684,
+            "pearson_log1p": 0.9789237379949651,
+            "ratio_y_over_x": {
+              "n": 16651,
+              "min": 0.0,
+              "q25": 0.9764831573655103,
+              "median": 1.0,
+              "q75": 1.0,
+              "max": 234.44444444444446,
+              "mean": 0.9606623063864395
+            }
+          }
+        },
+        "genes_zero": {
+          "spliced": {
+            "n_published_zero_starsolo_positive": 157,
+            "n_published_positive_starsolo_zero": 287,
+            "n_both_zero": 10108
+          },
+          "unspliced": {
+            "n_published_zero_starsolo_positive": 100,
+            "n_published_positive_starsolo_zero": 437,
+            "n_both_zero": 11247
+          }
+        },
+        "per_cell_unspliced_fraction_difference": {
+          "n": 3629,
+          "min": -0.151982823512994,
+          "q25": -0.032304863257534455,
+          "median": -0.02747756069405105,
+          "q75": -0.023546987259864496,
+          "max": -0.014451670540241587,
+          "mean": -0.029993343449599117
+        },
+        "per_cell_unspliced_fraction_correlation": {
+          "n": 3629,
+          "pearson": 0.9624512222613777,
+          "spearman": 0.9715186094307838,
+          "pearson_log1p": 0.9642237409073247,
+          "ratio_y_over_x": {
+            "n": 3629,
+            "min": 0.4134559487891301,
+            "q25": 0.7970347923820972,
+            "median": 0.8260840646300159,
+            "q75": 0.8485499597594088,
+            "max": 0.9204289368382086,
+            "mean": 0.8172939441910968
+          }
+        }
+      }
+    },
+    "expected_10000": {
+      "h5ad": "SRR9201794.starsolo.expected_10000.h5ad",
+      "cells": {
+        "n_published": 3696,
+        "n_starsolo": 11436,
+        "n_common": 3696,
+        "fraction_of_published": 1.0,
+        "n_published_only": 0,
+        "n_starsolo_only": 7740
+      },
+      "genes": {
+        "n_published": 27998,
+        "n_published_with_id": 27998,
+        "n_starsolo": 27998,
+        "n_common": 27998,
+        "n_published_only": 0,
+        "n_starsolo_only": 0,
+        "starsolo_ids_equal_gtf_ids": true
+      },
+      "starsolo_all": {
+        "counts": {
+          "spliced": 155385733.0,
+          "unspliced": 11993751.0,
+          "unspliced_fraction": 0.0716560399959173,
+          "ambiguous": 5057429.0,
+          "total": 172436913.0,
+          "fraction_of_total": {
+            "spliced": 0.9011164158337722,
+            "unspliced": 0.06955442887103877,
+            "ambiguous": 0.02932915529518903
+          },
+          "unspliced_fraction_with_ambiguous": 0.06955442887103877
+        },
+        "per_cell_unspliced_fraction": {
+          "n_cells": 11436,
+          "n_cells_zero": 0,
+          "min": 0.0010566170643655896,
+          "q25": 0.050214754367585365,
+          "median": 0.06774469229064627,
+          "q75": 0.11243501430343564,
+          "max": 0.33166698711786197
+        },
+        "per_cell_unspliced_fraction_with_ambiguous": {
+          "n_cells": 11436,
+          "n_cells_zero": 0,
+          "min": 0.0010541110330288123,
+          "q25": 0.0490023317984178,
+          "median": 0.0659034308056467,
+          "q75": 0.1081215329937046,
+          "max": 0.3110349801658853
+        }
+      },
+      "common": {
+        "published": {
+          "counts": {
+            "spliced": 24670871.0,
+            "unspliced": 4801196.0,
+            "unspliced_fraction": 0.1629066600588279
+          },
+          "per_cell_unspliced_fraction": {
+            "n_cells": 3696,
+            "n_cells_zero": 0,
+            "min": 0.06514793721350187,
+            "q25": 0.12767097212899958,
+            "median": 0.16617283842232483,
+            "q75": 0.20147724932637134,
+            "max": 0.3662599263993802
+          }
+        },
+        "starsolo": {
+          "counts": {
+            "spliced": 25930736.0,
+            "unspliced": 3977187.0,
+            "unspliced_fraction": 0.13298104987096562,
+            "ambiguous": 1361631.0,
+            "total": 31269554.0,
+            "fraction_of_total": {
+              "spliced": 0.8292646578841515,
+              "unspliced": 0.1271903974070113,
+              "ambiguous": 0.04354494470883723
+            },
+            "unspliced_fraction_with_ambiguous": 0.1271903974070113
+          },
+          "per_cell_unspliced_fraction": {
+            "n_cells": 3696,
+            "n_cells_zero": 0,
+            "min": 0.0469156066201614,
+            "q25": 0.10300809255604702,
+            "median": 0.13584321172352729,
+            "q75": 0.16763515474608906,
+            "max": 0.33166698711786197
+          },
+          "per_cell_unspliced_fraction_with_ambiguous": {
+            "n_cells": 3696,
+            "n_cells_zero": 0,
+            "min": 0.04555112881806109,
+            "q25": 0.09907183586944462,
+            "median": 0.12976645118284647,
+            "q75": 0.15924274860513804,
+            "max": 0.3110349801658853
+          }
+        },
+        "per_cell_total_correlation": {
+          "spliced": {
+            "n": 3696,
+            "pearson": 0.9964284802502104,
+            "spearman": 0.9973878470000561,
+            "pearson_log1p": 0.9970816283296982,
+            "ratio_y_over_x": {
+              "n": 3696,
+              "min": 1.018920326332234,
+              "q25": 1.0411895717972857,
+              "median": 1.0463706186714923,
+              "q75": 1.052540591447424,
+              "max": 1.3233565919941241,
+              "mean": 1.0515277188146817
+            }
+          },
+          "unspliced": {
+            "n": 3696,
+            "pearson": 0.9649029717256747,
+            "spearman": 0.9865933582490942,
+            "pearson_log1p": 0.9792930070474024,
+            "ratio_y_over_x": {
+              "n": 3696,
+              "min": 0.4568023833167825,
+              "q25": 0.8089796610169492,
+              "median": 0.8365177788514879,
+              "q75": 0.8585489068896437,
+              "max": 0.938969764837626,
+              "mean": 0.8290650665069712
+            }
+          }
+        },
+        "per_gene_total_correlation": {
+          "spliced": {
+            "n": 27998,
+            "pearson": 0.9330912508156327,
+            "spearman": 0.9913006516197039,
+            "pearson_log1p": 0.99402792678395,
+            "ratio_y_over_x": {
+              "n": 17750,
+              "min": 0.0,
+              "q25": 0.9935897435897436,
+              "median": 1.0,
+              "q75": 1.0069444444444444,
+              "max": 434.0,
+              "mean": 1.1876433015137735
+            }
+          },
+          "unspliced": {
+            "n": 27998,
+            "pearson": 0.33737230370662763,
+            "spearman": 0.9794209871639299,
+            "pearson_log1p": 0.9789861383671512,
+            "ratio_y_over_x": {
+              "n": 16670,
+              "min": 0.0,
+              "q25": 0.9765807535046729,
+              "median": 1.0,
+              "q75": 1.0,
+              "max": 237.33333333333334,
+              "mean": 0.9612060420671372
+            }
+          }
+        },
+        "genes_zero": {
+          "spliced": {
+            "n_published_zero_starsolo_positive": 157,
+            "n_published_positive_starsolo_zero": 286,
+            "n_both_zero": 10091
+          },
+          "unspliced": {
+            "n_published_zero_starsolo_positive": 99,
+            "n_published_positive_starsolo_zero": 436,
+            "n_both_zero": 11229
+          }
+        },
+        "per_cell_unspliced_fraction_difference": {
+          "n": 3696,
+          "min": -0.151982823512994,
+          "q25": -0.03236586457930712,
+          "median": -0.02754855930840594,
+          "q75": -0.02360725783561122,
+          "max": -0.014451670540241587,
+          "mean": -0.030029755852418773
+        },
+        "per_cell_unspliced_fraction_correlation": {
+          "n": 3696,
+          "pearson": 0.9636167976395227,
+          "spearman": 0.9717676477038923,
+          "pearson_log1p": 0.9652684914816667,
+          "ratio_y_over_x": {
+            "n": 3696,
+            "min": 0.4134559487891301,
+            "q25": 0.797586249500192,
+            "median": 0.826437182527215,
+            "q75": 0.8488731648911949,
+            "max": 0.9204289368382086,
+            "mean": 0.8177510523159324
+          }
+        }
+      }
+    }
+  },
+  "container": {
+    "uri": "<ECR_REGISTRY>/rnavelocity/scvelo:scvelo0.3.4-5",
+    "digest": "sha256:91f577e66d2842820fb7993fbc7b84a618bf5ae11c998bdbe5f2aaf156769250",
+    "revision": "a0dbc4ee945d235027d5083702054dc137bf8480"
+  },
+  "rnavelocity_version": "0.1.0",
+  "python": "3.12.16",
+  "packages": {
+    "anndata": "0.12.10",
+    "numpy": "2.3.5",
+    "scipy": "1.16.3",
+    "pandas": "2.3.3",
+    "matplotlib": "3.10.8",
+    "h5py": "3.15.1"
+  },
+  "gene_biotypes": [
+    "protein_coding",
+    "lincRNA",
+    "antisense"
+  ],
+  "notes": [
+    "細胞は名前（16文字のバーコード）、遺伝子は遺伝子 ID で照らした。公開 h5ad の遺伝子 ID は gene_mapping の方法で付けた",
+    "unspliced_fraction は u / (s + u)。STARsolo の ambiguous は含めない（含めた値は unspliced_fraction_with_ambiguous）",
+    "相関は共通の細胞 × 共通の遺伝子の合計で計算した。pearson_log1p は参考",
+    "ratio_y_over_x は STARsolo / 公開（x が 0 の点は除く）"
+  ]
+}

@@ -1,0 +1,234 @@
+{
+  "geo_id": "GSE103633",
+  "container": {
+    "uri": "<ECR_REGISTRY>/rnavelocity/velocyto:velocyto0.17.17-1",
+    "digest": "sha256:08d7ec0cf779afd990bd62ac0753e9cd6b3130783c7405afe592a594b78cfe71",
+    "revision": "5a91b0a5f7b6ae0894efb5cfd8fcc7716219c15d"
+  },
+  "rnavelocity_version": "0.1.0",
+  "python": "3.12.16",
+  "packages": {
+    "velocyto": "0.17.17",
+    "numpy": "1.26.4",
+    "scipy": "1.13.1",
+    "scikit-learn": "1.6.1",
+    "numba": "0.61.2",
+    "matplotlib": "3.8.4",
+    "pandas": "2.2.3",
+    "loompy": "3.0.8",
+    "h5py": "3.12.1",
+    "Cython": null
+  },
+  "config": {
+    "geo_id": "GSE103633",
+    "label_column": "final_Id",
+    "annotation_cell_id": "New_CBC",
+    "cell_id_slice": [
+      16,
+      29
+    ],
+    "label_color_column": "col_hex",
+    "embedding_columns": [
+      "tSNE1",
+      "tSNE2"
+    ],
+    "seed": 0,
+    "params": {
+      "score_cv_vs_mean": {
+        "N": 4000,
+        "max_expr_avg": 35
+      },
+      "score_detection_levels": {
+        "min_expr_counts": 3,
+        "min_cells_express": 3,
+        "min_expr_counts_U": 3,
+        "min_cells_express_U": 3
+      },
+      "pca_n_comps_threshold": 0.002,
+      "knn_imputation": {
+        "k": 200,
+        "balanced": true,
+        "b_sight": 1600,
+        "b_maxl": 800
+      },
+      "fit_gammas": {
+        "limit_gamma": true
+      },
+      "calculate_shift": {
+        "assumption": "constant_velocity"
+      },
+      "extrapolate_cell_at_t": {
+        "delta_t": 1
+      },
+      "estimate_transition_prob": {
+        "hidim": "Sx_sz",
+        "embed": "ts",
+        "transform": "sqrt",
+        "n_neighbors": 5000,
+        "knn_random": true,
+        "sampled_fraction": 1,
+        "psc": 1.0
+      },
+      "calculate_embedding_shift": {
+        "sigma_corr": 0.02
+      },
+      "calculate_grid_arrows": {
+        "smooth": 0.5,
+        "steps": [
+          50,
+          50
+        ],
+        "n_neighbors": 300
+      },
+      "plot_grid_arrows_min_mass": 15,
+      "markov": {
+        "grid_steps": [
+          200,
+          200
+        ],
+        "forward_n_steps": 2500,
+        "backward_n_steps": 3000,
+        "forward_percentiles": [
+          3,
+          97
+        ],
+        "backward_percentiles": [
+          3,
+          98
+        ]
+      }
+    },
+    "evaluation": {
+      "n_neighbors": 30
+    },
+    "expected_transitions": {
+      "label_column": "final_Id",
+      "pairs": [
+        [
+          "epidermal neoblasts",
+          "early epidermal progenitors"
+        ],
+        [
+          "early epidermal progenitors",
+          "late epidermal progenitors 1"
+        ],
+        [
+          "late epidermal progenitors 1",
+          "late epidermal progenitors 2"
+        ],
+        [
+          "late epidermal progenitors 2",
+          "epidermis"
+        ]
+      ],
+      "caution": [
+        {
+          "pair": [
+            "late epidermal progenitors 1",
+            "late epidermal progenitors 2"
+          ],
+          "reason": "順序は著者のノートブックの経路に合わせたが、PAGA の結合の強さ（late 1 と epidermis の方が強い）と食い違う可能性がある"
+        },
+        {
+          "pair": [
+            "late epidermal progenitors 2",
+            "epidermis"
+          ],
+          "reason": "同上。著者のノートブックも epidermis への移行は離れているように見えるとしている"
+        }
+      ]
+    },
+    "sources": {
+      "repro_velocyto": "著者のノートブック rajewsky-lab/planarian_lineages の PlanariaVelocytoAnalysis.ipynb（コミット f778d76887f557764cd16aae441550caa4a0f23b、2018-04-11 実行、Python 3.6.3。velocyto.py の版は書かれていない）。https://github.com/rajewsky-lab/planarian_lineages/blob/f778d76887f557764cd16aae441550caa4a0f23b/PlanariaVelocytoAnalysis.ipynb",
+      "expected_transitions": "原著（Plass et al. 2018, Science）の表皮系列（epidermal neoblasts → early → late epidermal progenitors → epidermis）。late 1 と 2 の順は、著者のノートブック（rajewsky-lab/planarian_lineages の paga/epidermal-lineage.ipynb）の paga_path の経路（neoblast 1 → epidermal neoblasts → early → late 1 → late 2 → epidermis）に従う"
+    }
+  },
+  "steps": [
+    {
+      "step": "velocyto_fit",
+      "notebook": "rajewsky-lab/planarian_lineages の PlanariaVelocytoAnalysis.ipynb（コミット f778d76887f5、https://github.com/rajewsky-lab/planarian_lineages/blob/f778d76887f557764cd16aae441550caa4a0f23b/PlanariaVelocytoAnalysis.ipynb）",
+      "n_jobs": 16,
+      "timings": {
+        "VelocytoLoom": 10.9,
+        "normalize S/U": 2.9,
+        "score_cv_vs_mean": 9.4,
+        "score_detection_levels": 0.2,
+        "normalize_by_total": 1.1,
+        "perform_PCA": 20.8,
+        "knn_imputation": 96.4,
+        "normalize_median": 2.5,
+        "fit_gammas": 22.9,
+        "estimate_transition_prob": 3513.7,
+        "calculate_embedding_shift": 104.9,
+        "calculate_grid_arrows": 0.2,
+        "markov_forward": 242.1,
+        "markov_backwards": 290.8
+      },
+      "figures": [
+        "GSE103633.velocyto.tsne.clusters.png",
+        "GSE103633.velocyto.tsne.arrows.png",
+        "GSE103633.velocyto.tsne.grid.png",
+        "GSE103633.velocyto.tsne.markov_end.png",
+        "GSE103633.velocyto.tsne.markov_start.png"
+      ],
+      "compat": {
+        "np_stack_generator": "velocyto.analysis の np だけを代理にし、np.stack に渡す generator を list にする（estimate_transition_prob の knn_random。計算の中身は同じ）"
+      },
+      "seed": {
+        "np.random / numba（最初に固定）": 0,
+        "estimate_transition_prob の random_seed": "既定値（15071990）。著者は指定していない"
+      },
+      "n_cells_loom": 19141,
+      "n_genes_loom": 23663,
+      "annotation": {
+        "n_annotation_rows": 21612,
+        "n_matched": 19141,
+        "cell_id_slice": [
+          16,
+          29
+        ],
+        "cell_id_column": "New_CBC"
+      },
+      "colors": {
+        "作り方": "ノートブックの cell 5（final_Id と col_hex の value_counts の順で zip）",
+        "n_clusters": 51,
+        "n_clusters_color_differs_from_csv": 0,
+        "clusters_color_differs_from_csv": []
+      },
+      "n_genes_cv_mean_selected": 4001,
+      "n_genes_used": 2794,
+      "n_comps": 75,
+      "n_markov_cells": 8301,
+      "outputs": {
+        "npz": "GSE103633.velocyto.npz",
+        "knn_pca": {
+          "n_neighbors": 30,
+          "n_comps": 75
+        },
+        "velocity_subset": {
+          "n_cells": 3514,
+          "n_genes": 2794
+        }
+      },
+      "packages": {
+        "velocyto": "0.17.17",
+        "numpy": "1.26.4",
+        "scipy": "1.13.1",
+        "scikit-learn": "1.6.1",
+        "numba": "0.61.2",
+        "matplotlib": "3.8.4",
+        "pandas": "2.2.3",
+        "loompy": "3.0.8",
+        "h5py": "3.12.1",
+        "Cython": null
+      },
+      "python": "3.12.16",
+      "seconds": 4329.5
+    },
+    {
+      "step": "evaluate",
+      "seconds": 3.3
+    }
+  ],
+  "written_at": "2026-11-16T12:16:19+0000"
+}

@@ -1,0 +1,951 @@
+{
+  "metrics_version": 2,
+  "geo_id": "GSE146736_Female3",
+  "label_column": "active_ident",
+  "definitions": "docs/methods.md 1節（CBDir は埋め込み上、ICVCoh は高次元。近傍は前処理の kNN）",
+  "embeddings": [
+    {
+      "basis": "umap",
+      "role": "primary",
+      "from": "obsm",
+      "key": "X_umap"
+    }
+  ],
+  "pairs": [
+    [
+      "neoblast",
+      "early tsp-2+"
+    ],
+    [
+      "early tsp-2+",
+      "tegument 1"
+    ],
+    [
+      "early tsp-2+",
+      "tegument 2"
+    ],
+    [
+      "eled+ neoblasts",
+      "gut"
+    ],
+    [
+      "S1",
+      "S1 progeny"
+    ],
+    [
+      "S1 progeny",
+      "early vitellocytes"
+    ],
+    [
+      "early vitellocytes",
+      "late vitellocytes"
+    ],
+    [
+      "late vitellocytes",
+      "mature vitellocytes"
+    ]
+  ],
+  "caution": [
+    {
+      "pair": [
+        "neoblast",
+        "early tsp-2+"
+      ],
+      "reason": "論文は外皮（tegument）の前駆を8クラスタとしているが、どれがどれかは書いていない。tsp-2 は外皮の前駆の目印（Wendt 2018 eLife）なので early tsp-2+ を代表にした（推測）"
+    },
+    {
+      "pair": [
+        "S1",
+        "S1 progeny"
+      ],
+      "reason": "S1 を卵黄腺の幹細胞とみなした（S1 は卵黄細胞の発生段階の名前で、Wang & Collins 2016 の目印。推測）。S1 progeny → early → late → mature の順もクラスタ名からの推測"
+    }
+  ],
+  "models": {
+    "stochastic": {
+      "n_cells": 7037,
+      "n_velocity_genes_used": 1738,
+      "n_neighbors_per_cell": {
+        "min": 29,
+        "max": 29
+      },
+      "cbdir": {
+        "umap": {
+          "role": "primary",
+          "from": "obsm",
+          "per_pair": {
+            "neoblast -> early tsp-2+": {
+              "source": "neoblast",
+              "target": "early tsp-2+",
+              "score": null,
+              "n_source_cells": 375,
+              "n_boundary_cells": 0,
+              "n_target_cells": 64,
+              "caution": true,
+              "caution_reason": "論文は外皮（tegument）の前駆を8クラスタとしているが、どれがどれかは書いていない。tsp-2 は外皮の前駆の目印（Wendt 2018 eLife）なので early tsp-2+ を代表にした（推測）"
+            },
+            "early tsp-2+ -> tegument 1": {
+              "source": "early tsp-2+",
+              "target": "tegument 1",
+              "score": -0.4298556800151546,
+              "n_source_cells": 64,
+              "n_boundary_cells": 4,
+              "n_target_cells": 234,
+              "caution": false,
+              "caution_reason": null
+            },
+            "early tsp-2+ -> tegument 2": {
+              "source": "early tsp-2+",
+              "target": "tegument 2",
+              "score": null,
+              "n_source_cells": 64,
+              "n_boundary_cells": 0,
+              "n_target_cells": 11,
+              "caution": false,
+              "caution_reason": null
+            },
+            "eled+ neoblasts -> gut": {
+              "source": "eled+ neoblasts",
+              "target": "gut",
+              "score": -0.911353068045526,
+              "n_source_cells": 103,
+              "n_boundary_cells": 8,
+              "n_target_cells": 17,
+              "caution": false,
+              "caution_reason": null
+            },
+            "S1 -> S1 progeny": {
+              "source": "S1",
+              "target": "S1 progeny",
+              "score": 0.67259536661987,
+              "n_source_cells": 136,
+              "n_boundary_cells": 134,
+              "n_target_cells": 107,
+              "caution": true,
+              "caution_reason": "S1 を卵黄腺の幹細胞とみなした（S1 は卵黄細胞の発生段階の名前で、Wang & Collins 2016 の目印。推測）。S1 progeny → early → late → mature の順もクラスタ名からの推測"
+            },
+            "S1 progeny -> early vitellocytes": {
+              "source": "S1 progeny",
+              "target": "early vitellocytes",
+              "score": 0.7637536281035228,
+              "n_source_cells": 107,
+              "n_boundary_cells": 12,
+              "n_target_cells": 47,
+              "caution": false,
+              "caution_reason": null
+            },
+            "early vitellocytes -> late vitellocytes": {
+              "source": "early vitellocytes",
+              "target": "late vitellocytes",
+              "score": 0.6631447322557906,
+              "n_source_cells": 47,
+              "n_boundary_cells": 43,
+              "n_target_cells": 68,
+              "caution": false,
+              "caution_reason": null
+            },
+            "late vitellocytes -> mature vitellocytes": {
+              "source": "late vitellocytes",
+              "target": "mature vitellocytes",
+              "score": -0.21967706914902163,
+              "n_source_cells": 68,
+              "n_boundary_cells": 12,
+              "n_target_cells": 22,
+              "caution": false,
+              "caution_reason": null
+            }
+          },
+          "mean": 0.08976798496158021
+        }
+      },
+      "icvcoh": {
+        "per_cluster": {
+          "GSC progeny": {
+            "score": 0.866465759751038,
+            "n_cells": 221,
+            "n_scored_cells": 220
+          },
+          "GSCs": {
+            "score": 0.7768131838447047,
+            "n_cells": 101,
+            "n_scored_cells": 101
+          },
+          "Mehlis' gland": {
+            "score": 0.8119062884628858,
+            "n_cells": 62,
+            "n_scored_cells": 61
+          },
+          "S1": {
+            "score": 0.7848227474386736,
+            "n_cells": 136,
+            "n_scored_cells": 136
+          },
+          "S1 progeny": {
+            "score": 0.8468490076199121,
+            "n_cells": 107,
+            "n_scored_cells": 107
+          },
+          "dmrt1+ neoblasts": {
+            "score": 0.81329452286636,
+            "n_cells": 76,
+            "n_scored_cells": 76
+          },
+          "early tsp-2+": {
+            "score": 0.7581271514431,
+            "n_cells": 64,
+            "n_scored_cells": 64
+          },
+          "early vitellocytes": {
+            "score": 0.7127384918181895,
+            "n_cells": 47,
+            "n_scored_cells": 47
+          },
+          "egc+": {
+            "score": 0.8229932128228172,
+            "n_cells": 32,
+            "n_scored_cells": 30
+          },
+          "eled+ neoblasts": {
+            "score": 0.8045683414500081,
+            "n_cells": 103,
+            "n_scored_cells": 102
+          },
+          "female gametes": {
+            "score": 0.9185106803349089,
+            "n_cells": 79,
+            "n_scored_cells": 75
+          },
+          "flame cells": {
+            "score": 0.7269269103404533,
+            "n_cells": 190,
+            "n_scored_cells": 190
+          },
+          "gut": {
+            "score": 0.7195642094726569,
+            "n_cells": 17,
+            "n_scored_cells": 9
+          },
+          "hes2+": {
+            "score": 0.8178694242009005,
+            "n_cells": 22,
+            "n_scored_cells": 21
+          },
+          "late vitellocytes": {
+            "score": 0.7987483629133625,
+            "n_cells": 68,
+            "n_scored_cells": 66
+          },
+          "male gametes": {
+            "score": null,
+            "n_cells": 1,
+            "n_scored_cells": 0
+          },
+          "mature vitellocytes": {
+            "score": 0.723038513433395,
+            "n_cells": 22,
+            "n_scored_cells": 16
+          },
+          "meg-1+": {
+            "score": 0.791431435970158,
+            "n_cells": 69,
+            "n_scored_cells": 68
+          },
+          "muscle 1": {
+            "score": 0.7429067813729131,
+            "n_cells": 412,
+            "n_scored_cells": 412
+          },
+          "muscle 2": {
+            "score": 0.8630358233793233,
+            "n_cells": 147,
+            "n_scored_cells": 147
+          },
+          "muscle 3": {
+            "score": 0.7236194251676721,
+            "n_cells": 165,
+            "n_scored_cells": 163
+          },
+          "muscle 4": {
+            "score": 0.8119710853707824,
+            "n_cells": 153,
+            "n_scored_cells": 151
+          },
+          "muscle 5": {
+            "score": 0.85420537538143,
+            "n_cells": 71,
+            "n_scored_cells": 70
+          },
+          "muscle 6": {
+            "score": 0.8352302840743743,
+            "n_cells": 51,
+            "n_scored_cells": 51
+          },
+          "muscle 7": {
+            "score": 0.7917398781102108,
+            "n_cells": 39,
+            "n_scored_cells": 39
+          },
+          "muscle 8": {
+            "score": 0.7318884362094175,
+            "n_cells": 19,
+            "n_scored_cells": 19
+          },
+          "neoblast": {
+            "score": 0.83053743981364,
+            "n_cells": 375,
+            "n_scored_cells": 375
+          },
+          "neoblast progeny": {
+            "score": 0.7986873508673322,
+            "n_cells": 115,
+            "n_scored_cells": 114
+          },
+          "neuron 1": {
+            "score": 0.7678121537655035,
+            "n_cells": 253,
+            "n_scored_cells": 253
+          },
+          "neuron 10": {
+            "score": 0.7725109954831835,
+            "n_cells": 155,
+            "n_scored_cells": 155
+          },
+          "neuron 11": {
+            "score": 0.8676918930280861,
+            "n_cells": 60,
+            "n_scored_cells": 60
+          },
+          "neuron 12": {
+            "score": 0.9321146995229433,
+            "n_cells": 55,
+            "n_scored_cells": 55
+          },
+          "neuron 13": {
+            "score": 0.783731924565297,
+            "n_cells": 58,
+            "n_scored_cells": 54
+          },
+          "neuron 14": {
+            "score": 0.9004186784951479,
+            "n_cells": 57,
+            "n_scored_cells": 57
+          },
+          "neuron 15": {
+            "score": 0.900419160267884,
+            "n_cells": 65,
+            "n_scored_cells": 65
+          },
+          "neuron 16": {
+            "score": 0.7515407624275997,
+            "n_cells": 65,
+            "n_scored_cells": 64
+          },
+          "neuron 17": {
+            "score": 0.9200990791245022,
+            "n_cells": 75,
+            "n_scored_cells": 75
+          },
+          "neuron 18": {
+            "score": 0.874741908626019,
+            "n_cells": 85,
+            "n_scored_cells": 85
+          },
+          "neuron 19": {
+            "score": 0.9127416892562252,
+            "n_cells": 3,
+            "n_scored_cells": 2
+          },
+          "neuron 2": {
+            "score": 0.7933269571024184,
+            "n_cells": 83,
+            "n_scored_cells": 80
+          },
+          "neuron 20": {
+            "score": 0.914436002768204,
+            "n_cells": 49,
+            "n_scored_cells": 48
+          },
+          "neuron 21": {
+            "score": 0.7720669458891939,
+            "n_cells": 39,
+            "n_scored_cells": 38
+          },
+          "neuron 22": {
+            "score": 0.8531825293891805,
+            "n_cells": 35,
+            "n_scored_cells": 35
+          },
+          "neuron 23": {
+            "score": 0.7373130682720079,
+            "n_cells": 18,
+            "n_scored_cells": 18
+          },
+          "neuron 24": {
+            "score": 0.8652739574063095,
+            "n_cells": 55,
+            "n_scored_cells": 54
+          },
+          "neuron 25": {
+            "score": 0.6844486342808721,
+            "n_cells": 13,
+            "n_scored_cells": 13
+          },
+          "neuron 26": {
+            "score": 0.7488691819050576,
+            "n_cells": 28,
+            "n_scored_cells": 28
+          },
+          "neuron 27": {
+            "score": 0.733027011842465,
+            "n_cells": 8,
+            "n_scored_cells": 6
+          },
+          "neuron 28": {
+            "score": 0.8022803666914108,
+            "n_cells": 11,
+            "n_scored_cells": 11
+          },
+          "neuron 29": {
+            "score": 0.8989493750061839,
+            "n_cells": 37,
+            "n_scored_cells": 37
+          },
+          "neuron 3": {
+            "score": 0.773691110979039,
+            "n_cells": 146,
+            "n_scored_cells": 146
+          },
+          "neuron 30": {
+            "score": 0.7609851002955696,
+            "n_cells": 169,
+            "n_scored_cells": 169
+          },
+          "neuron 31 (7b2-)": {
+            "score": 0.9230418825936876,
+            "n_cells": 66,
+            "n_scored_cells": 66
+          },
+          "neuron 4": {
+            "score": 0.7795368088654135,
+            "n_cells": 75,
+            "n_scored_cells": 72
+          },
+          "neuron 5": {
+            "score": 0.6944189128871852,
+            "n_cells": 264,
+            "n_scored_cells": 264
+          },
+          "neuron 6": {
+            "score": 0.8030554891135058,
+            "n_cells": 491,
+            "n_scored_cells": 489
+          },
+          "neuron 7": {
+            "score": 0.6726917889107348,
+            "n_cells": 183,
+            "n_scored_cells": 181
+          },
+          "neuron 8": {
+            "score": 0.8640898707291236,
+            "n_cells": 113,
+            "n_scored_cells": 113
+          },
+          "neuron 9": {
+            "score": 0.7751037558281216,
+            "n_cells": 205,
+            "n_scored_cells": 205
+          },
+          "oesophageal gland": {
+            "score": null,
+            "n_cells": 5,
+            "n_scored_cells": 0
+          },
+          "parenchyma 1": {
+            "score": 0.8292303343485332,
+            "n_cells": 552,
+            "n_scored_cells": 552
+          },
+          "parenchyma 2": {
+            "score": 0.8019055691895202,
+            "n_cells": 76,
+            "n_scored_cells": 75
+          },
+          "prom2+": {
+            "score": 0.7160980985401774,
+            "n_cells": 47,
+            "n_scored_cells": 45
+          },
+          "sm13+": {
+            "score": 0.7727857091208695,
+            "n_cells": 43,
+            "n_scored_cells": 42
+          },
+          "tegument 1": {
+            "score": 0.7701278930593446,
+            "n_cells": 234,
+            "n_scored_cells": 229
+          },
+          "tegument 2": {
+            "score": 0.6429144029699352,
+            "n_cells": 11,
+            "n_scored_cells": 11
+          },
+          "unknown": {
+            "score": 0.874324349191132,
+            "n_cells": 48,
+            "n_scored_cells": 48
+          },
+          "zfp-1-1+": {
+            "score": 0.8593688162056493,
+            "n_cells": 38,
+            "n_scored_cells": 38
+          }
+        },
+        "mean": 0.8027099544223313
+      }
+    },
+    "dynamical": {
+      "n_cells": 7037,
+      "n_velocity_genes_used": 1418,
+      "n_neighbors_per_cell": {
+        "min": 29,
+        "max": 29
+      },
+      "cbdir": {
+        "umap": {
+          "role": "primary",
+          "from": "obsm",
+          "per_pair": {
+            "neoblast -> early tsp-2+": {
+              "source": "neoblast",
+              "target": "early tsp-2+",
+              "score": null,
+              "n_source_cells": 375,
+              "n_boundary_cells": 0,
+              "n_target_cells": 64,
+              "caution": true,
+              "caution_reason": "論文は外皮（tegument）の前駆を8クラスタとしているが、どれがどれかは書いていない。tsp-2 は外皮の前駆の目印（Wendt 2018 eLife）なので early tsp-2+ を代表にした（推測）"
+            },
+            "early tsp-2+ -> tegument 1": {
+              "source": "early tsp-2+",
+              "target": "tegument 1",
+              "score": 0.029857472077721783,
+              "n_source_cells": 64,
+              "n_boundary_cells": 4,
+              "n_target_cells": 234,
+              "caution": false,
+              "caution_reason": null
+            },
+            "early tsp-2+ -> tegument 2": {
+              "source": "early tsp-2+",
+              "target": "tegument 2",
+              "score": null,
+              "n_source_cells": 64,
+              "n_boundary_cells": 0,
+              "n_target_cells": 11,
+              "caution": false,
+              "caution_reason": null
+            },
+            "eled+ neoblasts -> gut": {
+              "source": "eled+ neoblasts",
+              "target": "gut",
+              "score": -0.8884524306319284,
+              "n_source_cells": 103,
+              "n_boundary_cells": 8,
+              "n_target_cells": 17,
+              "caution": false,
+              "caution_reason": null
+            },
+            "S1 -> S1 progeny": {
+              "source": "S1",
+              "target": "S1 progeny",
+              "score": 0.39873847966125525,
+              "n_source_cells": 136,
+              "n_boundary_cells": 134,
+              "n_target_cells": 107,
+              "caution": true,
+              "caution_reason": "S1 を卵黄腺の幹細胞とみなした（S1 は卵黄細胞の発生段階の名前で、Wang & Collins 2016 の目印。推測）。S1 progeny → early → late → mature の順もクラスタ名からの推測"
+            },
+            "S1 progeny -> early vitellocytes": {
+              "source": "S1 progeny",
+              "target": "early vitellocytes",
+              "score": 0.7163361785580241,
+              "n_source_cells": 107,
+              "n_boundary_cells": 12,
+              "n_target_cells": 47,
+              "caution": false,
+              "caution_reason": null
+            },
+            "early vitellocytes -> late vitellocytes": {
+              "source": "early vitellocytes",
+              "target": "late vitellocytes",
+              "score": 0.6786292627279604,
+              "n_source_cells": 47,
+              "n_boundary_cells": 43,
+              "n_target_cells": 68,
+              "caution": false,
+              "caution_reason": null
+            },
+            "late vitellocytes -> mature vitellocytes": {
+              "source": "late vitellocytes",
+              "target": "mature vitellocytes",
+              "score": -0.19687699764274869,
+              "n_source_cells": 68,
+              "n_boundary_cells": 12,
+              "n_target_cells": 22,
+              "caution": false,
+              "caution_reason": null
+            }
+          },
+          "mean": 0.1230386607917141
+        }
+      },
+      "icvcoh": {
+        "per_cluster": {
+          "GSC progeny": {
+            "score": 0.7613012081108882,
+            "n_cells": 221,
+            "n_scored_cells": 220
+          },
+          "GSCs": {
+            "score": 0.7674240218401222,
+            "n_cells": 101,
+            "n_scored_cells": 101
+          },
+          "Mehlis' gland": {
+            "score": 0.8456658487315272,
+            "n_cells": 62,
+            "n_scored_cells": 61
+          },
+          "S1": {
+            "score": 0.750845040594797,
+            "n_cells": 136,
+            "n_scored_cells": 136
+          },
+          "S1 progeny": {
+            "score": 0.7117272311648889,
+            "n_cells": 107,
+            "n_scored_cells": 107
+          },
+          "dmrt1+ neoblasts": {
+            "score": 0.694083089098332,
+            "n_cells": 76,
+            "n_scored_cells": 76
+          },
+          "early tsp-2+": {
+            "score": 0.717942742311974,
+            "n_cells": 64,
+            "n_scored_cells": 64
+          },
+          "early vitellocytes": {
+            "score": 0.7620843907098787,
+            "n_cells": 47,
+            "n_scored_cells": 47
+          },
+          "egc+": {
+            "score": 0.7715741070928827,
+            "n_cells": 32,
+            "n_scored_cells": 30
+          },
+          "eled+ neoblasts": {
+            "score": 0.7017077526431226,
+            "n_cells": 103,
+            "n_scored_cells": 102
+          },
+          "female gametes": {
+            "score": 0.7455988012288214,
+            "n_cells": 79,
+            "n_scored_cells": 75
+          },
+          "flame cells": {
+            "score": 0.7323755325115625,
+            "n_cells": 190,
+            "n_scored_cells": 190
+          },
+          "gut": {
+            "score": 0.73356157586203,
+            "n_cells": 17,
+            "n_scored_cells": 9
+          },
+          "hes2+": {
+            "score": 0.7266722126081993,
+            "n_cells": 22,
+            "n_scored_cells": 21
+          },
+          "late vitellocytes": {
+            "score": 0.7886135162437947,
+            "n_cells": 68,
+            "n_scored_cells": 66
+          },
+          "male gametes": {
+            "score": null,
+            "n_cells": 1,
+            "n_scored_cells": 0
+          },
+          "mature vitellocytes": {
+            "score": 0.7220641812034979,
+            "n_cells": 22,
+            "n_scored_cells": 16
+          },
+          "meg-1+": {
+            "score": 0.729286393081729,
+            "n_cells": 69,
+            "n_scored_cells": 68
+          },
+          "muscle 1": {
+            "score": 0.7776348781061547,
+            "n_cells": 412,
+            "n_scored_cells": 412
+          },
+          "muscle 2": {
+            "score": 0.8059102033099668,
+            "n_cells": 147,
+            "n_scored_cells": 147
+          },
+          "muscle 3": {
+            "score": 0.7535924752253106,
+            "n_cells": 165,
+            "n_scored_cells": 163
+          },
+          "muscle 4": {
+            "score": 0.7466453198376766,
+            "n_cells": 153,
+            "n_scored_cells": 151
+          },
+          "muscle 5": {
+            "score": 0.8096456716085202,
+            "n_cells": 71,
+            "n_scored_cells": 70
+          },
+          "muscle 6": {
+            "score": 0.8350602549650628,
+            "n_cells": 51,
+            "n_scored_cells": 51
+          },
+          "muscle 7": {
+            "score": 0.7945533678479466,
+            "n_cells": 39,
+            "n_scored_cells": 39
+          },
+          "muscle 8": {
+            "score": 0.7587769126660087,
+            "n_cells": 19,
+            "n_scored_cells": 19
+          },
+          "neoblast": {
+            "score": 0.71416605378639,
+            "n_cells": 375,
+            "n_scored_cells": 375
+          },
+          "neoblast progeny": {
+            "score": 0.7216747628106617,
+            "n_cells": 115,
+            "n_scored_cells": 114
+          },
+          "neuron 1": {
+            "score": 0.7869274128738978,
+            "n_cells": 253,
+            "n_scored_cells": 253
+          },
+          "neuron 10": {
+            "score": 0.8512722381376737,
+            "n_cells": 155,
+            "n_scored_cells": 155
+          },
+          "neuron 11": {
+            "score": 0.8895022409304854,
+            "n_cells": 60,
+            "n_scored_cells": 60
+          },
+          "neuron 12": {
+            "score": 0.9410190420341291,
+            "n_cells": 55,
+            "n_scored_cells": 55
+          },
+          "neuron 13": {
+            "score": 0.7707243053264832,
+            "n_cells": 58,
+            "n_scored_cells": 54
+          },
+          "neuron 14": {
+            "score": 0.8882512704962506,
+            "n_cells": 57,
+            "n_scored_cells": 57
+          },
+          "neuron 15": {
+            "score": 0.8612115657855727,
+            "n_cells": 65,
+            "n_scored_cells": 65
+          },
+          "neuron 16": {
+            "score": 0.8406346316130262,
+            "n_cells": 65,
+            "n_scored_cells": 64
+          },
+          "neuron 17": {
+            "score": 0.846220352516079,
+            "n_cells": 75,
+            "n_scored_cells": 75
+          },
+          "neuron 18": {
+            "score": 0.8521118349687663,
+            "n_cells": 85,
+            "n_scored_cells": 85
+          },
+          "neuron 19": {
+            "score": 0.770697965448774,
+            "n_cells": 3,
+            "n_scored_cells": 2
+          },
+          "neuron 2": {
+            "score": 0.8453632260261849,
+            "n_cells": 83,
+            "n_scored_cells": 80
+          },
+          "neuron 20": {
+            "score": 0.8417094049326422,
+            "n_cells": 49,
+            "n_scored_cells": 48
+          },
+          "neuron 21": {
+            "score": 0.7613051035930178,
+            "n_cells": 39,
+            "n_scored_cells": 38
+          },
+          "neuron 22": {
+            "score": 0.8607083876557476,
+            "n_cells": 35,
+            "n_scored_cells": 35
+          },
+          "neuron 23": {
+            "score": 0.7690224080162398,
+            "n_cells": 18,
+            "n_scored_cells": 18
+          },
+          "neuron 24": {
+            "score": 0.8078826348082139,
+            "n_cells": 55,
+            "n_scored_cells": 54
+          },
+          "neuron 25": {
+            "score": 0.7817466058387844,
+            "n_cells": 13,
+            "n_scored_cells": 13
+          },
+          "neuron 26": {
+            "score": 0.8585532487839295,
+            "n_cells": 28,
+            "n_scored_cells": 28
+          },
+          "neuron 27": {
+            "score": 0.844404853747336,
+            "n_cells": 8,
+            "n_scored_cells": 6
+          },
+          "neuron 28": {
+            "score": 0.8381688402940001,
+            "n_cells": 11,
+            "n_scored_cells": 11
+          },
+          "neuron 29": {
+            "score": 0.8589142052433553,
+            "n_cells": 37,
+            "n_scored_cells": 37
+          },
+          "neuron 3": {
+            "score": 0.8179562299366895,
+            "n_cells": 146,
+            "n_scored_cells": 146
+          },
+          "neuron 30": {
+            "score": 0.843661514161877,
+            "n_cells": 169,
+            "n_scored_cells": 169
+          },
+          "neuron 31 (7b2-)": {
+            "score": 0.895362879301592,
+            "n_cells": 66,
+            "n_scored_cells": 66
+          },
+          "neuron 4": {
+            "score": 0.8209586215577972,
+            "n_cells": 75,
+            "n_scored_cells": 72
+          },
+          "neuron 5": {
+            "score": 0.8238977472700998,
+            "n_cells": 264,
+            "n_scored_cells": 264
+          },
+          "neuron 6": {
+            "score": 0.83796834828258,
+            "n_cells": 491,
+            "n_scored_cells": 489
+          },
+          "neuron 7": {
+            "score": 0.7510192478064364,
+            "n_cells": 183,
+            "n_scored_cells": 181
+          },
+          "neuron 8": {
+            "score": 0.8521413680940199,
+            "n_cells": 113,
+            "n_scored_cells": 113
+          },
+          "neuron 9": {
+            "score": 0.8243546549470793,
+            "n_cells": 205,
+            "n_scored_cells": 205
+          },
+          "oesophageal gland": {
+            "score": null,
+            "n_cells": 5,
+            "n_scored_cells": 0
+          },
+          "parenchyma 1": {
+            "score": 0.8067716357799849,
+            "n_cells": 552,
+            "n_scored_cells": 552
+          },
+          "parenchyma 2": {
+            "score": 0.906610288847866,
+            "n_cells": 76,
+            "n_scored_cells": 75
+          },
+          "prom2+": {
+            "score": 0.7261139205020233,
+            "n_cells": 47,
+            "n_scored_cells": 45
+          },
+          "sm13+": {
+            "score": 0.8298402857146646,
+            "n_cells": 43,
+            "n_scored_cells": 42
+          },
+          "tegument 1": {
+            "score": 0.7387203113703542,
+            "n_cells": 234,
+            "n_scored_cells": 229
+          },
+          "tegument 2": {
+            "score": 0.6754745475376409,
+            "n_cells": 11,
+            "n_scored_cells": 11
+          },
+          "unknown": {
+            "score": 0.8439888439096208,
+            "n_cells": 48,
+            "n_scored_cells": 48
+          },
+          "zfp-1-1+": {
+            "score": 0.7433206505862987,
+            "n_cells": 38,
+            "n_scored_cells": 38
+          }
+        },
+        "mean": 0.7952227336345297
+      }
+    }
+  },
+  "revision": "9cfd4705e807d6786f7a4ea95a339ab91ccd6799"
+}

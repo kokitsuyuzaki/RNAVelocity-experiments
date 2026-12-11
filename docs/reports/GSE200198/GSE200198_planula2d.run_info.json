@@ -1,0 +1,233 @@
+{
+  "geo_id": "GSE200198_planula2d",
+  "container": {
+    "uri": "<ECR_REGISTRY>/rnavelocity/scvelo:scvelo0.3.4-11",
+    "digest": "sha256:1c73e6625c3808d53f60ff1237b12b28a4fdff7d22726867fca1813d1e62117e",
+    "revision": "3109f6192b5e7ebd48b7fc5ddd857636b3fe5ac8"
+  },
+  "rnavelocity_version": "0.1.0",
+  "python": "3.12.16",
+  "packages": {
+    "scvelo": "0.3.4",
+    "scanpy": "1.11.5",
+    "anndata": "0.12.10",
+    "numpy": "2.3.5",
+    "scipy": "1.16.3",
+    "pandas": "2.3.3",
+    "scikit-learn": "1.7.2",
+    "umap-learn": "0.5.11",
+    "numba": "0.63.1",
+    "matplotlib": "3.10.8",
+    "loompy": "3.0.8",
+    "h5py": "3.15.1"
+  },
+  "config": {
+    "geo_id": "GSE200198_planula2d",
+    "label_column": "cluster",
+    "annotation_cell_id": null,
+    "cell_id_slice": [],
+    "label_color_column": null,
+    "label_palette": "scanpy",
+    "latent_time_root": "progenitor",
+    "subset": null,
+    "preprocess": {
+      "min_shared_counts": 20,
+      "n_top_genes": 2000,
+      "n_pcs": 30,
+      "n_neighbors": 30
+    },
+    "embeddings": [
+      {
+        "basis": "umap",
+        "from": "obsm",
+        "key": "X_umap",
+        "role": "primary"
+      }
+    ],
+    "expected_transitions": {
+      "label_column": "cluster",
+      "pairs": [
+        [
+          "progenitor",
+          "nematocyte"
+        ],
+        [
+          "nematocyte",
+          "cnidocytes.mature"
+        ],
+        [
+          "progenitor",
+          "Nl"
+        ],
+        [
+          "progenitor",
+          "Ni+"
+        ],
+        [
+          "progenitor",
+          "gland.M"
+        ]
+      ],
+      "caution": [
+        {
+          "pair": [
+            "nematocyte",
+            "cnidocytes.mature"
+          ],
+          "reason": "発生途中 → 成熟の順はクラスタ名と全体の分類（nematocyte の 363/368 が cnidocyte、cnidocytes.mature の 98/98 が cnidocyte.mature）からの推測。論文の本文は読めていない（Cole 2024 は「Steger 2022 の刺胞細胞の軌跡が再現された」〔Fig. 6〕と書く）"
+        },
+        {
+          "pair": [
+            "progenitor",
+            "Nl"
+          ],
+          "reason": "Nl を幼生のニューロン（Cole 2024 の N1.L〔larval〕に当たる）とみなした（推測。全体の分類では 127/128 が neuronal）。論文の要旨は「ニューロンは共通の前駆からできる」とだけ書く。progenitor と NPCs のどちらが直接の起点かは分からない"
+        },
+        {
+          "pair": [
+            "progenitor",
+            "Ni+"
+          ],
+          "reason": "Ni+ を INSM 陽性のニューロン（Cole 2024 の N1）とみなした（推測）。planula2d では 40 細胞と少ない"
+        },
+        {
+          "pair": [
+            "progenitor",
+            "gland.M"
+          ],
+          "reason": "gland.M を粘液の腺細胞とみなした（全体の分類で 157/159 が gland.mucous）。腺細胞が共通の前駆からできることは要旨による。③ では分泌細胞を組に入れていない"
+        }
+      ]
+    },
+    "sources": {
+      "preprocess": "論文では velocity をしていないため、A（GSE132188）と同じ scVelo チュートリアルの条件（GSE146736・GSE288441・GSE229578 と同じ）",
+      "embeddings": "著者の神経分泌の部分集合（7 ライブラリ）の UMAP（Cell Browser の neurosec-subsets/dev の UMAP.coords.tsv.gz。著者のコードの ectderiv.dev の RunUMAP）。 planula2d の細胞だけを取り出して使う",
+      "expected_transitions": "Steger 2022（Cell Rep 40:111370）の要旨「neurons, stinging cells, and gland cells arise from a common multipotent progenitor population」（本文は購読が必要で読めていない）、 Cole 2024（Front Zool 21:8）の「NPC = ectodermal neuroglandular progenitors」。クラスタ名は Cell Browser の neurosec-subsets/dev の IDs.new（著者のコード DataS6_Merge2Figures.R の ectderiv.dev〔Fig. 3C〕）"
+    }
+  },
+  "steps": [
+    {
+      "step": "prepare",
+      "n_cells_input": 2323,
+      "n_genes_input": 38094,
+      "n_cells_label_missing": 0,
+      "label_colors": {
+        "palette": "scanpy",
+        "source": "scanpy の既定のパレット（label_palette: scanpy）",
+        "colors": {
+          "progenitor": "#1f77b4",
+          "nematocyte": "#ff7f0e",
+          "cnidocytes.mature": "#279e68",
+          "Nl": "#d62728",
+          "Ni+": "#aa40fc",
+          "gland.M": "#8c564b",
+          "NPCs": "#e377c2",
+          "Ni-": "#b5bd61",
+          "S1": "#17becf",
+          "S1/FoxQ2d": "#aec7e8",
+          "S2": "#ffbb78",
+          "cycling cells": "#98df8a",
+          "gland.D": "#ff9896",
+          "neurons.eN.1": "#c5b0d5",
+          "spirocyte": "#c49c94"
+        }
+      },
+      "embeddings": [
+        {
+          "basis": "umap",
+          "from": "obsm",
+          "key": "X_umap",
+          "role": "primary",
+          "status": "obsm[X_umap] をそのまま使う"
+        }
+      ],
+      "n_cells": 2323,
+      "n_genes": 38094,
+      "cells_per_label": {
+        "cycling cells": 601,
+        "progenitor": 557,
+        "nematocyte": 368,
+        "NPCs": 229,
+        "gland.M": 159,
+        "Nl": 128,
+        "cnidocytes.mature": 98,
+        "gland.D": 59,
+        "Ni+": 40,
+        "S1": 34,
+        "spirocyte": 33,
+        "neurons.eN.1": 7,
+        "S1/FoxQ2d": 5,
+        "Ni-": 4,
+        "S2": 1
+      },
+      "seconds": 2.7
+    },
+    {
+      "step": "preprocess",
+      "params": {
+        "min_shared_counts": 20,
+        "n_top_genes": 2000,
+        "n_pcs": 30,
+        "n_neighbors": 30,
+        "n_top_genes_used": 2000,
+        "n_pcs_used": 30,
+        "neighbors_transformer": "sklearn"
+      },
+      "n_cells": 2323,
+      "n_genes_input": 38094,
+      "n_genes_after_min_shared_counts": 4847,
+      "n_genes_after_hvg": 2000,
+      "recomputed_embeddings": [],
+      "seconds": 19.1
+    },
+    {
+      "step": "velocity",
+      "mode": "stochastic",
+      "n_jobs": 2,
+      "n_velocity_genes": 796,
+      "seconds_velocity_graph": 7.1,
+      "embeddings": [
+        "umap"
+      ],
+      "seconds": 8.1
+    },
+    {
+      "step": "velocity",
+      "mode": "dynamical",
+      "n_jobs": 16,
+      "seconds_recover_dynamics": 34.1,
+      "n_velocity_genes": 821,
+      "seconds_velocity_graph": 3.4,
+      "latent_time_root": {
+        "specified": true,
+        "cluster": "progenitor",
+        "n_cells": 557
+      },
+      "latent_time": "ok",
+      "embeddings": [
+        "umap"
+      ],
+      "seconds": 40.2
+    },
+    {
+      "step": "summarize",
+      "mode": "stochastic",
+      "figures": [
+        "GSE200198_planula2d.stochastic.umap.stream.png",
+        "GSE200198_planula2d.stochastic.umap.arrow.png"
+      ],
+      "seconds": 2.6
+    },
+    {
+      "step": "summarize",
+      "mode": "dynamical",
+      "figures": [
+        "GSE200198_planula2d.dynamical.umap.stream.png",
+        "GSE200198_planula2d.dynamical.umap.arrow.png",
+        "GSE200198_planula2d.dynamical.umap.latent_time.png"
+      ],
+      "seconds": 3.1
+    }
+  ],
+  "written_at": "2026-12-04T08:18:48+0000"
+}

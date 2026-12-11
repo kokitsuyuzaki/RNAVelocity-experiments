@@ -1,0 +1,255 @@
+{
+  "name": "GSE200198_planula2d",
+  "geo_id": "GSE200198",
+  "sample_id": "GSM6021902",
+  "h5ad": "GSE200198_planula2d.h5ad",
+  "h5ad_size": 47336612,
+  "h5ad_sha256": "f915266931ec913d804c9ab73f1eaed815bb9194e8b92f803f8c44ae9db31336",
+  "n_cells": 2323,
+  "n_genes": 38094,
+  "annotation": {
+    "file": "GSE200198_planula2d.annotation.csv",
+    "n_rows": 2323,
+    "sample_filter": [
+      "sample=planula2d"
+    ],
+    "n_rows_after_filter": 2323,
+    "cell_id_column": "cell",
+    "cell_id_regex": "^planula2d_(?P<barcode>[ACGT]{16})-1$",
+    "cell_id_map": null,
+    "n_missing_in_starsolo": 0,
+    "fraction_missing_in_starsolo": 0.0,
+    "max_missing_fraction": 0.05,
+    "missing_examples": []
+  },
+  "starsolo": {
+    "file": "GSM6021902.starsolo.author_cells.h5ad",
+    "n_cells": 2323,
+    "n_genes": 38094,
+    "n_cells_not_used": 0,
+    "per_sample": null
+  },
+  "x_source": "spliced",
+  "label_column": "cluster",
+  "n_labels": 15,
+  "label_counts": {
+    "NPCs": 229,
+    "Ni+": 40,
+    "Ni-": 4,
+    "Nl": 128,
+    "S1": 34,
+    "S1/FoxQ2d": 5,
+    "S2": 1,
+    "cnidocytes.mature": 98,
+    "cycling cells": 601,
+    "gland.D": 59,
+    "gland.M": 159,
+    "nematocyte": 368,
+    "neurons.eN.1": 7,
+    "progenitor": 557,
+    "spirocyte": 33
+  },
+  "embedding": {
+    "key": "X_umap",
+    "columns": [
+      "umap_1",
+      "umap_2"
+    ]
+  },
+  "label_colors": null,
+  "output_totals": {
+    "X": 13518231.0,
+    "spliced": 13518231.0,
+    "unspliced": 585933.0,
+    "ambiguous": 178902.0,
+    "gene": 13989483.0
+  },
+  "counts": {
+    "spliced": 13518231.0,
+    "unspliced": 585933.0,
+    "unspliced_fraction": 0.041543263393704156,
+    "ambiguous": 178902.0,
+    "total": 14283066.0,
+    "fraction_of_total": {
+      "spliced": 0.9464516232019091,
+      "unspliced": 0.041022914827950806,
+      "ambiguous": 0.012525461970140024
+    },
+    "unspliced_fraction_with_ambiguous": 0.041022914827950806
+  },
+  "per_cell_unspliced_fraction": {
+    "n_cells": 2323,
+    "n_cells_zero": 0,
+    "min": 0.0,
+    "q25": 0.02430207985763541,
+    "median": 0.0385190459238163,
+    "q75": 0.05014617106143314,
+    "max": 0.4636363636363636
+  },
+  "obs_columns": [
+    "annotation_cell_id",
+    "sample",
+    "cluster",
+    "seurat_cluster",
+    "nCount_RNA",
+    "nFeature_RNA",
+    "global_cluster",
+    "starsolo_barcode",
+    "starsolo_n_umi_gene",
+    "starsolo_n_spliced",
+    "starsolo_n_unspliced",
+    "starsolo_n_ambiguous"
+  ],
+  "fraction_by_label": [
+    {
+      "label": "NPCs",
+      "n_cells": 229,
+      "spliced": 1326881.0,
+      "unspliced": 56894.0,
+      "ambiguous": 11307.0,
+      "unspliced_fraction": 0.041115065671803584,
+      "per_cell_median": 0.037416550225120325
+    },
+    {
+      "label": "Ni+",
+      "n_cells": 40,
+      "spliced": 213470.0,
+      "unspliced": 9923.0,
+      "ambiguous": 1984.0,
+      "unspliced_fraction": 0.04441947599074277,
+      "per_cell_median": 0.03735802284918825
+    },
+    {
+      "label": "Ni-",
+      "n_cells": 4,
+      "spliced": 11198.0,
+      "unspliced": 465.0,
+      "ambiguous": 115.0,
+      "unspliced_fraction": 0.039869673325902424,
+      "per_cell_median": 0.04101311688035607
+    },
+    {
+      "label": "Nl",
+      "n_cells": 128,
+      "spliced": 796044.0,
+      "unspliced": 35982.0,
+      "ambiguous": 20112.0,
+      "unspliced_fraction": 0.043246244708699005,
+      "per_cell_median": 0.0410261622404556
+    },
+    {
+      "label": "S1",
+      "n_cells": 34,
+      "spliced": 185818.0,
+      "unspliced": 8148.0,
+      "ambiguous": 1748.0,
+      "unspliced_fraction": 0.04200736211500985,
+      "per_cell_median": 0.04396611176272193
+    },
+    {
+      "label": "S1/FoxQ2d",
+      "n_cells": 5,
+      "spliced": 29487.0,
+      "unspliced": 1220.0,
+      "ambiguous": 331.0,
+      "unspliced_fraction": 0.03973035464226398,
+      "per_cell_median": 0.039790575916230364
+    },
+    {
+      "label": "S2",
+      "n_cells": 1,
+      "spliced": 7174.0,
+      "unspliced": 217.0,
+      "ambiguous": 40.0,
+      "unspliced_fraction": 0.029360032471925316,
+      "per_cell_median": 0.029360032471925316
+    },
+    {
+      "label": "cnidocytes.mature",
+      "n_cells": 98,
+      "spliced": 466191.0,
+      "unspliced": 31403.0,
+      "ambiguous": 6953.0,
+      "unspliced_fraction": 0.06310968379843808,
+      "per_cell_median": 0.061223673887726135
+    },
+    {
+      "label": "cycling cells",
+      "n_cells": 601,
+      "spliced": 1718479.0,
+      "unspliced": 63187.0,
+      "ambiguous": 15164.0,
+      "unspliced_fraction": 0.03546512084756627,
+      "per_cell_median": 0.030612244897959183
+    },
+    {
+      "label": "gland.D",
+      "n_cells": 59,
+      "spliced": 509844.0,
+      "unspliced": 20999.0,
+      "ambiguous": 4058.0,
+      "unspliced_fraction": 0.03955783536751921,
+      "per_cell_median": 0.035562549173878834
+    },
+    {
+      "label": "gland.M",
+      "n_cells": 159,
+      "spliced": 905348.0,
+      "unspliced": 37823.0,
+      "ambiguous": 8826.0,
+      "unspliced_fraction": 0.04010195394048375,
+      "per_cell_median": 0.037815126050420166
+    },
+    {
+      "label": "nematocyte",
+      "n_cells": 368,
+      "spliced": 3836853.0,
+      "unspliced": 168563.0,
+      "ambiguous": 67639.0,
+      "unspliced_fraction": 0.042083768577346276,
+      "per_cell_median": 0.03973453896730591
+    },
+    {
+      "label": "neurons.eN.1",
+      "n_cells": 7,
+      "spliced": 36545.0,
+      "unspliced": 1706.0,
+      "ambiguous": 675.0,
+      "unspliced_fraction": 0.04460014117277979,
+      "per_cell_median": 0.035016835016835016
+    },
+    {
+      "label": "progenitor",
+      "n_cells": 557,
+      "spliced": 3096628.0,
+      "unspliced": 132901.0,
+      "ambiguous": 34663.0,
+      "unspliced_fraction": 0.04115182120984205,
+      "per_cell_median": 0.040756690249154105
+    },
+    {
+      "label": "spirocyte",
+      "n_cells": 33,
+      "spliced": 378271.0,
+      "unspliced": 16502.0,
+      "ambiguous": 5287.0,
+      "unspliced_fraction": 0.04180123767329579,
+      "per_cell_median": 0.03913894324853229
+    }
+  ],
+  "container": {
+    "uri": "<ECR_REGISTRY>/rnavelocity/scvelo:scvelo0.3.4-11",
+    "digest": "sha256:1c73e6625c3808d53f60ff1237b12b28a4fdff7d22726867fca1813d1e62117e",
+    "revision": "3109f6192b5e7ebd48b7fc5ddd857636b3fe5ac8"
+  },
+  "rnavelocity_version": "0.1.0",
+  "python": "3.12.16",
+  "packages": {
+    "anndata": "0.12.10",
+    "numpy": "2.3.5",
+    "scipy": "1.16.3",
+    "pandas": "2.3.3",
+    "matplotlib": "3.10.8",
+    "h5py": "3.15.1"
+  }
+}

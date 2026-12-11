@@ -1,0 +1,208 @@
+{
+  "name": "GSE98664_TC",
+  "geo_id": "GSE98664",
+  "sample_id": "GSE98664_TC_00h+GSE98664_TC_12h+GSE98664_TC_24h+GSE98664_TC_48h+GSE98664_TC_72h",
+  "h5ad": "GSE98664_TC.h5ad",
+  "h5ad_size": 76568398,
+  "h5ad_sha256": "db5176a6e8d80efe5fa89a773c45132e803a447ab5e2aca07e766898f6669ffa",
+  "n_cells": 421,
+  "n_genes": 27998,
+  "annotation": {
+    "file": "GSE98664_TC.annotation.csv",
+    "n_rows": 421,
+    "sample_filter": [],
+    "n_rows_after_filter": 421,
+    "cell_id_column": "cell_name",
+    "cell_id_regex": null,
+    "cell_id_map": {
+      "file": "GSE98664_TC.cell_id_map.tsv",
+      "cell_id_column": "cell_name",
+      "samples": [
+        {
+          "sample": "GSE98664_TC_00h",
+          "file": "GSE98664_TC_00h.starsolo.author_cells.h5ad",
+          "n_cells": 90
+        },
+        {
+          "sample": "GSE98664_TC_12h",
+          "file": "GSE98664_TC_12h.starsolo.author_cells.h5ad",
+          "n_cells": 68
+        },
+        {
+          "sample": "GSE98664_TC_24h",
+          "file": "GSE98664_TC_24h.starsolo.author_cells.h5ad",
+          "n_cells": 90
+        },
+        {
+          "sample": "GSE98664_TC_48h",
+          "file": "GSE98664_TC_48h.starsolo.author_cells.h5ad",
+          "n_cells": 82
+        },
+        {
+          "sample": "GSE98664_TC_72h",
+          "file": "GSE98664_TC_72h.starsolo.author_cells.h5ad",
+          "n_cells": 91
+        }
+      ]
+    },
+    "n_missing_in_starsolo": 0,
+    "fraction_missing_in_starsolo": 0.0,
+    "max_missing_fraction": 0.05,
+    "missing_examples": []
+  },
+  "starsolo": {
+    "file": "GSE98664_TC_00h.starsolo.author_cells.h5ad,GSE98664_TC_12h.starsolo.author_cells.h5ad,GSE98664_TC_24h.starsolo.author_cells.h5ad,GSE98664_TC_48h.starsolo.author_cells.h5ad,GSE98664_TC_72h.starsolo.author_cells.h5ad",
+    "n_cells": 421,
+    "n_genes": 27998,
+    "n_cells_not_used": 0,
+    "per_sample": [
+      {
+        "sample": "GSE98664_TC_00h",
+        "file": "GSE98664_TC_00h.starsolo.author_cells.h5ad",
+        "n_cells": 90,
+        "n_cells_used": 90
+      },
+      {
+        "sample": "GSE98664_TC_12h",
+        "file": "GSE98664_TC_12h.starsolo.author_cells.h5ad",
+        "n_cells": 68,
+        "n_cells_used": 68
+      },
+      {
+        "sample": "GSE98664_TC_24h",
+        "file": "GSE98664_TC_24h.starsolo.author_cells.h5ad",
+        "n_cells": 90,
+        "n_cells_used": 90
+      },
+      {
+        "sample": "GSE98664_TC_48h",
+        "file": "GSE98664_TC_48h.starsolo.author_cells.h5ad",
+        "n_cells": 82,
+        "n_cells_used": 82
+      },
+      {
+        "sample": "GSE98664_TC_72h",
+        "file": "GSE98664_TC_72h.starsolo.author_cells.h5ad",
+        "n_cells": 91,
+        "n_cells_used": 91
+      }
+    ]
+  },
+  "x_source": "spliced",
+  "label_column": "time",
+  "n_labels": 5,
+  "label_counts": {
+    "00h": 90,
+    "12h": 68,
+    "24h": 90,
+    "48h": 82,
+    "72h": 91
+  },
+  "embedding": null,
+  "label_colors": null,
+  "output_totals": {
+    "X": 645279616.0,
+    "spliced": 645279616.0,
+    "unspliced": 406753632.0,
+    "ambiguous": 68346936.0,
+    "gene": 808778176.0
+  },
+  "counts": {
+    "spliced": 645279624.0,
+    "unspliced": 406753634.0,
+    "unspliced_fraction": 0.3866357179365902,
+    "ambiguous": 68346941.0,
+    "total": 1120380199.0,
+    "fraction_of_total": {
+      "spliced": 0.5759470085029591,
+      "unspliced": 0.3630496454355849,
+      "ambiguous": 0.061003346061456055
+    },
+    "unspliced_fraction_with_ambiguous": 0.3630496454355849
+  },
+  "per_cell_unspliced_fraction": {
+    "n_cells": 421,
+    "n_cells_zero": 0,
+    "min": 0.13347844540107925,
+    "q25": 0.3579453152098779,
+    "median": 0.3866513189152024,
+    "q75": 0.4167842148424358,
+    "max": 0.5579284327694529
+  },
+  "obs_columns": [
+    "annotation_cell_id",
+    "barcode",
+    "time",
+    "time_h",
+    "run_accession",
+    "gsm",
+    "starsolo_barcode",
+    "starsolo_n_umi_gene",
+    "starsolo_n_spliced",
+    "starsolo_n_unspliced",
+    "starsolo_n_ambiguous",
+    "starsolo_sample"
+  ],
+  "fraction_by_label": [
+    {
+      "label": "00h",
+      "n_cells": 90,
+      "spliced": 125268318.0,
+      "unspliced": 81587659.0,
+      "ambiguous": 13795979.0,
+      "unspliced_fraction": 0.39441770154893807,
+      "per_cell_median": 0.3923480431142935
+    },
+    {
+      "label": "12h",
+      "n_cells": 68,
+      "spliced": 103750896.0,
+      "unspliced": 61570000.0,
+      "ambiguous": 11014880.0,
+      "unspliced_fraction": 0.37242720968558024,
+      "per_cell_median": 0.37404992332336007
+    },
+    {
+      "label": "24h",
+      "n_cells": 90,
+      "spliced": 141608890.0,
+      "unspliced": 94608670.0,
+      "ambiguous": 15382481.0,
+      "unspliced_fraction": 0.4005149744159579,
+      "per_cell_median": 0.40290988634377367
+    },
+    {
+      "label": "48h",
+      "n_cells": 82,
+      "spliced": 141871598.0,
+      "unspliced": 80567811.0,
+      "ambiguous": 14121612.0,
+      "unspliced_fraction": 0.36220115564144484,
+      "per_cell_median": 0.35788863604932813
+    },
+    {
+      "label": "72h",
+      "n_cells": 91,
+      "spliced": 132779922.0,
+      "unspliced": 88419494.0,
+      "ambiguous": 14031989.0,
+      "unspliced_fraction": 0.3997275200762736,
+      "per_cell_median": 0.3998366494891201
+    }
+  ],
+  "container": {
+    "uri": "<ECR_REGISTRY>/rnavelocity/scvelo:scvelo0.3.4-11",
+    "digest": "sha256:1c73e6625c3808d53f60ff1237b12b28a4fdff7d22726867fca1813d1e62117e",
+    "revision": "3109f6192b5e7ebd48b7fc5ddd857636b3fe5ac8"
+  },
+  "rnavelocity_version": "0.1.0",
+  "python": "3.12.16",
+  "packages": {
+    "anndata": "0.12.10",
+    "numpy": "2.3.5",
+    "scipy": "1.16.3",
+    "pandas": "2.3.3",
+    "matplotlib": "3.10.8",
+    "h5py": "3.15.1"
+  }
+}
