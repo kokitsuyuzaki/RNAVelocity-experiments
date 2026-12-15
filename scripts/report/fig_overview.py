@@ -168,6 +168,8 @@ urchin = m.group(1) if need(m is not None, f"{PROVIDED} にウニの平均の行
 lo = min((a for a in analyses if not a["reads"]), key=lambda a: a["u"])["u_str"]
 hi = max((a for a in analyses if not a["reads"]), key=lambda a: a["u"])["u_str"]
 need(f"ウニは {urchin}（依頼者の提供）で、10x の値（{lo}〜{hi}）より高い" in t71_row("unspliced の割合"), "表7-1 のウニの値が合いません")
+need(f"今回の 10x の範囲（{lo}〜{hi}）より高いときは、遺伝子アノテーションの抜けも候補として確かめる（⑤。未検証）" in t71_row("unspliced の割合"),
+     "表7-1 の unspliced の割合の目安が概要図3 と合いません")
 need(f"全サンプルの平均で {urchin} だった" in report, f"要旨にウニの値 {urchin} がありません")
 # 7.4 節の手順が①〜⑦で、⑤・⑦が未検証であること
 m = re.search(r"^## 7\.4 .*?(?=^# )", report, re.S | re.M)
@@ -396,11 +398,12 @@ ax.text(0.04, 0.287, f"② の目安（案。今回の{n_an}の解析の値か�
 tips = [f"前処理の後に残る遺伝子が {THRESH['genes']} を下回る → 深さ・細胞の数・条件を見直してから進める",
         f"velocity 遺伝子が {THRESH['vgenes']} 前後かそれより少ない → 向きの解釈を慎重にする",
         f"unspliced の割合が {THRESH['unspliced']} 前後以下 → 割合だけで止めず、細胞あたりの unspliced の数も見る\n"
-        f"今回の 10x の範囲（{lo}〜{hi}）より高い → アノテーションの抜けを疑い、⑤を先に行う",
+        f"今回の 10x の範囲（{lo}〜{hi}）より高い → 遺伝子アノテーションの抜けも\n"
+        f"候補として確かめる（⑤。未検証）",
         f"見たい遷移ペアの境界の細胞が {THRESH['boundary']} 未満 → 試料を足す"]
 yy = 0.255
 for t in tips:
     ax.text(0.045, yy, "・", fontsize=9.6, color=INK, va="top")
     ax.text(0.07, yy, t, fontsize=9.6, color=INK, va="top", linespacing=1.5)
-    yy -= 0.024 * (t.count("\n") + 1) + 0.03
+    yy -= 0.022 * (t.count("\n") + 1) + 0.024
 save(fig, "fig_overview3.png")
