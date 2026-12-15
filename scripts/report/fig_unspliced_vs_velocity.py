@@ -1,4 +1,4 @@
-"""報告書 6.2 節の図19：unspliced の割合と、velocity 遺伝子の数・ICVCoh の平均の散布図（練習4件・本番6件）。
+"""報告書 6.2 節の図21：unspliced の割合と、velocity 遺伝子の数・ICVCoh の平均の散布図（練習4件・本番6件）。
 
 値は docs/report/figures/unspliced_vs_velocity.tsv（summary.md から写したもの）。新しい計算はしない。
 scvelo イメージ（matplotlib 3.10.8）の中で動かす。イメージに日本語のフォントが無いので、図の中の文字は ASCII にし、説明は報告書の図の題に書く。
@@ -80,7 +80,7 @@ def main():
     panel(axes[1], rows, "icv_sto", "icv_dyn", "mean ICVCoh", "b")
     axes[1].set_ylim(0.5, 1.0)
     axes[1].set_title("(b) mean ICVCoh", loc="left", color=INK, fontsize=11)
-    # 凡例：色はモデル、形は集計のツール、白抜きは読みの数（RamDA-seq）
+    # 凡例：色はモデル、形は集計のツール、白抜きはリードの数（RamDA-seq）
     from matplotlib.lines import Line2D
     h = [Line2D([], [], ls="", marker="o", markersize=8, markerfacecolor=STO, markeredgecolor=STO, label="stochastic"),
          Line2D([], [], ls="", marker="o", markersize=8, markerfacecolor=DYN, markeredgecolor=DYN, label="dynamical"),

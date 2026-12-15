@@ -14,12 +14,12 @@
 
 | 項目 | 内容 |
 |---|---|
-| ファイル | 著者のポータル（PSCA）の velocyto loom `all_sgete_4GU75.loom.gz` と、注釈 `Planaria_Seurat_annot.csv`（取得元は docs/survey/practice_candidates.md） |
-| loom 全体 | 19,141細胞 × 23,663遺伝子（`dd_Smed_v6_*`。染色体の列は 8,375 種類の scaffold 等）。注釈CSV は 21,612行で、loom の全細胞が対応した（2,471行は loom に無い） |
+| ファイル | 著者のポータル（PSCA）の velocyto loom `all_sgete_4GU75.loom.gz` と、細胞型アノテーション `Planaria_Seurat_annot.csv`（取得元は docs/survey/practice_candidates.md） |
+| loom 全体 | 19,141細胞 × 23,663遺伝子（`dd_Smed_v6_*`。染色体の列は 8,375 種類の scaffold 等）。細胞型アノテーションの CSV は 21,612行で、loom の全細胞が対応した（2,471行は loom に無い） |
 | 範囲 | `final_Id` の表皮系列5クラスタに絞った **3,514細胞**：epidermal neoblasts 267、early epidermal progenitors 2,309、late epidermal progenitors 1 389、late epidermal progenitors 2 273、epidermis 276 |
 | spliced / unspliced（loom 全体） | unspliced の割合 0.180（細胞ごとの中央値 0.179）。1細胞あたりの spliced＋unspliced は平均 **約440**（spliced 約360、unspliced 約79） |
-| 埋め込み | primary：注釈CSV の著者の tSNE（`tSNE1`・`tSNE2`。**全細胞で作られたもの**）。reference：表皮系列の 3,514細胞で作り直した UMAP |
-| クラスタの色 | scanpy の既定のパレット（`label_palette: scanpy`。2026-11-17 から。版4の図は注釈CSV の `col_hex`） |
+| 埋め込み | primary：細胞型アノテーションの CSV の著者の tSNE（`tSNE1`・`tSNE2`。**全細胞で作られたもの**）。reference：表皮系列の 3,514細胞で作り直した UMAP |
+| クラスタの色 | scanpy の既定のパレット（`label_palette: scanpy`。2026-11-17 から。版4の図は細胞型アノテーションの CSV の `col_hex`） |
 
 - 絞り込んだ後の細胞での unspliced の割合と深さは計算していない（`summary.json` は loom 全体の値）。
 
@@ -50,20 +50,20 @@
 
 CBDir は埋め込み上（primary の tSNE と、参考の UMAP）、ICVCoh は高次元で計算。近傍は前処理の kNN（1細胞あたり29）。
 
-### 4.1 CBDir（組ごと）
+### 4.1 CBDir（遷移ペアごと）
 
-| 組（起点 → 終点） | 境界 / 起点 | stochastic tSNE | dynamical tSNE | stochastic UMAP（参考） | dynamical UMAP（参考） |
+| 遷移ペア（起点 → 終点） | 境界 / 起点 | stochastic tSNE | dynamical tSNE | stochastic UMAP（参考） | dynamical UMAP（参考） |
 |---|---|---|---|---|---|
 | epidermal neoblasts → early | 266 / 267 | 0.237 | **0.793** | 0.129 | 0.013 |
 | early → late 1 | 493 / 2,309 | −0.198 | 0.061 | 0.015 | 0.236 |
 | late 1 → late 2 **（caution）** | 280 / 389 | 0.363 | −0.180 | 0.143 | −0.329 |
 | late 2 → epidermis **（caution）** | 21 / 273 | 0.298 | 0.234 | −0.253 | 0.295 |
-| **平均（組の単純平均）** | | **0.175** | **0.227** | 0.008 | 0.054 |
+| **平均（遷移ペアの単純平均）** | | **0.175** | **0.227** | 0.008 | 0.054 |
 
 - **caution**（`datasets.yaml` の notes）
   - late 1 → late 2：順序は著者のノートブックの経路に合わせたが、PAGA の結合の強さ（late 1 と epidermis の方が強い）と食い違う可能性がある。
   - late 2 → epidermis：同上。著者のノートブックも、epidermis への移行は離れているように見えるとしている。原著も「The epidermis cluster itself is disconnected from epidermal lineage」と書いている（本文 p.4、PAGA の系統樹の説明）。境界の細胞も 21 と少ない。
-- caution の2組を除くと（neoblasts → early、early → late 1）、tSNE で stochastic 0.020、dynamical 0.427。
+- caution の2ペアを除くと（neoblasts → early、early → late 1）、tSNE で stochastic 0.020、dynamical 0.427。
 - **参考の UMAP は判断に使わない**。作り直すたびに配置が変わり、計算機の違い（前処理のインスタンスが omics.m.large から omics.c.large に変わった）だけで、CBDir の符号まで変わった（dynamical の early → late 1：−0.222 → +0.236。2026-11-17 の流し直し）。同じ条件で、高次元の指標（ICVCoh、velocity 遺伝子の数）と著者の tSNE 上の CBDir は変わらなかった。判断は primary の埋め込み（著者の tSNE）と高次元の指標で行う（docs/methods.md 2.3）。
 
 ### 4.2 ICVCoh（クラスタごと）
@@ -100,8 +100,8 @@ CBDir は埋め込み上（primary の tSNE と、参考の UMAP）、ICVCoh は
 3. **unspliced の割合そのものは低くない**。unspliced の割合は 0.18 で、膵臓（0.16）、歯状回（0.10）より高い。チュートリアルの目安（「typically have between 10%-25% of unspliced molecules」、VelocityBasics のセル [10] の説明）の範囲内である。少ないのは割合ではなく、絶対数（1細胞あたり約79）と考えられる。ただし、これは loom 全体の値で、表皮系列だけの値は確かめていない。
 4. **velocity 遺伝子の基準に届きにくい**。定常状態モデルの velocity 遺伝子は、unspliced と spliced の当てはめの r² > 0.01 かつ比 γ > 0.01 などで選ばれる（scvelo 0.3.4 の `tools/velocity.py` 98〜103行）。浅いデータでは近傍で平均した値（Ms、Mu）も粗く、当てはめが弱くなりやすい。動的モデルは基準が違う（`fit_likelihood` と `fit_r2`）ので、数が違う（143）。
 5. **loom の性質**。
-   - loom の遺伝子は、トランスクリプトーム（dd_Smed_v6）の配列をゲノムの scaffold（8,375 種類）に対応づけたものである。断片的なアセンブリと、トランスクリプトーム由来の遺伝子モデルでは、イントロンの位置の情報が不完全で、unspliced として数えられる読みが減っている可能性がある（推測。GTF は確かめていない）。
-   - 注釈CSV の `nUMI`（DGE。トランスクリプトームへの対応づけ）は、先頭の数行で 5,490〜8,188 である。loom の平均 約440 よりかなり大きい。サンプルによる違いもありうるので断定はできないが、ゲノムへの対応づけ（loom）で数えられる読みが少ない可能性がある（推測。全行での比較はしていない）。
+   - loom の遺伝子は、トランスクリプトーム（dd_Smed_v6）の配列をゲノムの scaffold（8,375 種類）に対応づけたものである。断片的なアセンブリと、トランスクリプトーム由来の遺伝子モデルでは、イントロンの位置の情報が不完全で、unspliced として数えられるリードが減っている可能性がある（推測。GTF は確かめていない）。
+   - 細胞型アノテーションの CSV の `nUMI`（DGE。トランスクリプトームへの対応づけ）は、先頭の数行で 5,490〜8,188 である。loom の平均 約440 よりかなり大きい。サンプルによる違いもありうるので断定はできないが、ゲノムへの対応づけ（loom）で数えられるリードが少ない可能性がある（推測。全行での比較はしていない）。
 6. **著者の条件との違い**。著者は `knn_imputation(k=200)`（200近傍で平滑化）を使っており、浅さを強い平滑化で補っている。本解析は 30近傍である。
 
 確かめる方法の案（追加の計算が要る。今回はしていない）
@@ -130,7 +130,7 @@ CBDir は埋め込み上（primary の tSNE と、参考の UMAP）、ICVCoh は
 - 定常状態モデルの ICVCoh が neoblasts・early で 0.3 前後と低く、向きがクラスタ内でそろっていない。
 
 判断できない点
-- 論文は表皮系列の組ごとの数値を出していないので、数値では照合できない。
+- 論文は表皮系列の遷移ペアごとの数値を出していないので、数値では照合できない。
 - tSNE は全細胞（約2万細胞）で作られたもので、表皮系列の 3,514細胞だけを射影すると、近傍の細胞が埋め込み上で離れている場合がある。流線と CBDir がどこまでこの影響を受けているかは切り分けていない。
 - 著者の velocyto の結果（論文結果の再現）とは、まだ比べていない。
 
@@ -143,8 +143,8 @@ CBDir は埋め込み上（primary の tSNE と、参考の UMAP）、ICVCoh は
 
 ## 8. まとめ（判定：2026-11-13 受託者）
 
-**基準をそろえた（2026-12-09）**：報告書（docs/report/report.md）3.4 節の基準を当てはめた。判断に使う組は、論文の本文・図に向きの根拠があり、caution が無く、境界の細胞が 20 以上の組。下の判定の日付と、判定のときの文面は変えない。
-- 判断に使う組：epidermal neoblasts → early（境界 266、両モデルで正）と early → late 1（境界 493、モデルで符号が分かれる）。late 1 → late 2 と late 2 → epidermis は caution。
+**基準をそろえた（2026-12-09）**：報告書（docs/report/report.md）3.4 節の基準を当てはめた。判断に使う遷移ペアは、論文の本文・図に向きの根拠があり、caution が無く、境界の細胞が 20 以上の遷移ペア。下の判定の日付と、判定のときの文面は変えない。
+- 判断に使う遷移ペア：epidermal neoblasts → early（境界 266、両モデルで正）と early → late 1（境界 493、モデルで符号が分かれる）。late 1 → late 2 と late 2 → epidermis は caution。
 - 整合の判定：**部分的に整合**（下の「一部だけ整合」を言い直した。意味は同じ）。
 - 9.8 の velocyto.py による論文結果の再現は「論文結果の再現」の軸なので、この基準は当てはめず「部分的に再現」のまま。
 
@@ -173,8 +173,8 @@ CBDir は埋め込み上（primary の tSNE と、参考の UMAP）、ICVCoh は
 
 | 項目 | 内容 |
 |---|---|
-| 細胞 | loom の全 19,141細胞（注釈CSV の 21,612行のうち、loom の全細胞が対応した）。絞り込みなし（著者と同じ） |
-| 埋め込み | 注釈CSV の著者の tSNE（`tSNE1`・`tSNE2`） |
+| 細胞 | loom の全 19,141細胞（細胞型アノテーションの CSV の 21,612行のうち、loom の全細胞が対応した）。絞り込みなし（著者と同じ） |
+| 埋め込み | 細胞型アノテーションの CSV の著者の tSNE（`tSNE1`・`tSNE2`） |
 | ソフト | velocyto.py 0.17.17、numpy 1.26.4、scipy 1.13.1、scikit-learn 1.6.1、matplotlib 3.8.4、Python 3.12.16 |
 | 実行環境 | コンテナ `rnavelocity/velocyto:velocyto0.17.17-1`（ダイジェスト `sha256:08d7ec0cf779…`）、コードの revision `5a91b0a`、ワークフロー `velocyto_repro` 版1。詳細は `GSE103633.velocyto_repro.run_info.json` |
 | 互換の修正 | `np.stack` に generator を渡す件だけ（containers/velocyto/README.md）。計算の中身は変えていない |
@@ -186,7 +186,7 @@ CBDir は埋め込み上（primary の tSNE と、参考の UMAP）、ICVCoh は
 | `score_cv_vs_mean` で選んだ遺伝子 | 4,003（cell 10 の `print`） | 4,001 |
 | 使う遺伝子（検出の基準の後） | 2,795 | 2,794 |
 | PC の数 | 75 | 75 |
-| クラスタの色の対応のずれ（著者の作り方と注釈CSV の `col_hex`） | − | 0 クラスタ |
+| クラスタの色の対応のずれ（著者の作り方と細胞型アノテーションの CSV の `col_hex`） | − | 0 クラスタ |
 
 - 遺伝子の数が 1〜2 違う理由は確かめていない（`score_cv_vs_mean` の当てはめ〔SVR〕の版の違いなどが候補。推測）。
 
@@ -206,7 +206,7 @@ CBDir は埋め込み上（primary の tSNE と、参考の UMAP）、ICVCoh は
 
 CBDir（著者の tSNE 上。近傍は velocyto の PCA 75 成分での 30近傍、全細胞で作成）
 
-| 組（起点 → 終点） | 境界 / 起点 | velocyto | 対照（`delta_embedding_random`） | 参考：scVelo での試行 tSNE（stochastic / dynamical） |
+| 遷移ペア（起点 → 終点） | 境界 / 起点 | velocyto | 対照（`delta_embedding_random`） | 参考：scVelo での試行 tSNE（stochastic / dynamical） |
 |---|---|---|---|---|
 | epidermal neoblasts → early | 194 / 267 | **0.316** | 0.097 | 0.237 / 0.793 |
 | early → late 1 | 220 / 2,309 | −0.124 | −0.054 | −0.198 / 0.061 |
@@ -286,7 +286,7 @@ Markov 過程（図と同じ 0〜1 の正規化で、クラスタごとの平均
 
 **表皮系列の CBDir**（著者の tSNE 上。近傍の作り方は1回目と同じ）
 
-| 組（起点 → 終点） | 1回目 velocyto | 1回目 対照 | 2回目 velocyto | 2回目 対照 |
+| 遷移ペア（起点 → 終点） | 1回目 velocyto | 1回目 対照 | 2回目 velocyto | 2回目 対照 |
 |---|---|---|---|---|
 | epidermal neoblasts → early | 0.316 | 0.097 | 0.211 | 0.037 |
 | early → late 1 | −0.124 | −0.054 | −0.123 | −0.080 |

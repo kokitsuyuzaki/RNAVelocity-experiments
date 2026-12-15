@@ -112,7 +112,7 @@ done
 | `star_index` | 参照のゲノムと GTF から STAR のインデックス（tar の1ファイル）を作る |
 | `sra_to_fastq` | SRA のファイルを FASTQ（gz）にする |
 | `fastq_counts` | STARsolo で Gene・GeneFull・Velocyto（spliced・unspliced）を数える |
-| `fastq_compare` | STARsolo の出力を h5ad にし、細胞の組（著者の細胞など）ごとに集計する |
+| `fastq_compare` | STARsolo の出力を h5ad にし、細胞セット（著者の細胞など）ごとに集計する |
 | `fastq_annotated_input` | 著者のラベル・埋め込みを付けて、velocity の入力の h5ad を作る |
 | ほか | `sra_cells_to_fastq`（1細胞 = 1 run の SRA）、`seurat_labels`（著者の rds）、`fastq_velocity_input`（練習 B）、`velocyto_repro`（プラナリア）。docs/workflows.md |
 
@@ -129,10 +129,10 @@ done
 | `geo_id`・`category`・`species`・`role` | GEO ID、別表の分類（1〜4）、生物種、練習・本番 |
 | `files` | 入力のファイル（`name`・`url`・`mode`〔downstream・fastq・labels〕・`sha256`・`size`・`s3_checksum_crc64nvme`）。消したものには `s3_deleted` |
 | `downstream_input` | 解析済みファイル（h5ad・loom）から始めるとき：行列・ラベルの列・埋め込み |
-| `fastq_input` | 読みから始めるとき：SRA の run・spot 数・読みの並び、ケミストリ（`config/chemistries.yaml`）、参照（`config/references.yaml`）、想定細胞数、著者の細胞の組 |
-| `main_input` | 本番：注釈 CSV（著者の細胞 ID・ラベル・埋め込み）と、velocity の入力の h5ad の記録 |
+| `fastq_input` | リードから始めるとき：SRA の run・spot 数・リードの並び、ケミストリ（`config/chemistries.yaml`）、参照（`config/references.yaml`）、想定細胞数、著者の細胞セット |
+| `main_input` | 本番：細胞型アノテーションの CSV（著者の細胞 ID・ラベル・埋め込み）と、velocity の入力の h5ad の記録 |
 | `analysis` | 前処理の条件（`min_shared_counts`・`n_top_genes`・`n_pcs`・`n_neighbors`）、埋め込み、latent time の始点、出典 |
-| `expected_transitions` | 既知の分化方向の組（`pairs`）と、注意が要る組（`caution`）。出典を `source` に書く |
+| `expected_transitions` | 既知の分化方向の遷移ペア（`pairs`）と、注意が要る遷移ペア（`caution`）。出典を `source` に書く |
 
 ```sh
 # 書いた後に、datasets.yaml と docs/status.tsv の整合を確かめる（scvelo イメージで。PyYAML を手元に入れない）
@@ -142,8 +142,8 @@ docker run --rm --platform linux/amd64 -v "$PWD":/work:ro -w /work \
 
 - 公開の解析済みファイル（GEO・著者のポータルなど）は `scripts/fetch_inputs.sh <GEO ID>` で取得し、sha256 を記録して S3 の `inputs/<GEO ID>/` に置く
   （run はインターネットに出られないので、取得は run の外で行う）。
-- SRA の読みは `scripts/copy_sra.sh <SRR>...` で、AWS の公開の SRA（us-east-1）から `raw/sra/<SRR>/` に S3→S3 で写す（データは手元を通らない）。
-- 10x の許可リストは再配布できないので、各自で Cell Ranger から取り出して `config/references.yaml` の場所に置く（docs/workflows.md）。
+- SRA のリードは `scripts/copy_sra.sh <SRR>...` で、AWS の公開の SRA（us-east-1）から `raw/sra/<SRR>/` に S3→S3 で写す（データは手元を通らない）。
+- 10x のホワイトリスト（許可リスト）は再配布できないので、各自で Cell Ranger から取り出して `config/references.yaml` の場所に置く（docs/workflows.md）。
 
 ## 6. run の流し方と結果の集め方
 
@@ -166,7 +166,7 @@ scripts/run_analyzer.sh <run ID>
 
 - run の出力は `s3://<S3_BUCKET>/healthomics-runs/<run ID>/out/` に置かれる。run は短い処理でも全体で 7〜15 分ほどかかる（環境の用意・イメージの取得・入出力の受け渡し）。
 - run の状態は `aws omics get-run --profile <AWS_PROFILE> --id <run ID> --query status` で見られる。
-- velocity_batch の主な出力：`velocity_h5ad/`（stochastic・dynamical の h5ad）、`metrics/<名前>.metrics.json`（velocity 遺伝子の数、組ごとの CBDir と境界の細胞の数、クラスタごとの ICVCoh）、`figures/`（流線・矢印・latent time）、`run_info/`（版と条件）。
+- velocity_batch の主な出力：`velocity_h5ad/`（stochastic・dynamical の h5ad）、`metrics/<名前>.metrics.json`（velocity 遺伝子の数、遷移ペアごとの CBDir と境界の細胞の数、クラスタごとの ICVCoh）、`figures/`（流線・矢印・latent time）、`run_info/`（版と条件）。
 - run ID は実行記録なので、リポジトリには書かず、作業記録に残す。
 
 ## 7. 代表データの再実行の例
@@ -198,14 +198,14 @@ python3 scripts/collect_run.py <run ID>
 
 ```sh
 # 前回の metrics.json と比べる（新しい方は collect_run.py が local/runs/<run ID>/outputs/ に取得する）。
-# velocity 遺伝子の数、組ごとの CBDir と境界の細胞の数、クラスタごとの ICVCoh と平均を並べ、違えば印を付ける
+# velocity 遺伝子の数、遷移ペアごとの CBDir と境界の細胞の数、クラスタごとの ICVCoh と平均を並べ、違えば印を付ける
 python3 scripts/compare_metrics.py docs/reports/GSE132188/GSE132188.metrics.json \
   $(find local/runs/<run ID>/outputs -name GSE132188.metrics.json)
 ```
 
-### 7.2 一連の例：④ GSE200198（SRA → FASTQ → STARsolo → h5ad → 注釈 → velocity → 評価）
+### 7.2 一連の例：④ GSE200198（SRA → FASTQ → STARsolo → h5ad → アノテーション → velocity → 評価）
 
-イソギンチャクの 2 日目のプラヌラ（planula2d、10x 3' v3、4 run・spot 6,494 万）を、読みから velocity まで流す。
+イソギンチャクの 2 日目のプラヌラ（planula2d、10x 3' v3、4 run・spot 6,494 万）を、リードから velocity まで流す。
 所要は run を順に流して 1.5 時間ほど、計算料は約 0.3 USD（前回 0.32 USD）。参照の STAR のインデックスは ③ GSE288441 のものを使う
 （無ければ先に `make_run_inputs.py star_index --reference janemvect1_1_kikgr_ercc` → `start_run.sh star_index`。約 0.1 USD）。
 
@@ -223,7 +223,7 @@ RUNIN sra_to_fastq --geo-id GSE200198 --out local/run_inputs/sra_to_fastq-GSE200
 scripts/start_run.sh sra_to_fastq local/run_inputs/sra_to_fastq-GSE200198.json --label GSE200198
 #    出力の FASTQ 8 本を raw/fastq/<SRR>/ に写し、FASTQ の8行の sha256（run の read_stats.tsv）・CRC64NVME を新しい値に書き直して、
 #    s3_deleted を消す。gz の頭には圧縮した時刻が入るので、作り直すと sha256・CRC64NVME は前と変わる（大きさは同じ）。
-#    中身が同じかは、read_stats.tsv の読みの数・塩基数・長さ・展開後の大きさ（*_reads・*_bases・*_fastq_bytes）を前の run と比べて確かめる
+#    中身が同じかは、read_stats.tsv のリードの数・塩基数・長さ・展開後の大きさ（*_reads・*_bases・*_fastq_bytes）を前の run と比べて確かめる
 source config/aws.env
 for f in $(aws s3 ls --profile $AWS_PROFILE --recursive s3://$S3_BUCKET/healthomics-runs/<sra_to_fastq の run ID>/out/ | awk '{print $4}' | grep 'fastq.gz$'); do
   b=$(basename $f); srr=${b%%_*}
@@ -234,7 +234,7 @@ done
 RUNIN fastq_counts --geo-id GSE200198 --out local/run_inputs/fastq_counts-GSE200198.json
 scripts/start_run.sh fastq_counts local/run_inputs/fastq_counts-GSE200198.json --label GSE200198
 
-# 4. h5ad にして、著者の細胞の組（2,323 細胞）で集計（10分ほど）
+# 4. h5ad にして、著者の細胞セット（2,323 細胞）で集計（10分ほど）
 RUNIN fastq_compare --geo-id GSE200198 --fastq-counts-run <fastq_counts の run ID> --out local/run_inputs/fastq_compare-GSE200198.json
 scripts/start_run.sh fastq_compare local/run_inputs/fastq_compare-GSE200198.json --label GSE200198
 
@@ -253,9 +253,9 @@ python3 scripts/collect_run.py <run ID>    # どの段階の run でも、終わ
 ```
 
 - **FASTQ の比べ方**：作り直した FASTQ の gz の sha256（と CRC64NVME）は、前回の値と一致しない。gz の頭に圧縮した時刻が入るためで、
-  中身の違いを表すものではない。FASTQ は、sra_to_fastq の `read_stats.tsv` の読みの数と塩基数（`r1_reads`・`r1_bases`・`r2_reads`・`r2_bases`）で前の run と比べる
-  （あわせて、読みの長さと展開後の大きさ `*_fastq_bytes` も同じになる）。
-- 著者の細胞の組とラベル・UMAP（UCSC Cell Browser の sea-anemone-atlas の neurosec-subsets/dev から作った注釈 CSV）は、S3 の `inputs/GSE200198/` に置いてある
+  中身の違いを表すものではない。FASTQ は、sra_to_fastq の `read_stats.tsv` のリードの数と塩基数（`r1_reads`・`r1_bases`・`r2_reads`・`r2_bases`）で前の run と比べる
+  （あわせて、リードの長さと展開後の大きさ `*_fastq_bytes` も同じになる）。
+- 著者の細胞セットとラベル・UMAP（UCSC Cell Browser の sea-anemone-atlas の neurosec-subsets/dev から作った細胞型アノテーションの CSV）は、S3 の `inputs/GSE200198/` に置いてある
   （作り方は `scripts/gse200198_annotation.py` と `docs/reports/GSE200198/summary.md` の 4節）。
 - `datasets.yaml` を書き換えたくないときは、写し（例：`local/repro/datasets.yaml`）から `s3_deleted` を消し、`make_run_inputs.py` に
   `--datasets local/repro/datasets.yaml` を付けてもよい（2026-12-09 の再実行はこの方法で行った）。
@@ -264,13 +264,13 @@ python3 scripts/collect_run.py <run ID>    # どの段階の run でも、終わ
 
 | 値 | 前回 |
 |---|---|
-| fastq_counts の読み・有効なバーコード | 64,939,313・97.7% |
+| fastq_counts のリード・有効なバーコード | 64,939,313・97.7% |
 | 著者の細胞の対応 | 2,323 細胞（欠け 0） |
 | unspliced の割合（著者の細胞） | 0.042 |
 | 前処理の後の遺伝子 | 4,847 |
 | velocity 遺伝子（stochastic／dynamical） | 796／821 |
 | ICVCoh の平均（stochastic／dynamical） | 0.756／0.678 |
-| CBDir（組ごと） | `docs/reports/GSE200198/GSE200198_planula2d.metrics.json` |
+| CBDir（遷移ペアごと） | `docs/reports/GSE200198/GSE200198_planula2d.metrics.json` |
 
 ```sh
 python3 scripts/compare_metrics.py docs/reports/GSE200198/GSE200198_planula2d.metrics.json \
@@ -283,7 +283,7 @@ python3 scripts/compare_metrics.py docs/reports/GSE200198/GSE200198_planula2d.me
 
 **7.1 膵臓（GSE132188）**：前回（2026-11-17 の velocity_batch 版7）と同じ結果になった。
 
-- `compare_metrics.py` の 52 項目（細胞の数、velocity 遺伝子の数、組ごとの CBDir と境界の細胞の数、クラスタごとの ICVCoh と平均）が、すべて差 0（許す差 1e-6）。
+- `compare_metrics.py` の 52 項目（細胞の数、velocity 遺伝子の数、遷移ペアごとの CBDir と境界の細胞の数、クラスタごとの ICVCoh と平均）が、すべて差 0（許す差 1e-6）。
 - 図は5枚のうち4枚がバイト列まで同じ。dynamical の流線の図だけ、61 万画素のうち 4 画素が違った（色の差は最大 0.06）。
   流線の描画の細かい揺れと考えられる（数値はすべて同じ。原因は確かめていない）。
 
@@ -291,15 +291,15 @@ python3 scripts/compare_metrics.py docs/reports/GSE200198/GSE200198_planula2d.me
 
 | 段階 | 前回との比較 |
 |---|---|
-| sra_to_fastq | FASTQ 8 本の読みの数・塩基数・読みの長さ・展開後の大きさが同じ。gz の sha256 は違う（圧縮した時刻が入るため。7.2 の「FASTQ の比べ方」） |
-| fastq_counts | 読み 64,939,313、有効なバーコード 97.7%、ゲノムに一意 88.2%、STARsolo の判定 1,333 細胞、cell_filter（想定 7,000）1,784 細胞で同じ |
+| sra_to_fastq | FASTQ 8 本のリードの数・塩基数・リードの長さ・展開後の大きさが同じ。gz の sha256 は違う（圧縮した時刻が入るため。7.2 の「FASTQ の比べ方」） |
+| fastq_counts | リード 64,939,313、有効なバーコード 97.7%、ゲノムに一意 88.2%、STARsolo の判定 1,333 細胞、cell_filter（想定 7,000）1,784 細胞で同じ |
 | fastq_compare | 集計の品質（qc.json）が、STAR のログの時刻と速さを除いて同じ。著者の 2,323 細胞は全て見つかった |
 | fastq_annotated_input | velocity の入力の h5ad の sha256 が `main_input` の値と同じ（2,323 細胞 × 38,094 遺伝子）。`inputs/` の h5ad はそのまま使った |
 | velocity_batch | 前処理の後の遺伝子 4,847、velocity 遺伝子 796／821、unspliced の割合 0.042、境界の細胞の数は同じ。CBDir・ICVCoh は 58 項目のうち 23 項目で差があったが、差の最大は stochastic で 0.000013、dynamical で 0.000688。平均は CBDir −0.149／−0.361 → −0.149／−0.360（dynamical は −0.3606 → −0.3604）、ICVCoh 0.756／0.678 で同じ |
 
 - velocity_batch は、前回と同じイメージ（ダイジェストも同じ）・同じワークフローの版・同じ入力（sha256 が同じ）・同じ条件・同じ資源（インスタンスの種類）で流した。
   それでも小さな差が出た。並列の計算などで計算の順序が変わり、浮動小数点の丸めが違った可能性があるが、原因は確かめていない。
-  膵臓（7.1）では差が出なかったので、データによって出ることがある。報告書と `docs/reports/GSE200198/summary.md` に載せた値のうち、組ごとの CBDir（小数第2位）と ICVCoh の平均（第3位）は変わらない。
+  膵臓（7.1）では差が出なかったので、データによって出ることがある。報告書と `docs/reports/GSE200198/summary.md` に載せた値のうち、遷移ペアごとの CBDir（小数第2位）と ICVCoh の平均（第3位）は変わらない。
   dynamical の CBDir の平均だけ、第3位が 1 変わる（−0.361 → −0.360）。判定（向きの符号と強さ）には影響しない。
 - 図は5枚ともバイト列が違い、違う画素は 0.4〜3.9%。dynamical の流線の図を目で並べて見ると、流れの形と向きは前回と同じだった（ほかの4枚は目では比べていない）。
 - 計算料は、Run Analyzer の概算で計 約 0.31 USD（sra_to_fastq 0.10、fastq_counts 0.16、fastq_compare 0.005、fastq_annotated_input 0.003、velocity_batch 0.04）。
@@ -315,7 +315,7 @@ HealthOmics の計算料（run の中の一時ストレージを含む）の、R
 | sra_to_fastq | 0.1 USD（spot 6 千万）〜 1 USD 前後（数億） |
 | fastq_counts | 0.16 USD（spot 6 千万）〜 数 USD（数億、10x の1試料） |
 | fastq_compare・fastq_annotated_input | 0.01 USD 未満 |
-| 読みから velocity までの1件（本番） | 0.3〜2.6 USD（GSE200198 約 0.32、GSE229578 約 2.6） |
+| リードから velocity までの1件（本番） | 0.3〜2.6 USD（GSE200198 約 0.32、GSE229578 約 2.6） |
 
 - 本案件の合計（10 の解析）は約 34.1 USD（報告書の 2.4 節・付録 C）。一番大きかったのは、終わらずに止めた集計の run（約 10.5 USD）。
 - 保存料（S3 標準、東京）は約 0.025 USD/GB 月。FASTQ・SRA は判定の後に消し、作り直せる形にしている。

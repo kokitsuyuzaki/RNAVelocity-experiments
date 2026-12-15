@@ -4,6 +4,9 @@
 その行に書いたファイルの中から探す。表の題に「（docs/reports/….md …）」と書いた表は、その表だけを題のファイルで確かめる。
 - 数値：2桁以上の整数・小数（3桁区切りのカンマ、マイナス〔−〕を含む）。1桁の数は数えない（節の番号などと区別できないため）。
 - 除くもの：リンクの先（URL）、図の幅などの属性（{width=…}）、GEO・SRA・PMC の ID、日付（2026-11-30 など）、見出しと節への参照（3.3 節など）、仕様書の項への参照（仕様書4.3 など）。
+- 除くもの（続き）：コードの書式（`min_r2=0.01` など。ソフトの引数・既定値で、結果の数値ではない）。
+- 依頼者から提供された値：出典の行に「依頼者の提供（2026-12-15）」と書くと、docs/report/client_provided_20261215.md でも探す
+  （本業務で測った値ではないので、結果のまとめには無い。PROVIDED に日付ごとのファイルを足す）。
 - 見つからない数値は、丸めた値・計算した値・写し間違いのどれか。人が見て直す（丸めずに写すのが決まり）。
 
 使い方：python3 scripts/report/check_numbers.py [report.md]（リポジトリの最上位で。標準ライブラリだけを使う）
@@ -15,12 +18,14 @@ import sys
 NUM = re.compile(r"[−-]?\d[\d,]*(?:\.\d+)?")
 PATH = re.compile(r"docs/reports/[\w./-]+\.md")
 SOURCE_LINE = re.compile(r"^[ \t]*数値の出典：.*$", re.M)   # 要旨（YAML の abstract）の中の字下げした行も
+PROVIDED = {"依頼者の提供（2026-12-15）": "docs/report/client_provided_20261215.md"}
 TABLE_CAPTION = re.compile(r"^(表\S+)\s.*（(docs/reports/[\w./-]+\.md)[^）]*）\n\n((?:\|.*\n)+)", re.M)
 
 
 def strip(text):
     text = re.sub(r"\]\([^)]*\)", "]", text)          # リンクの先
     text = re.sub(r"\{[^}]*\}", "", text)              # 属性
+    text = re.sub(r"`[^`\n]*`", "", text)             # コードの書式（引数・既定値）
     text = re.sub(r"GSE\d+|GSM\d+|SRR\d+|PMC\d+", "", text)   # ID（PMC を含む）
     text = re.sub(r"\d{4}-\d{2}-\d{2}", "", text)      # 日付
     text = re.sub(r"^#.*$", "", text, flags=re.M)      # 見出し（節の番号）
@@ -53,7 +58,7 @@ def main(path):
     # 2. 「数値の出典」の行で区切った範囲
     start = 0
     for m in SOURCE_LINE.finditer(body):
-        files = sorted(set(PATH.findall(m.group(0))))
+        files = sorted(set(PATH.findall(m.group(0))) | {f for k, f in PROVIDED.items() if k in m.group(0)})
         seg = body[start:m.start()]
         # 範囲の名前：直前の見出し
         heads = re.findall(r"^#{2,4} (.+?)(?: \{.*\})?$", body[:m.start()], re.M)

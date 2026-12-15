@@ -38,7 +38,7 @@ header .title { font-size: 20pt; border: none; line-height: 1.5; break-before: a
 header p { text-align: center; }
 header .subtitle { font-size: 13pt; margin: 0 0 2em; }
 /* 要旨（report.md の abstract）：表紙の次のページに、左寄せで1ページに収める */
-header .abstract { break-before: page; text-align: left; font-size: 9.5pt; line-height: 1.6; }
+header .abstract { break-before: page; text-align: left; font-size: 9.5pt; line-height: 1.5; }
 header .abstract-title { font-size: 15pt; font-weight: bold; margin: 0 0 0.6em; padding-bottom: 0.15em; border-bottom: 1.2pt solid #333; }
 header .abstract p, header .abstract li { margin: 0.25em 0; text-align: left; }
 /* 要旨の後の概要図（report.md の abstract の中の .overview-page）。1つの囲みを1ページにする。目次には出さない（見出しにしない） */

@@ -9,7 +9,8 @@
 #   別のタグを使うときは、環境変数 REPORT_IMAGE で指定する。
 #
 # 中の流れ（--inside。イメージの中で動く）
-#   0. 要旨の後の概要図1〜3 を材料から描く（scripts/report/fig_overview.py。材料どうしが合わなければ止まる）
+#   0. 要旨の後の概要図1〜3 と、3.3・3.4 節の模式図（図1・図2）・6.3 節の指標の図（図22）を材料から描く
+#      （scripts/report/fig_overview.py・fig_methods.py。材料どうしが合わなければ止まる）
 #   1. Word の書式の見本（reference.docx）を pandoc の既定から作る（scripts/report/reference_docx.py）
 #   2. Markdown → HTML（pandoc。付録 A の表は scripts/report/status_table.lua が docs/status.tsv から作る。画像と CSS は埋め込む）
 #   3. HTML → PDF（WeasyPrint）
@@ -27,6 +28,8 @@ if [ "${1:-}" = "--inside" ]; then
   mkdir -p "$OUT"
   echo "== 概要図（docs/report/figures/fig_overview*.png）" >&2
   python scripts/report/fig_overview.py
+  echo "== 模式図と指標の図（docs/report/figures/fig_method_*.png・fig_metrics_all.png）" >&2
+  python scripts/report/fig_methods.py
   echo "== Word の書式の見本" >&2
   python scripts/report/reference_docx.py "$OUT/reference.docx"
   echo "== HTML（pandoc $(pandoc --version | head -1 | cut -d' ' -f2)）" >&2

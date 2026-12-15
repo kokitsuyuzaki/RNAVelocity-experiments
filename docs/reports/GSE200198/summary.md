@@ -7,7 +7,7 @@
   コミット 44d9aec）、Nv2 への再マップの論文 Cole AG ほか、Front Zool 2024;21:8（doi:10.1186/s12983-024-00529-z、CC BY 4.0、PMC10946136）を使った。
   論文では RNA velocity をしていない（Monocle3 の軌跡と CytoTRACE。コードで確かめた）。
 - 設定：`config/datasets.yaml` の GSE200198（`selected_main: true`）、参照は `config/references.yaml` の `janemvect1_1_kikgr_ercc`（③ GSE288441 と同じ）、
-  ケミストリは `config/chemistries.yaml` の `10x_v3`。注釈は `scripts/gse200198_annotation.py` で作った。
+  ケミストリは `config/chemistries.yaml` の `10x_v3`。アノテーションは `scripts/gse200198_annotation.py` で作った。
 - run ID・所要時間の細部は作業記録を参照（リポジトリには書かない）。
 
 ## 1. 対象の範囲：2日目のプラヌラ（planula2d）の神経分泌の細胞（2026-12-04）
@@ -33,19 +33,19 @@ GEO の試料は 16（2022 年の 12 は NextSeq 500、2024 年に足した 4 �
 
 **planula2d（GSM6021902）を選んだ**
 - 前駆（progenitor 557・NPCs 229）→ 発生途中の刺胞細胞（nematocyte 368）→ 成熟した刺胞細胞（cnidocytes.mature 98）と、ニューロン（Nl 128・Ni+ 40）がそろう。
-  ③ GSE288441（成体の SoxC の系列：Progenitor → Developing cnidocytes → Neural 4、Progenitor → Neural 1・2）と同じ形の組を作れる。
+  ③ GSE288441（成体の SoxC の系列：Progenitor → Developing cnidocytes → Neural 4、Progenitor → Neural 1・2）と同じ形の遷移ペアを作れる。
 - v3 で、SRA が最も小さい（3.7 GB、4 run）。polyp16d（3.7 GB）・planula3d（4.0 GB）は v2 で、前駆が少ない（41・23）。
 - 1 ライブラリだけなので、時点を分けて流す必要は無い（① の教訓は、複数の時点をまとめるときに当てはまる）。v2 と v3 の試料を混ぜない。
-- 細胞の組は、planula2d のうち部分集合に入っている 2,323 細胞（著者の細胞の組。docs/architecture.md 8節の13）。全体のデータ（Cell Browser の all）の planula2d は 3,974 細胞。
+- 細胞セットは、planula2d のうち部分集合に入っている 2,323 細胞（著者の細胞セット。docs/architecture.md 8節の13）。全体のデータ（Cell Browser の all）の planula2d は 3,974 細胞。
 - ③ との違い：③ は成体（SoxC>KikGR の陽性細胞を FACS で集めた MARS-seq）、こちらは幼生の全身（10x、細胞を選んでいない）。
 
-## 2. 読みの構成と細胞バーコード（2026-12-04）
+## 2. リードの構成と細胞バーコード（2026-12-04）
 
 fastq イメージ（sra-tools 3.4.1）を Mac で `docker run` し、NCBI から先頭だけを読んだ（`vdb-dump -R 1 -C READ_TYPE,READ_LEN,SPOT_LEN`、
 `fastq-dump -X 5000 --split-files`）。保存した FASTQ は作業用の一時ディレクトリだけ。照合は Mac で行った（5,000 本の文字列の照合。解析の計算ではない確認として。
-GSE229578 などと同じ扱い）。許可リストは Cell Ranger 10.1.0 の v3（`3M-february-2018_TRU`）と v2（`737K-august-2016`）。
+GSE229578 などと同じ扱い）。ホワイトリスト（許可リスト）は Cell Ranger 10.1.0 の v3（`3M-february-2018_TRU`）と v2（`737K-august-2016`）。
 
-| run | 試料 | 読み（種類・長さ） | v3 と完全一致 | v3 と1塩基違いまで | v2 と完全一致 | N を含む |
+| run | 試料 | リード（種類・長さ） | v3 と完全一致 | v3 と1塩基違いまで | v2 と完全一致 | N を含む |
 |---|---|---|---|---|---|---|
 | SRR18643549 | planula2d | I1 8・R1 28（TECHNICAL）、R2 98（BIOLOGICAL） | 94.7% | 97.7% | 1.9% | 32 |
 | SRR18643550 | planula2d | 同上 | 95.3% | 97.8% | 1.9% | 5 |
@@ -66,12 +66,12 @@ GSE229578 などと同じ扱い）。許可リストは Cell Ranger 10.1.0 の v
 
 - ③ GSE288441 の参照とインデックス（`references.yaml` の `janemvect1_1_kikgr_ercc`、STAR 2.7.11b、`--sjdbOverhang 65`）をそのまま使う。
   unspliced の割合を ③ と同じ遺伝子モデル・同じ数え方で比べるため（受託者の指定）。S3 のインデックス（3,165,818,880 バイト）の CRC64NVME が記録と一致することを確かめた。
-- **sjdbOverhang 65 で R2 98 bp を数えてよいか**：使える。STAR は、読みが sjdbOverhang ＋ 1 より長くても、既知のスプライス部位をまたぐ読みを位置合わせできる
-  （sjdbOverhang は、既知の部位の両側に足す配列の長さで、片側が 65 塩基以内の部分をその配列で種として探せる。片側が 65 塩基を超える読みは、
-  ゲノムへの位置合わせと、短い側の種をつなげて探す）。STAR のマニュアルは「理想は読みの長さ − 1。多くの場合は既定の 100 でも同じように働く」としている（記憶による。
+- **sjdbOverhang 65 で R2 98 bp を数えてよいか**：使える。STAR は、リードが sjdbOverhang ＋ 1 より長くても、既知のスプライス部位をまたぐリードを位置合わせできる
+  （sjdbOverhang は、既知の部位の両側に足す配列の長さで、片側が 65 塩基以内の部分をその配列で種として探せる。片側が 65 塩基を超えるリードは、
+  ゲノムへの位置合わせと、短い側の種をつなげて探す）。STAR のマニュアルは「理想はリードの長さ − 1。多くの場合は既定の 100 でも同じように働く」としている（記憶による。
   2026-12-04 にマニュアルを開いては確かめていない）。spliced・unspliced の判定は、位置合わせの結果をエキソン・イントロンと照らして決めるので、
   sjdbOverhang の違いの影響は小さいと考える（推測）。
-  - **注意**：読みの長さ（98 bp）に合わせた値（97）ではなく ③ と同じ 65 のまま数えたのは、③ と数え方（インデックス・位置合わせの条件）をそろえるため。
+  - **注意**：リードの長さ（98 bp）に合わせた値（97）ではなく ③ と同じ 65 のまま数えたのは、③ と数え方（インデックス・位置合わせの条件）をそろえるため。
     ④ の unspliced の割合と velocity 遺伝子の数は、この条件での値である。
   - 作り直す場合の見積もり：star_index（版4）で `--sjdbOverhang 97` のインデックスを作る run が約15分・約 0.1 USD（③ の実績 14分・約 0.1 USD）、
     保存料 約 0.08 USD/月。ただし ③ と数え方の条件が変わるので、今回は作り直さない。
@@ -84,8 +84,8 @@ GSE229578 などと同じ扱い）。許可リストは Cell Ranger 10.1.0 の v
 
 - Cell Browser の3つのファイルを 2026-12-04 に Mac に取得した（大きさは HTTP の Content-Length と一致。Last-Modified 2024-03-13）：
   `neurosec-subsets/dev/meta.tsv`・`UMAP.coords.tsv.gz`、`all/meta.tsv`。提供者は Cole・Steger（Technau 研究室）、版 3（2022-09-09）。
-  **ライセンスの記載は無い**（Cell Browser の説明に無い）ので、リポジトリ・報告書には載せず、注釈 CSV を作るのにだけ使う。
-- `scripts/gse200198_annotation.py`：planula2d の 2,323 細胞の注釈 CSV（`cell`・`sample`・`cluster`〔IDs.new〕・`seurat_cluster`・`nCount_RNA`・`nFeature_RNA`・
+  **ライセンスの記載は無い**（Cell Browser の説明に無い）ので、リポジトリ・報告書には載せず、細胞型アノテーションの CSV を作るのにだけ使う。
+- `scripts/gse200198_annotation.py`：planula2d の 2,323 細胞の細胞型アノテーションの CSV（`cell`・`sample`・`cluster`〔IDs.new〕・`seurat_cluster`・`nCount_RNA`・`nFeature_RNA`・
   `global_cluster`〔全体の IDs〕・`umap_1`・`umap_2`）とバーコードの一覧を作る。合成の表のテスト（`tests/test_gse200198_annotation.py`）で確かめた。
   両方を S3 の `inputs/GSE200198/` に置き、大きさと x-amz-meta-sha256 を照合した。
 - 埋め込み：部分集合（7 ライブラリ）の著者の UMAP から planula2d の細胞を取り出して使う（作り直さない）。
@@ -112,7 +112,7 @@ GSE229578 などと同じ扱い）。許可リストは Cell Ranger 10.1.0 の v
 
 ## 5. 既知の分化方向（expected_transitions）
 
-| 組 | ③ の対応する組 | 出典 | 印 |
+| 遷移ペア | ③ の対応する遷移ペア | 出典 | 印 |
 |---|---|---|---|
 | progenitor → nematocyte | Progenitor → Developing cnidocytes | 要旨「neurons, stinging cells, and gland cells arise from a common multipotent progenitor population」 | |
 | nematocyte → cnidocytes.mature | Developing cnidocytes → Neural 4 | クラスタ名と全体の分類（cnidocyte → cnidocyte.mature）。Cole 2024「Cnidocyte trajectories described in Steger et al. 2022 are recovered (Fig. 6)」 | caution |
@@ -122,7 +122,7 @@ GSE229578 などと同じ扱い）。許可リストは Cell Ranger 10.1.0 の v
 
 - 起点（latent time の root）：`progenitor`。
 - 入れないもの：NPCs と cycling cells（progenitor との前後関係が書かれていない。全体の分類ではどちらも NPC）。spirocyte（33）・S1 など。
-- 論文は Monocle3 の軌跡（`learn_graph`）を CytoTRACE の値で色づけしているが、コードでは `order_cells` が使われておらず（注釈で外されている）、擬似時間の向きの指定は無い。
+- 論文は Monocle3 の軌跡（`learn_graph`）を CytoTRACE の値で色づけしているが、コードでは `order_cells` が使われておらず（アノテーションで外されている）、擬似時間の向きの指定は無い。
   CytoTRACE の値は Cell Browser の dev の部分集合には無い（cnidocytes の部分集合にはある）。
 - **caution の理由（2026-12-05 に書き直した）**：論文の本文を確かめようとしたが、出版社・PMC・bioRxiv のどれからも読めなかった（冒頭の論文の項）。
   前刷りの要旨で確かめられたのは「neurons, stinging cells, and gland cells arise from a common multipotent progenitor population」と、
@@ -130,7 +130,7 @@ GSE229578 などと同じ扱い）。許可リストは Cell Ranger 10.1.0 の v
   (1) nematocyte → cnidocytes.mature の向き（全体の分類の cnidocyte → cnidocyte.mature と Cole 2024 の刺胞細胞の軌跡による）、
   (2) Nl・Ni+ をニューロンとみなすこと（全体の分類で neuronal。Ni+ は 10 細胞が NPC）、
   (3) progenitor と NPCs・cycling cells の前後関係（要旨の「共通の前駆」がどのクラスタかは書かれていない）。
-  組を変える根拠は見つからなかったので、組は変えず、最初の組以外の caution を続ける。本文が入手できたら、この3点を見直す。
+  遷移ペアを変える根拠は見つからなかったので、遷移ペアは変えず、最初の遷移ペア以外の caution を続ける。本文が入手できたら、この3点を見直す。
 
 
 ## 6. run の結果（2026-12-04）
@@ -138,16 +138,16 @@ GSE229578 などと同じ扱い）。許可リストは Cell Ranger 10.1.0 の v
 | 段階 | 結果 |
 |---|---|
 | SRA の写し（copy_sra.sh） | 4 run・3.7 GB。大きさが一致し、写しの CRC64NVME を記録した |
-| sra_to_fastq（版3） | 4 run とも読みの数 = spot 数、R1 28・R2 98 bp。spot 1.5〜1.7 千万なので各 4 vCPU（版3の式どおり）。FASTQ 8 本（6.3 GB）を raw/fastq/ に写し、sha256・size・CRC64NVME を記録 |
-| fastq_counts（版7） | 読み 64,939,313、有効なバーコード 97.7%、ゲノムに一意 88.2%（複数 3.8%）、遺伝子に一意 76.8%、配列の飽和度 41.5%。STARsolo の判定 1,333 細胞、cell_filter（想定 7,000）1,784 細胞 |
-| fastq_compare（版5） | 細胞の組 author_cells（著者の 2,323 細胞）の h5ad。著者の細胞は全て raw の行列にあった |
+| sra_to_fastq（版3） | 4 run ともリードの数 = spot 数、R1 28・R2 98 bp。spot 1.5〜1.7 千万なので各 4 vCPU（版3の式どおり）。FASTQ 8 本（6.3 GB）を raw/fastq/ に写し、sha256・size・CRC64NVME を記録 |
+| fastq_counts（版7） | リード 64,939,313、有効なバーコード 97.7%、ゲノムに一意 88.2%（複数 3.8%）、遺伝子に一意 76.8%、配列の飽和度 41.5%。STARsolo の判定 1,333 細胞、cell_filter（想定 7,000）1,784 細胞 |
+| fastq_compare（版5） | 細胞セット author_cells（著者の 2,323 細胞）の h5ad。著者の細胞は全て raw の行列にあった |
 | fastq_annotated_input（版3） | 2,323 細胞・38,094 遺伝子（欠け 0）。S3 の `inputs/GSE200198_planula2d/` に写し、大きさ・CRC64NVME・sha256 を照合 |
 | velocity_batch（版7） | 全タスク成功 |
 
 - **著者の細胞と STARsolo の判定**：cell_filter の 1,784 細胞に、著者の 2,323 細胞のうち 1,174（51%）しか入らなかった（判定の UMI の下限は STARsolo の判定で 5,413、著者の細胞の UMI は最小 233・中央値 3,886）。
-  GSE146736 と同じく、著者の細胞の組を使った（docs/architecture.md 8節の13）。
+  GSE146736 と同じく、著者の細胞セットを使った（docs/architecture.md 8節の13）。
 - **UMI の数え方**：細胞ごとの Gene の UMI 数は、著者の nCount_RNA の約 0.74 倍（比の中央値 0.739、5〜95% は 0.66〜0.78）で、細胞の間の相関は 0.999（対数）。
-  細胞の対応は合っていて、こちらの方が一様に約 26% 少ない。著者は遺伝子モデルを 3' 側に 1 kb 延ばしていて（3節）、遺伝子に割り当たる読みが多い可能性がある（推測。
+  細胞の対応は合っていて、こちらの方が一様に約 26% 少ない。著者は遺伝子モデルを 3' 側に 1 kb 延ばしていて（3節）、遺伝子に割り当たるリードが多い可能性がある（推測。
   ほかに Cell Ranger と STARsolo の数え方の違いもありうる）。GSE146736（著者と同じ遺伝子モデルの系統で比 1.01）とは違う。
 - 確認の仕方：velocity の入力の h5ad の obs の2列（`starsolo_n_umi_gene`・`nCount_RNA`）だけを、Mac で scvelo イメージを動かして読んだ（解析の計算ではない確認として）。
 
@@ -172,7 +172,7 @@ GSE229578 などと同じ扱い）。許可リストは Cell Ranger 10.1.0 の v
 | 項目 | ④ planula2d | ③ 成体 SoxC |
 |---|---|---|
 | 方法 | 10x 3' v3（細胞を選ばない幼生の全身から、神経分泌の部分集合を後で選んだ） | MARS-seq（SoxC>KikGR の陽性細胞を FACS で選んだ） |
-| mRNA の読みの長さ | 98 bp | 66・42 bp |
+| mRNA のリードの長さ | 98 bp | 66・42 bp |
 | 細胞あたりの UMI（中央値） | 3,886（Gene） | 1,500〜2,400 |
 | 細胞あたりの unspliced（平均） | 252 | 94 |
 | min_shared_counts 20 の後の遺伝子 | 4,847（→ HVG 2,000） | 1,035（HVG より少なく全て残った） |
@@ -182,10 +182,10 @@ GSE229578 などと同じ扱い）。許可リストは Cell Ranger 10.1.0 の v
 - **両方で同じ傾向**：前駆が低く（0.04 前後）、成熟した刺胞細胞が高い（0.063・0.065）。
 - **違い**：ニューロンと粘液の腺細胞は ③ の方が高い（0.054〜0.065 ／ 0.040〜0.044）。全体も ③ の方が少し高い。
 - **大事な点**：同じ生物種・同じ参照・同じ数え方で、方法が 10x でも unspliced の割合は 0.042 と、③ の MARS-seq（0.050）と同じく低い。
-  このため、イソギンチャクの unspliced の低さ（練習のデータは 0.10〜0.18）は、方法よりも生物種かゲノムの注釈（遺伝子モデル）による可能性が高い。
-  ただし断定はしない（発生段階・深さ・細胞の選び方の違いもあり、生物種と注釈のどちらかは分けられていない）。
+  このため、イソギンチャクの unspliced の低さ（練習のデータは 0.10〜0.18）は、方法よりも生物種かゲノムのアノテーション（遺伝子モデル）による可能性が高い。
+  ただし断定はしない（発生段階・深さ・細胞の選び方の違いもあり、生物種とアノテーションのどちらかは分けられていない）。
 - **velocity 遺伝子は ④ の方が約 2.7 倍多い**：細胞あたりの UMI と unspliced の数が多く、min_shared_counts 20 を満たす遺伝子が多いため（推測）。
-- 違いの理由は断定しない。候補：方法（10x と MARS-seq、読みの長さ、3' 端からの距離）、発生段階（幼生と成体。成体の細胞は FACS で選んでいる）、深さ（UMI の数）、
+- 違いの理由は断定しない。候補：方法（10x と MARS-seq、リードの長さ、3' 端からの距離）、発生段階（幼生と成体。成体の細胞は FACS で選んでいる）、深さ（UMI の数）、
   細胞の選び方（④ は部分集合を後で選んだ、③ はレポーターの陽性細胞）、細胞型の対応のずれ（クラスタの定義が別。5節の推測）。どれも確かめていない。
 
 ## 8. velocity（velocity_batch 版7、2026-12-04）
@@ -196,10 +196,10 @@ GSE229578 などと同じ扱い）。許可リストは Cell Ranger 10.1.0 の v
 | 項目 | stochastic | dynamical |
 |---|---|---|
 | velocity 遺伝子 | 796 | 821 |
-| CBDir の平均（5組。progenitor → Nl は境界 0 で除く） | −0.149 | −0.361 |
+| CBDir の平均（5ペア。progenitor → Nl は境界 0 で除く） | −0.149 | −0.361 |
 | ICVCoh の平均（全15クラスタ。S2 は 1 細胞で除く） | 0.756 | 0.678 |
 
-| 組 | 境界の細胞 | CBDir（stochastic） | CBDir（dynamical） | 印 |
+| 遷移ペア | 境界の細胞 | CBDir（stochastic） | CBDir（dynamical） | 印 |
 |---|---|---|---|---|
 | progenitor → nematocyte | 11 | −0.88 | −0.91 | |
 | nematocyte → cnidocytes.mature | 6 | 0.89 | 0.39 | caution |
@@ -209,7 +209,7 @@ GSE229578 などと同じ扱い）。許可リストは Cell Ranger 10.1.0 の v
 
 - **境界の細胞が少ない**：著者の UMAP では、progenitor と各系列が隣り合っていない。nematocyte の帯は progenitor ではなく cycling cells の端から伸び、
   ニューロン（Nl・Ni+）は NPCs の先にある。progenitor と接する細胞は nematocyte で 11、Ni+ で 2、gland.M で 1、Nl で 0。
-  境界の少ない組の CBDir は、少数の細胞の向きで決まるので判断に使えない（progenitor → nematocyte の 11 も少ない）。
+  境界の少ない遷移ペアの CBDir は、少数の細胞の向きで決まるので判断に使えない（progenitor → nematocyte の 11 も少ない）。
 - **図（流線）**：
   - 刺胞細胞の帯：stochastic では、cycling cells の端から nematocyte の帯を上り、cnidocytes.mature（左端）へ向かう流れが続く（既知の向きと整合）。
     dynamical では、帯の下半分は上向きだが、cnidocytes.mature の中は右向き（nematocyte の側へ戻る向き）で、終わりの部分がそろわない。
@@ -218,8 +218,8 @@ GSE229578 などと同じ扱い）。許可リストは Cell Ranger 10.1.0 の v
 - **latent time（dynamical、起点 progenitor）**：progenitor と cycling cells が低く、nematocyte の帯で上がって帯の先端（上端）が最も高い。
   cnidocytes.mature は帯の先端より少し低い（0.7〜0.8 程度。図の目視）。NPCs・Nl・gland.M は高い側。おおむね「前駆が早く、分化した細胞が遅い」並びで、
   刺胞細胞の成熟の最後の部分だけ順が合わない（③ の Developing cnidocytes → Neural 4、GSE146736 の late → mature vitellocytes と似た形。理由は確かめていない）。
-- **事後に気づいたこと（評価の組には足さない）**：著者の UMAP では、刺胞細胞の帯が cycling cells（全体の分類では NPC）につながっている。
-  cycling cells → nematocyte は、図では stochastic で流れが合うが、組として決めていなかったので数値にはしない。
+- **事後に気づいたこと（評価の遷移ペアには足さない）**：著者の UMAP では、刺胞細胞の帯が cycling cells（全体の分類では NPC）につながっている。
+  cycling cells → nematocyte は、図では stochastic で流れが合うが、遷移ペアとして決めていなかったので数値にはしない。
 
 ## 9. 論文・前例との比較
 
@@ -247,11 +247,11 @@ GSE229578 などと同じ扱い）。許可リストは Cell Ranger 10.1.0 の v
 
 ## 11. 判定（2026-12-05 受託者の判定）
 
-**基準をそろえた（2026-12-09）**：報告書（docs/report/report.md）3.4 節の基準を当てはめた。判断に使う組は、論文の本文・図に向きの根拠があり、caution が無く、境界の細胞が 20 以上の組。下の判定の日付と、判定のときの文面は変えない。
-- 判断に使う組：無い（caution の無い progenitor → nematocyte も境界 11）。
+**基準をそろえた（2026-12-09）**：報告書（docs/report/report.md）3.4 節の基準を当てはめた。判断に使う遷移ペアは、論文の本文・図に向きの根拠があり、caution が無く、境界の細胞が 20 以上の遷移ペア。下の判定の日付と、判定のときの文面は変えない。
+- 判断に使う遷移ペア：無い（caution の無い progenitor → nematocyte も境界 11）。
 - 整合の判定：**部分的に整合**（変わらない。latent time の並びが要旨の記述と合う）。
 
-**解析完了・部分的に整合**（判断できない組が多い。下は判定の前に書いた案のまま）
+**解析完了・部分的に整合**（判断できない遷移ペアが多い。下は判定の前に書いた案のまま）
 
 - 再現できた点（既知の向きと合う点）
   - latent time が、前駆（progenitor・cycling cells）で低く、刺胞細胞の帯・ニューロン・腺細胞で高い（起点は progenitor を指定）。
@@ -261,22 +261,22 @@ GSE229578 などと同じ扱い）。許可リストは Cell Ranger 10.1.0 の v
   - progenitor → nematocyte の CBDir は両モデルで負（−0.88・−0.91）だが、境界は 11 細胞で、UMAP 上で隣り合っていない。
 - 判断できない点
   - 前駆 → ニューロン（Nl は境界 0、Ni+ は 2）、前駆 → 粘液の腺細胞（境界 1）。
-  - progenitor と NPCs・cycling cells の前後関係（論文の本文が読めず、組に入れていない）。
+  - progenitor と NPCs・cycling cells の前後関係（論文の本文が読めず、遷移ペアに入れていない）。
 - unspliced の割合（0.042）は ③（0.050）よりやや低い。velocity 遺伝子は ③ の約 2.7 倍（796・821）。
-  同じ生物種・同じ参照なら 10x でも unspliced は低く、方法よりも生物種かゲノムの注釈による可能性が高い（断定しない。7節）。
+  同じ生物種・同じ参照なら 10x でも unspliced は低く、方法よりも生物種かゲノムのアノテーションによる可能性が高い（断定しない。7節）。
 
 **status.tsv の行**（2026-12-05 に書いた）
 
 - scope：本番：2日目のプラヌラ planula2d（GSM6021902、10x 3' v3、4 run・spot 6,494 万）の FASTQ を STARsolo（③ と同じ著者のゲノム jaNemVect1.1 ＋ KikGR ＋ ERCC）で集計し、
   Cell Browser の著者の神経分泌の部分集合（neurosec-subsets/dev）の 2,323 細胞・クラスタ（IDs.new）・UMAP を付けて scVelo で解析
 - status：解析完了
-- summary：FASTQ からの処理（STARsolo 2.7.11b、Velocyto）→ 著者の細胞 2,323（欠け 0。STARsolo の判定には 51% しか入らず、著者の組を使った）。unspliced の割合は 0.042 と ③（0.050）よりやや低い
+- summary：FASTQ からの処理（STARsolo 2.7.11b、Velocyto）→ 著者の細胞 2,323（欠け 0。STARsolo の判定には 51% しか入らず、著者の細胞セットを使った）。unspliced の割合は 0.042 と ③（0.050）よりやや低い
   （共通の細胞型では、前駆が低く成熟した刺胞細胞が高い点は同じ）。同じ生物種・同じ参照なら 10x でも unspliced は低く（③ の MARS-seq は 0.050）、
-  イソギンチャクの unspliced の低さは方法よりも生物種かゲノムの注釈による可能性が高い（断定しない。発生段階・深さ・細胞の選び方の違いもある）。
+  イソギンチャクの unspliced の低さは方法よりも生物種かゲノムのアノテーションによる可能性が高い（断定しない。発生段階・深さ・細胞の選び方の違いもある）。
   velocity 遺伝子 796（stochastic）・821（dynamical）と ③ の約 2.7 倍。部分的に整合：latent time は前駆で低く分化した細胞で高い。
   刺胞細胞の発生途中 → 成熟は CBDir が正（0.89・0.39、境界 6 細胞）だが、dynamical は成熟の部分で逆向き。前駆 → 刺胞細胞は負（−0.88・−0.91）だが境界 11 細胞、
   前駆 → ニューロン・腺細胞は境界 0〜2 細胞で判断できない（著者の UMAP で前駆と各系列が隣り合っていない）。論文は velocity をしていない（Monocle3・CytoTRACE）。詳細は docs/reports/GSE200198/summary.md
-- reason：論文（Cell Rep 2022）の本文が読めず、クラスタの意味と系列の組はクラスタ名・要旨・Cole 2024 からの推測。著者の UMAP（7 ライブラリで作ったもの）では前駆と各系列の境界の細胞が少なく、CBDir で判断できる組が少ない
+- reason：論文（Cell Rep 2022）の本文が読めず、クラスタの意味と系列の遷移ペアはクラスタ名・要旨・Cole 2024 からの推測。著者の UMAP（7 ライブラリで作ったもの）では前駆と各系列の境界の細胞が少なく、CBDir で判断できる遷移ペアが少ない
 
 ## 12. 片付け（2026-12-07、受託者の了承の後に行った）
 
@@ -287,7 +287,7 @@ GSE229578 などと同じ扱い）。許可リストは Cell Ranger 10.1.0 の v
 | sra_to_fastq の run の出力の FASTQ（8 本） | 6.3 GB、約 0.16 USD/月 | 削除済み（2026-12-07。logs/・read_stats/ は残した） | 同上 |
 | STARsolo の出力（Solo.out の tar.gz） | 0.29 GB | 残す | |
 | velocity の入力の h5ad（inputs/GSE200198_planula2d/） | 0.05 GB | 残す | |
-| 注釈 CSV・バーコード（inputs/GSE200198/） | 0.24 MB | 残す | |
+| 細胞型アノテーションの CSV・バーコード（inputs/GSE200198/） | 0.24 MB | 残す | |
 
 - 消す前に一覧（20 件、16.3 GB）を出し、消した後の一覧で0件（run の出力は logs/・read_stats/ だけ）を確かめた。`config/datasets.yaml` の該当の 12 項目に `s3_deleted: "2026-12-07"` を書いた。
 
@@ -298,8 +298,8 @@ GSE229578 などと同じ扱い）。許可リストは Cell Ranger 10.1.0 の v
 | 段階 | 比べたもの | 結果 |
 |---|---|---|
 | copy_sra.sh | 4 件の大きさ・CRC64NVME | 同じ（3.7 GB） |
-| sra_to_fastq（版3） | read_stats.tsv の読みの数・塩基数・読みの長さ・展開後の大きさ（8 本） | 同じ。gz の sha256・CRC64NVME は違う（gz の頭に圧縮した時刻が入るため。大きさは同じ） |
-| fastq_counts（版7） | 読み・有効なバーコード・ゲノムに一意・細胞の判定 | 同じ（64,939,313、97.7%、88.2%、1,333 細胞、cell_filter 1,784 細胞） |
+| sra_to_fastq（版3） | read_stats.tsv のリードの数・塩基数・リードの長さ・展開後の大きさ（8 本） | 同じ。gz の sha256・CRC64NVME は違う（gz の頭に圧縮した時刻が入るため。大きさは同じ） |
+| fastq_counts（版7） | リード・有効なバーコード・ゲノムに一意・細胞の判定 | 同じ（64,939,313、97.7%、88.2%、1,333 細胞、cell_filter 1,784 細胞） |
 | fastq_compare（版5） | qc.json | STAR のログの時刻と速さを除いて同じ |
 | fastq_annotated_input（版3） | h5ad の sha256 | 同じ（`f915266931ec…`、2,323 細胞 × 38,094 遺伝子） |
 | velocity_batch（版7） | metrics.json（`scripts/compare_metrics.py` の 58 項目）、前処理の後の遺伝子、unspliced | 下の表 |
@@ -315,7 +315,7 @@ GSE229578 などと同じ扱い）。許可リストは Cell Ranger 10.1.0 の v
 | ICVCoh の平均（dynamical） | 0.677652 | 0.677647 |
 | 違う項目（許す差 1e-6） | — | 58 項目のうち 23（stochastic 3、dynamical 20）。差の最大は stochastic 0.000013、dynamical 0.000688（progenitor → gland.M、0.018134 → 0.018822） |
 
-- 境界の細胞の数は全ての組で同じ。組ごとの CBDir は小数第2位で同じで、dynamical の CBDir の平均だけ、小数第3位で −0.361 から −0.360 になる。判定（11 節）は変わらない。
+- 境界の細胞の数は全ての遷移ペアで同じ。遷移ペアごとの CBDir は小数第2位で同じで、dynamical の CBDir の平均だけ、小数第3位で −0.361 から −0.360 になる。判定（11 節）は変わらない。
 - 同じイメージ（ダイジェストも同じ）・同じワークフローの版・同じ入力（sha256 が同じ）・同じ条件・同じインスタンスの種類で流した。それでも差が出た理由は確かめていない
   （計算の順序による浮動小数点の丸めの違いの可能性がある）。膵臓（GSE132188）の再実行では差が出なかった。
 - 図は5枚ともバイト列が違った。違う画素は 0.4〜3.9%（stochastic の流線 2,778／790,092、dynamical の latent time 19,317／499,824）。

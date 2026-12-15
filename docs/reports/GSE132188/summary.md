@@ -38,11 +38,11 @@
 
 ## 4. 評価指標（docs/methods.md 1節）
 
-CBDir は UMAP 上、ICVCoh は高次元（velocity 遺伝子）で計算。近傍は前処理の kNN（1細胞あたり29）。注意が要る組（caution）は無い。
+CBDir は UMAP 上、ICVCoh は高次元（velocity 遺伝子）で計算。近傍は前処理の kNN（1細胞あたり29）。注意が要る遷移ペア（caution）は無い。
 
-### 4.1 CBDir（組ごと）
+### 4.1 CBDir（遷移ペアごと）
 
-| 組（起点 → 終点） | 境界の細胞 / 起点の細胞 | stochastic | dynamical |
+| 遷移ペア（起点 → 終点） | 境界の細胞 / 起点の細胞 | stochastic | dynamical |
 |---|---|---|---|
 | Ductal → Ngn3 low EP | 765 / 916 | 0.047 | 0.109 |
 | Ngn3 low EP → Ngn3 high EP | 68 / 262 | 0.896 | 0.848 |
@@ -51,7 +51,7 @@ CBDir は UMAP 上、ICVCoh は高次元（velocity 遺伝子）で計算。近�
 | Pre-endocrine → Beta | 171 / 592 | 0.808 | 0.812 |
 | Pre-endocrine → Delta | 22 / 592 | 0.513 | 0.192 |
 | Pre-endocrine → Epsilon | 37 / 592 | −0.105 | 0.170 |
-| **平均（組の単純平均）** | | **0.519** | **0.480** |
+| **平均（遷移ペアの単純平均）** | | **0.519** | **0.480** |
 
 ### 4.2 ICVCoh（クラスタごと）
 
@@ -109,7 +109,7 @@ CBDir は UMAP 上、ICVCoh は高次元（velocity 遺伝子）で計算。近�
 
 不一致・弱い点
 - Ductal → Ngn3 low EP の CBDir が 0.05（stochastic）、0.11（dynamical）と弱い（7節）。
-- Pre-endocrine → Epsilon は stochastic で −0.10、Pre-endocrine → Delta は dynamical で 0.19 と弱い。境界の細胞はそれぞれ 37、22 と少なく、値はぶれやすい。チュートリアルは「Epsilon は早い時期と遅い時期の Pre-endocrine の2か所から作られる」と書いており（VelocityBasics、セル [47] の説明）、組を1方向で評価すると低く出やすい可能性がある。
+- Pre-endocrine → Epsilon は stochastic で −0.10、Pre-endocrine → Delta は dynamical で 0.19 と弱い。境界の細胞はそれぞれ 37、22 と少なく、値はぶれやすい。チュートリアルは「Epsilon は早い時期と遅い時期の Pre-endocrine の2か所から作られる」と書いており（VelocityBasics、セル [47] の説明）、遷移ペアを1方向で評価すると低く出やすい可能性がある。
 - 終点・始点の領域の数：始点1領域（チュートリアルは2領域）。版の違いか、乱数か、前処理の違いかは切り分けていない。
 
 判断できない点
@@ -123,7 +123,7 @@ CBDir は UMAP 上、ICVCoh は高次元（velocity 遺伝子）で計算。近�
 3. **この移行は遅い**。チュートリアルは「differentiation substantially speeds up after cell cycle exit (Ngn3 low EP)」と書いている（VelocityBasics、セル [45]）。Ductal → Ngn3 low EP の段階は velocity が小さく、埋め込みに射影した向きがノイズの影響を受けやすい可能性がある。
 4. **ラベルの境目自体があいまい**。Ngn3 low EP は 262細胞と少なく、Ductal と発現が連続していると考えられる。
 - 一方で、チュートリアルの PAGA（velocity で向きを付けたもの）は「assigning a confident transition from Ductal to Ngn3 low EP」としている（VelocityBasics、セル [56]）。クラスタ全体の遷移では向きが出ても、境界の細胞の向きの平均（CBDir）では弱く出る、という指標の違いの可能性がある。
-- 原典（VeloAE の論文）が、この組の scVelo の値を示しているかは未確認（取得が拒否された）。
+- 原典（VeloAE の論文）が、この遷移ペアの scVelo の値を示しているかは未確認（取得が拒否された）。
 
 確かめる方法の案（追加の計算が要る。今回はしていない）
 - 境界の細胞の細胞周期スコア（`S_score`、`G2M_score` は h5ad に入っている）と CBDir の関係を見る。
@@ -133,17 +133,17 @@ CBDir は UMAP 上、ICVCoh は高次元（velocity 遺伝子）で計算。近�
 
 ## 8. まとめ（判定：2026-11-13 受託者）
 
-**基準をそろえた（2026-12-09）**：報告書（docs/report/report.md）3.4 節の基準を当てはめた。判断に使う組は、論文の本文・図に向きの根拠があり、caution が無く、境界の細胞が 20 以上の組。下の判定の日付と、判定のときの文面は変えない。
-- 判断に使う組：7組すべて。6組は両モデルで正、Pre-endocrine → Epsilon（境界 37）はモデルで符号が分かれる（−0.105／0.170）。
+**基準をそろえた（2026-12-09）**：報告書（docs/report/report.md）3.4 節の基準を当てはめた。判断に使う遷移ペアは、論文の本文・図に向きの根拠があり、caution が無く、境界の細胞が 20 以上の遷移ペア。下の判定の日付と、判定のときの文面は変えない。
+- 判断に使う遷移ペア：7ペアすべて。6ペアは両モデルで正、Pre-endocrine → Epsilon（境界 37）はモデルで符号が分かれる（−0.105／0.170）。
 - 整合の判定：**部分的に整合**（下の「既知の分化方向とおおむね整合する」から変えた）。図の再現の評価（チュートリアルの図をおおむね再現）は変えない。
 
 - 状態：**解析完了**
-- 判定：**チュートリアルの図をおおむね再現できた**。Ductal の周期、Ngn3 high EP → Pre-endocrine → Beta/Alpha の流れ、latent time の並びが一致し、既知の分化方向とおおむね整合する（CBDir 平均 0.52／0.48）。Ductal → Ngn3 low EP は弱く（0.05／0.11）、Epsilon・Delta への組は境界の細胞が少なく判断しにくい。
+- 判定：**チュートリアルの図をおおむね再現できた**。Ductal の周期、Ngn3 high EP → Pre-endocrine → Beta/Alpha の流れ、latent time の並びが一致し、既知の分化方向とおおむね整合する（CBDir 平均 0.52／0.48）。Ductal → Ngn3 low EP は弱く（0.05／0.11）、Epsilon・Delta への遷移ペアは境界の細胞が少なく判断しにくい。
 
 ## 9. 再実行の確かめ（2026-12-09。README の 7.1 節の手順、run キャッシュなし）
 
 検収で代表例を再現できるかを確かめるため、公開 h5ad から velocity_batch（版7）を流し直し、前回（2026-11-17 の velocity_batch 版7）と比べた。run ID と所要時間は作業記録にある。
 
-- `scripts/compare_metrics.py` の 52 項目（細胞の数、velocity 遺伝子の数、組ごとの CBDir と境界の細胞の数、クラスタごとの ICVCoh と平均）が、すべて差 0（許す差 1e-6）。
+- `scripts/compare_metrics.py` の 52 項目（細胞の数、velocity 遺伝子の数、遷移ペアごとの CBDir と境界の細胞の数、クラスタごとの ICVCoh と平均）が、すべて差 0（許す差 1e-6）。
 - 図は5枚のうち4枚がバイト列まで同じ。dynamical の流線の図だけ、61 万画素のうち 4 画素が違った（色の差は最大 0.06）。原因は確かめていない。
 - 計算料（Run Analyzer の概算）：0.051 USD。

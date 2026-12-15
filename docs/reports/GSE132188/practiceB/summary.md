@@ -20,8 +20,8 @@
 
 ## 判定：velocity（2026-11-21）
 
-**基準をそろえた（2026-12-09）**：報告書（docs/report/report.md）3.4 節の基準を当てはめた。判断に使う組は、論文の本文・図に向きの根拠があり、caution が無く、境界の細胞が 20 以上の組。下の判定の日付と、判定のときの文面は変えない。
-- 判断に使う組：A と同じ7組。6組は両モデルで正、Pre-endocrine → Epsilon（境界 35）はモデルで符号が分かれる（0.039／−0.107）。
+**基準をそろえた（2026-12-09）**：報告書（docs/report/report.md）3.4 節の基準を当てはめた。判断に使う遷移ペアは、論文の本文・図に向きの根拠があり、caution が無く、境界の細胞が 20 以上の遷移ペア。下の判定の日付と、判定のときの文面は変えない。
+- 判断に使う遷移ペア：A と同じ7ペア。6ペアは両モデルで正、Pre-endocrine → Epsilon（境界 35）はモデルで符号が分かれる（0.039／−0.107）。
 - 整合の判定：**部分的に整合**（A と同じ）。下の「A とほぼ同じ」は変えない。
 
 - 練習 B は完了とする。自分のカウント（STARsolo）で A と同じ下流解析を行い、全体の流れと CBDir・ICVCoh の平均は A とほぼ同じだった。
@@ -32,7 +32,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 細胞の組 | `expected_3000`：STARsolo の filtered（`CellRanger2.2 3000 0.99 10`）11,308細胞／`expected_10000`：cell_filter の判定（`CellRanger2.2 10000 0.99 10`）11,436細胞。どちらも raw の行列から切り出した |
+| 細胞セット | `expected_3000`：STARsolo の filtered（`CellRanger2.2 3000 0.99 10`）11,308細胞／`expected_10000`：cell_filter の判定（`CellRanger2.2 10000 0.99 10`）11,436細胞。どちらも raw の行列から切り出した |
 | h5ad | X = Gene の raw、layers = Velocyto の spliced・unspliced・ambiguous（すべて整数）。細胞名はバーコードの先頭16文字、var_names は遺伝子 ID、遺伝子名は var の gene_symbols |
 | 細胞の照合 | 16文字のバーコード |
 | 遺伝子の照合 | 遺伝子 ID。公開 h5ad には遺伝子 ID が無いので、GTF（Ensembl 84）を3つの biotype で絞った遺伝子名を GTF の順に一意にして（`var_names_make_unique` と同じ方法）、ID を付けた |
@@ -56,7 +56,7 @@
 | expected_10000 | 11,436 | 155,385,733 | 11,993,751 | 5,057,429 | 0.901 : 0.070 : 0.029 | 0.072 | 0.068 |
 | 公開 h5ad の 3,696細胞 | 3,696 | 25,930,736 | 3,977,187 | 1,361,631 | 0.829 : 0.127 : 0.044 | 0.133 | 0.136 |
 
-- 参考（STAR の集計）：読み 556,154,708、一意にマップ 81.15%、複数箇所 11.62%、有効なバーコードの読み 98.3%。
+- 参考（STAR の集計）：リード 556,154,708、一意にマップ 81.15%、複数箇所 11.62%、有効なバーコードのリード 98.3%。
 - STARsolo の判定の細胞の中で、公開の 3,696細胞は UMI が少ない側にある（判定全体の Gene の UMI の中央値 15,614 に対し 7,783）。
   公開の細胞の unspliced の割合（0.133）は、判定全体（0.072）の約2倍。
 
@@ -92,7 +92,7 @@
 
 - 公開 h5ad の 27,998 の名前は、すべて GTF から作った名前に対応した（重複する名前は GTF で65件）。
 - ただし、公開 h5ad の遺伝子の並びは GTF に現れる順と完全には一致しなかった（`published_names_equal_gtf_order: false`。理由は未確認）。
-  重複する名前のグループ（57組）のうち数のある29組で、合計の大きさから ID が入れ替わっている兆候は見られなかった（手元で出力の表から確認）。
+  重複する名前のグループ（57 個）のうち数のある 29 個で、合計の大きさから ID が入れ替わっている兆候は見られなかった（手元で出力の表から確認）。
 
 ## 違いの理由の候補（断定しない）
 
@@ -102,14 +102,14 @@
 2. **想定3,000 で落ちた67細胞**：UMI が判定の下限のすぐ下にあり、Cell Ranger 2.1（著者）と STARsolo の CellRanger2.2 の判定の
    想定細胞数や細かい実装の違いで、境界の細胞の扱いが変わったと考えられる。想定10,000 ではすべて入った。
 3. **unspliced の割合が低い（0.133 と 0.163）**：差が少数の遺伝子（Malat1、Ins2、Meg3、Rps3 など）に集中しており、
-   読みの分類の規則の違いが候補になる。
-   - velocyto.py（著者は Cell Ranger の BAM を velocyto run10x で数えた）は、イントロンに重なる読みや、別の転写産物のイントロンに当たる読みを
+   リードの分類の規則の違いが候補になる。
+   - velocyto.py（著者は Cell Ranger の BAM を velocyto run10x で数えた）は、イントロンに重なるリードや、別の転写産物のイントロンに当たるリードを
      unspliced に数えることがある。STARsolo の Velocyto モードと velocyto.py の具体的な差は、公式に文書化されていない（docs/architecture.md 3節）。
-   - アラインメントの違い（Cell Ranger 2.1 の STAR と STAR 2.7.11b、複数箇所にマップした読みの扱い）。
+   - アラインメントの違い（Cell Ranger 2.1 の STAR と STAR 2.7.11b、複数箇所にマップしたリードの扱い）。
    - velocyto.py のリピートのマスク（rmsk）の有無。著者が使ったかは未確認。
    - 参照の違い（著者は mm10-1.2.0 相当と推測、こちらは Ensembl 84 を3つの biotype で絞って作り直したもの）。
    - 公開 h5ad が作られた後に、値が加工されている可能性（数はすべて整数で、正規化の形跡は無い）。
-4. **spliced が約5%多い**：上の遺伝子で、公開の unspliced に当たる読みの一部を STARsolo が spliced に数えていることが主な候補。
+4. **spliced が約5%多い**：上の遺伝子で、公開の unspliced に当たるリードの一部を STARsolo が spliced に数えていることが主な候補。
    ミトコンドリアの遺伝子の差は一部しか説明しない。
 
 ## 未確認の点・次に確かめること
@@ -161,7 +161,7 @@
 
 **CBDir（UMAP 上。カッコ内は境界の細胞の数）**
 
-| 組（起点 → 終点） | stochastic A | stochastic B | dynamical A | dynamical B |
+| 遷移ペア（起点 → 終点） | stochastic A | stochastic B | dynamical A | dynamical B |
 |---|---|---|---|---|
 | Ductal → Ngn3 low EP | 0.047（765） | 0.061（762） | 0.109 | 0.075 |
 | Ngn3 low EP → Ngn3 high EP | 0.896（68） | 0.901（65） | 0.848 | 0.891 |
@@ -203,7 +203,7 @@
 - 違い1（Beta の先端）：B では、Beta の上端の流線が下向き（Pre-endocrine 側へ戻る向き）になる。A では上端に向かう（両モデル）。
   ただし、境界での Pre-endocrine → Beta の CBDir はほぼ同じ（0.78〜0.82）。
 - 違い2（latent time の終点）：A では Beta の上端が最も遅い（終点）。B では Alpha が最も遅く、Beta の上端は Alpha より早い。始点は、A は Ductal の左端、B は Ductal の上の小さな領域。
-- 違い3（Epsilon）：dynamical の Pre-endocrine → Epsilon が、A 0.170 から B −0.107 に下がった（境界の細胞 35〜37 個と少なく、A でも stochastic は −0.105 で、もともと不安定な組）。B の dynamical の流線では Epsilon の中に渦がある。
+- 違い3（Epsilon）：dynamical の Pre-endocrine → Epsilon が、A 0.170 から B −0.107 に下がった（境界の細胞 35〜37 個と少なく、A でも stochastic は −0.105 で、もともと不安定な遷移ペア）。B の dynamical の流線では Epsilon の中に渦がある。
 
 **違いの理由の候補（断定しない）**
 1. **unspliced の数え方の違い（Beta に集中）**：突き合わせで、STARsolo の unspliced が少ない差は少数の遺伝子（Ins2、Malat1、Meg3 など）に集中し、
@@ -211,7 +211,7 @@
    STARsolo は 1,405。Beta の先端の向きと latent time の終点の違いは、Beta での unspliced の減り方と同じ場所に出ており、これが原因の候補
    （velocity 遺伝子ごとの寄与は確かめていない）。
 2. **velocity 遺伝子の入れ替わり**：min_shared_counts の後の遺伝子が 7,197 → 6,965 に減り、velocity 遺伝子も 1,036 → 990（stochastic）。
-   使う遺伝子が少し変わったことで、細胞の少ない組（Epsilon・Delta）の値が動いた可能性。
+   使う遺伝子が少し変わったことで、細胞の少ない遷移ペア（Epsilon・Delta）の値が動いた可能性。
 3. **近傍のグラフの違い**：B のカウントから PCA・近傍を作り直したので、境界の細胞と平滑化（moments）が A と少し違う。
 4. **動的モデルの当てはめのばらつき**：Epsilon の値は A の中でもモデルによって符号が変わる（−0.105 と 0.170）。小さい集団の値は当てはめの違いで動きやすい。
 
@@ -242,7 +242,7 @@
 - 下に外れる 170細胞のうち 167 が Beta、3 が Pre-endocrine（clusters_coarse では Endocrine 167、Pre-endocrine 3）。
 - これらの細胞は UMI がやや多い（Gene の UMI の中央値 9,718。他の細胞は 7,699）。
 - 他のクラスタは、どれも対角線の少し下（差 −0.02〜−0.03）にまとまっている。Beta だけが、大きく下に外れる細胞を多く含む。
-  Ins2 の unspliced の差（突き合わせ）と合わせると、Beta で多い遺伝子の読みの分け方の違いが候補（断定しない）。
+  Ins2 の unspliced の差（突き合わせ）と合わせると、Beta で多い遺伝子のリードの分け方の違いが候補（断定しない）。
 
 ### V-5 status.tsv の GSE132188 の行（B の部分）の案（2026-11-21 の判定で、この案のとおり更新した）
 
@@ -274,13 +274,13 @@ omics.m の単価は未確認で、c と r の間とした）。タスクごと�
 
 ### 本番で1件を FASTQ から処理するときの見込み
 
-前提：SRR9201794 と同じ規模（読み 5.6 億、98 Gb、10x 3' v2）、参照はマウスの Ensembl 84（既存のインデックスを使い回す）。
+前提：SRR9201794 と同じ規模（リード 5.6 億、98 Gb、10x 3' v2）、参照はマウスの Ensembl 84（既存のインデックスを使い回す）。
 
 | 段階 | 時間（run 全体） | 費用 |
 |---|---|---|
 | SRA の写し（copy_sra.sh） | 数分〜十数分 | 0〜1 USD（転送料） |
 | sra_to_fastq | 約 80分 | 約 1.4 USD |
-| fastq_counts | 約 100分（STARsolo は読みの数にほぼ比例） | 約 2.4 USD（資源を見直せば下げられる。下の1） |
+| fastq_counts | 約 100分（STARsolo はリードの数にほぼ比例） | 約 2.4 USD（資源を見直せば下げられる。下の1） |
 | to_anndata（fastq_compare の一部） | 約 15分 | 約 0.03 USD |
 | velocity（velocity_batch） | 約 20分 | 約 0.06 USD |
 | **計** | **約 3.5〜4時間（待ち時間を含む。手作業は入力の確認と記録で 1〜2 時間）** | **約 4 USD（S3 の保存料と転送料を除く）** |
@@ -288,14 +288,14 @@ omics.m の単価は未確認で、c と r の間とした）。タスクごと�
 - 別の生物種・別の参照なら、star_index（約 45分、約 0.5 USD。ゲノムの大きさで変わる）が加わる。10x v3 などはケミストリの設定（chemistries.yaml）を足す。
 - 手順：datasets.yaml に fastq_input を書く → copy_sra.sh → sra_to_fastq → FASTQ を raw/fastq/ に写して記録 → fastq_counts →
   to_anndata → 細胞型ラベル・埋め込みを付けた入力 → velocity_batch → 図と指標の確認。
-- **本番では公開 h5ad が無い**ので、細胞型ラベルと埋め込みを別に用意する必要がある（著者の注釈 CSV があればそれを使う。無ければ自分でクラスタリングと UMAP を作るが、ラベルの付け方で工数がかかる）。練習 B の fastq_velocity_input は公開 h5ad を前提にしているので、そのままでは使えない。
+- **本番では公開 h5ad が無い**ので、細胞型ラベルと埋め込みを別に用意する必要がある（著者の細胞型アノテーションの CSV があればそれを使う。無ければ自分でクラスタリングと UMAP を作るが、ラベルの付け方で工数がかかる）。練習 B の fastq_velocity_input は公開 h5ad を前提にしているので、そのままでは使えない。
 
 ### 本番前に直すとよい点
 
 1. **starsolo の資源**：予約 16 vCPU・128 GiB に対し、メモリ最大 36.9 GiB・CPU 平均 10.5。64 GiB（omics.m.4xlarge 相当）に下げられる見込み（m の単価は未確認）。
 2. **to_anndata の資源**：予約 4 vCPU・32 GiB に対し、メモリ最大 4.1 GiB・CPU 最大 1.0。2 vCPU・16 GiB に下げられる。
-3. **本番の velocity の入力**：to_anndata の h5ad（X = Gene）に、注釈 CSV（細胞型ラベル・埋め込み）を付けて velocity_batch に渡せる形にする。
-   X を spliced にするか Gene にするかを決める（練習 B では A に合わせて spliced にした）。velocity_batch には注釈 CSV を読む仕組みが既にある。
+3. **本番の velocity の入力**：to_anndata の h5ad（X = Gene）に、細胞型アノテーションの CSV（細胞型ラベル・埋め込み）を付けて velocity_batch に渡せる形にする。
+   X を spliced にするか Gene にするかを決める（練習 B では A に合わせて spliced にした）。velocity_batch には細胞型アノテーションの CSV を読む仕組みが既にある。
 4. **velocity の h5ad を出力に**：細胞ごとの velocity の向きの比較（コサイン類似度）や、遺伝子ごとの寄与を後から確かめられるように、velocity_batch の出力に velocity の h5ad（または velocity 遺伝子の一覧）を足す。
    〔2026-11-21 訂正〕誤り。velocity_batch は既に velocity の h5ad を S3 に出力していた（docs/architecture.md 12節の12）。
 5. **FASTQ の置き場所**：FASTQ（73 GB）を raw/fastq/ に写して残すと保存料がかかる。fastq_counts の後に消す決まりにするか、run の出力のまま期限を決めて消す。

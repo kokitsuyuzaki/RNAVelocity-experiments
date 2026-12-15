@@ -9,9 +9,10 @@
 - docs/status.tsv：分類（category）、実施状況（status）。候補の件数・解析完了・見送り・未着手を数える
 - config/datasets.yaml：生物種の通称（species_common）。図の中の短い名前の生物種の部分が、これと合うかを確かめる
 - docs/report/figures/unspliced_vs_velocity.tsv：10の解析（行）、練習／本番（stage）、方法（method）、unspliced の割合。
-  reads=1（RamDA-seq の読みの数）は棒から除き、注に値を書く
+  reads=1（RamDA-seq のリードの数）は棒から除き、注に値を書く
 - docs/reports/production_summary.md：整合の判定の行（1節 本番、2節 練習）
-- docs/report/report.md：表7-1 の目安の値と、要旨・表7-1 のイソギンチャクの値
+- docs/report/report.md：表7-1 の目安の値と、要旨・表7-1 のイソギンチャク・ウニの値、7.4 節の手順（①〜⑦）
+- docs/report/client_provided_20261215.md：ウニの unspliced の割合（依頼者の提供。本業務で測った値ではない）
 
 日本語のフォント（Noto Sans CJK JP）が要るので、report イメージ（containers/report。pandoc3.14-2 から matplotlib 入り）で動かす：
   docker run --rm --platform linux/amd64 -v "$PWD":/work -w /work rnavelocity/report:<タグ> python scripts/report/fig_overview.py
@@ -30,6 +31,7 @@ DATASETS = "config/datasets.yaml"
 UNSPLICED = "docs/report/figures/unspliced_vs_velocity.tsv"
 PROD_SUMMARY = "docs/reports/production_summary.md"
 REPORT = "docs/report/report.md"
+PROVIDED = "docs/report/client_provided_20261215.md"
 OUTDIR = "docs/report/figures"
 
 # 図の中の短い名前（表示の言葉だけ。生物種の部分は datasets.yaml の species_common に含まれることを確かめる）
@@ -157,14 +159,21 @@ by_geo = {a["geo"]: a for a in analyses}
 larva, adult = by_geo.get("GSE200198"), by_geo.get("GSE288441")
 if need(larva is not None and adult is not None, "イソギンチャクの2件（GSE200198・GSE288441）がありません"):
     need(larva["method"].startswith("10x") and adult["method"] == "MARS-seq", "イソギンチャクの2件の方法が 10x・MARS-seq ではありません")
-    nem = f"10x {larva['u_str']}・MARS-seq {adult['u_str']}"
     need(f"10x {larva['u_str']}、MARS-seq {adult['u_str']}" in report, f"要旨に「10x {larva['u_str']}、MARS-seq {adult['u_str']}」がありません")
     need(f"イソギンチャクは {larva['u_str']}〜{adult['u_str']}" in t71_row("unspliced の割合"), "表7-1 のイソギンチャクの値が合いません")
-# 7.3 節の手順が①〜⑥で、⑤が未検証であること
-m = re.search(r"^## 7\.3 .*?(?=^## )", report, re.S | re.M)
-steps73 = re.findall(r"^\*\*([①-⑥]) (.+?)\*\*$", m.group(0), re.M) if m else []
-need([s for s, _ in steps73] == list("①②③④⑤⑥"), f"7.3 節の手順が①〜⑥ではありません：{steps73}")
-need(len(steps73) == 6 and "未検証" in steps73[4][1], "7.3 節の⑤が未検証の案になっていません")
+# ウニの値（依頼者の提供）と、10x などの範囲（RamDA-seq のリードの数を除く）
+prov = open(PROVIDED, encoding="utf-8").read()
+m = re.search(r"^\| ウニの unspliced の割合（全サンプルの平均） \| (0\.\d+) \|", prov, re.M)
+urchin = m.group(1) if need(m is not None, f"{PROVIDED} にウニの平均の行がありません") else "?"
+lo = min((a for a in analyses if not a["reads"]), key=lambda a: a["u"])["u_str"]
+hi = max((a for a in analyses if not a["reads"]), key=lambda a: a["u"])["u_str"]
+need(f"ウニは {urchin}（依頼者の提供）で、10x の値（{lo}〜{hi}）より高い" in t71_row("unspliced の割合"), "表7-1 のウニの値が合いません")
+need(f"全サンプルの平均で {urchin} だった" in report, f"要旨にウニの値 {urchin} がありません")
+# 7.4 節の手順が①〜⑦で、⑤・⑦が未検証であること
+m = re.search(r"^## 7\.4 .*?(?=^# )", report, re.S | re.M)
+steps74 = re.findall(r"^\*\*([①-⑦]) (.+?)\*\*$", m.group(0), re.M) if m else []
+need([s for s, _ in steps74] == list("①②③④⑤⑥⑦"), f"7.4 節の手順が①〜⑦ではありません：{steps74}")
+need(len(steps74) == 7 and "未検証" in steps74[4][1] and "未検証" in steps74[6][1], "7.4 節の⑤・⑦が未検証の案になっていません")
 
 if problems:
     print("材料が合わないので、図を作らずに止めます：", file=sys.stderr)
@@ -303,7 +312,7 @@ box(ax, 0.03, 0.05, 0.40, 0.27, GRbg, LINE, 0.9)
 ax.text(0.045, 0.28, "見えた傾向", fontsize=8, weight="bold", color=INK, va="center")
 for k, t in enumerate(["・前駆に近い側の移行は合いやすい",
                        "・成熟の終わりの段階や、境界の細胞が",
-                       "　少ない組は、合わないか判断できない",
+                       "　少ない遷移ペアは、合わないか判断できない",
                        "・4分類だけでは違いは説明できない"]):
     ax.text(0.045, 0.225 - k * 0.048, t, fontsize=7.4, color=INK, va="center")
 bars = sorted([a for a in analyses if not a["reads"]], key=lambda a: -a["u"])
@@ -318,7 +327,7 @@ def bar_label(a):
     return f"{name(a['geo'])}  {m}"
 
 
-ax.text(0.50, 0.80, "unspliced（スプライシング前）の読みの割合", fontsize=9, weight="bold", color=INK)
+ax.text(0.50, 0.80, "unspliced（スプライシング前）のリードの割合", fontsize=9, weight="bold", color=INK)
 bx = fig.add_axes([0.70, 0.19, 0.25, 0.57])
 ys = list(range(len(bars)))[::-1]
 for y, a in zip(ys, bars):
@@ -350,39 +359,48 @@ save(fig, "fig_overview2.png")
 # 枠の中の文字は 8.8 pt 以上にして、紙面で 8 pt 以上になるようにする
 fig, ax = canvas(9.5)
 ax.text(0.02, 0.977, "ウニに向けた要点：解析の前に確かめたいこと（提案。どれも仮説）", fontsize=13, weight="bold", color=INK, va="top")
-box(ax, 0.02, 0.795, 0.96, 0.135, OTbg, OT, 1.0)
-ax.text(0.04, 0.8625, "仮説：", fontsize=10.5, weight="bold", color=OT, va="center")
-ax.text(0.125, 0.8625, "unspliced の少ない生物種では velocity に使える遺伝子が減り、\n"
-        "向きが不安定になりうる（イソギンチャク成体の例）。\n"
-        "ウニの unspliced の割合は本業務では測っていない。\n"
-        f"イソギンチャクは方法を変えても低かった（{nem}）。",
-        fontsize=9.8, color=INK, va="center", linespacing=1.6)
-st = [("①", "試薬キットの\n版は合って\nいるか", "違うと細胞を\n拾えない\n（読みの先頭で\n確かめる）"),
-      ("②", "velocity に\n足りる情報\nがあるか", "unspliced の\n割合と\nvelocity\n遺伝子の数\nを見る"),
-      ("③", "比べる条件は\nそろって\nいるか", "集計の道具や\n参照が違うと\nunspliced の\n値が変わる"),
-      ("④", "細胞の分け方\nは信頼\nできるか", "著者の細胞の\n組とラベルを\n使う"),
-      ("⑤", "遺伝子の注釈\nは足りて\nいるか", "3' 側に\n延ばした\n遺伝子モデル\nでも数える"),
-      ("⑥", "向きは\n確かか", "2つのモデル\nと固定した\n埋め込みで\n一致を見る")]
-w, g, x0, y, h = 0.150, 0.012, 0.02, 0.385, 0.375
+box(ax, 0.02, 0.715, 0.96, 0.215, OTbg, OT, 1.0)
+ax.text(0.04, 0.8225, "仮説の\n見直し", fontsize=10.5, weight="bold", color=OT, va="center", linespacing=1.4)
+ax.text(0.145, 0.8225,
+        f"ウニの unspliced の割合は {urchin}（依頼者の提供）で、本報告の値（{lo}〜{hi}）より高い。\n"
+        "「unspliced が少ないとうまくいかない」は、ウニの主な理由ではない。\n"
+        "別の候補（どちらも未確認）：\n"
+        "・遺伝子アノテーションの抜け：スプライス済みのリードが\n"
+        "　イントロン扱いになり、unspliced が高く出る（⑤）\n"
+        "・全身の細胞を測るのでクラスタが多い（依頼者の仮説。⑦）",
+        fontsize=9.6, color=INK, va="center", linespacing=1.55)
+st = [("①", "試薬キット\nの版は\n合って\nいるか", "違うと細胞\nを拾えない\n（リードの\n先頭で\n確かめる）"),
+      ("②", "velocity\nに足りる\n情報が\nあるか", "unspliced\nの割合と\nvelocity\n遺伝子の数\nを見る"),
+      ("③", "比べる\n条件は\nそろって\nいるか", "集計の道具\nや参照が\n違うと値が\n変わる"),
+      ("④", "細胞の\n分け方は\n信頼\nできるか", "著者の\n細胞セット\nとラベル\nを使う"),
+      ("⑤", "遺伝子の\nアノテー\nションは\n確かか", "エキソンの\n抜けを見る。\n3' 側を\n延ばしても\n数える"),
+      ("⑥", "向きは\n確かか", "2つの\nモデルと\n固定した\n埋め込みで\n一致を見る"),
+      ("⑦", "クラスタを\n絞ると\n変わるか", "全体と\n系列ごとの\n解析を\n比べる")]
+n_st = len(st)
+g, x0, y, h = 0.010, 0.02, 0.345, 0.335
+w = (0.96 - g * (n_st - 1)) / n_st
 for k, (n, t, s) in enumerate(st):
     x = x0 + k * (w + g)
     box(ax, x, y, w, h, ACCbg, ACC, 1.5 if n == "②" else 0.9)
-    ax.text(x + 0.014, y + h - 0.03, n, ha="left", va="center", fontsize=14, weight="bold", color=ACC)
-    ax.plot([x + 0.012, x + w - 0.012], [y + h * 0.52, y + h * 0.52], color=LINE, lw=0.7)
-    ax.text(x + w / 2, y + h * 0.71, t, ha="center", va="center", fontsize=11, weight="bold", color=INK, linespacing=1.4)
-    ax.text(x + w / 2, y + h * 0.27, s, ha="center", va="center", fontsize=9.6, color=SUB, linespacing=1.5)
-    if n == "⑤":
-        ax.text(x + w - 0.01, y + h - 0.03, "未検証", ha="right", va="center", fontsize=8.8, color="white",
-                bbox=dict(boxstyle="round,pad=0.25", fc=OT, ec="none"))
-    if k < 5:
-        arrow(ax, x + w + 0.001, y + h / 2, x + w + g - 0.001, y + h / 2)
-box(ax, 0.02, 0.03, 0.96, 0.32, GRbg, LINE, 0.9)
-ax.text(0.04, 0.312, f"② の目安（案。今回の{n_an}の解析の値から。合否の基準ではない）", fontsize=10.5, weight="bold", color=INK, va="center")
-tips = [f"前処理の後に残る遺伝子が {THRESH['genes']} を下回る\n→ 深さ・細胞の数・条件を見直してから進める",
-        f"velocity 遺伝子が {THRESH['vgenes']} 前後かそれより少ない\n→ 向きの解釈を慎重にする",
-        f"unspliced の割合が {THRESH['unspliced']} 前後以下\n→ 割合だけで止めず、細胞あたりの unspliced の数も見る",
-        f"見たい組の境界の細胞が {THRESH['boundary']} 未満\n→ 試料を足す"]
-for k, t in enumerate(tips):
-    ax.text(0.045, 0.275 - k * 0.062, "・", fontsize=10, color=INK, va="top")
-    ax.text(0.075, 0.275 - k * 0.062, t, fontsize=10, color=INK, va="top", linespacing=1.45)
+    ax.text(x + 0.010, y + h - 0.025, n, ha="left", va="center", fontsize=13, weight="bold", color=ACC)
+    ax.plot([x + 0.010, x + w - 0.010], [y + h * 0.50, y + h * 0.50], color=LINE, lw=0.7)
+    ax.text(x + w / 2, y + h * 0.71, t, ha="center", va="center", fontsize=10, weight="bold", color=INK, linespacing=1.35)
+    ax.text(x + w / 2, y + h * 0.25, s, ha="center", va="center", fontsize=8.8, color=SUB, linespacing=1.45)
+    if n in ("⑤", "⑦"):
+        ax.text(x + w - 0.008, y + h - 0.025, "未検証", ha="right", va="center", fontsize=8.8, color="white",
+                bbox=dict(boxstyle="round,pad=0.22", fc=OT, ec="none"))
+    if k < n_st - 1:
+        arrow(ax, x + w + 0.0005, y + h / 2, x + w + g - 0.0005, y + h / 2)
+box(ax, 0.02, 0.03, 0.96, 0.29, GRbg, LINE, 0.9)
+ax.text(0.04, 0.287, f"② の目安（案。今回の{n_an}の解析の値から。合否の基準ではない）", fontsize=10.5, weight="bold", color=INK, va="center")
+tips = [f"前処理の後に残る遺伝子が {THRESH['genes']} を下回る → 深さ・細胞の数・条件を見直してから進める",
+        f"velocity 遺伝子が {THRESH['vgenes']} 前後かそれより少ない → 向きの解釈を慎重にする",
+        f"unspliced の割合が {THRESH['unspliced']} 前後以下 → 割合だけで止めず、細胞あたりの unspliced の数も見る\n"
+        f"今回の 10x の範囲（{lo}〜{hi}）より高い → アノテーションの抜けを疑い、⑤を先に行う",
+        f"見たい遷移ペアの境界の細胞が {THRESH['boundary']} 未満 → 試料を足す"]
+yy = 0.255
+for t in tips:
+    ax.text(0.045, yy, "・", fontsize=9.6, color=INK, va="top")
+    ax.text(0.07, yy, t, fontsize=9.6, color=INK, va="top", linespacing=1.5)
+    yy -= 0.024 * (t.count("\n") + 1) + 0.03
 save(fig, "fig_overview3.png")

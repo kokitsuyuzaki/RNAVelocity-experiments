@@ -9,15 +9,15 @@
 - run ID・所要時間の細部は作業記録を参照（リポジトリには書かない）。
 
 **要点**
-- 対象は 3時点（Day4・6・8）× 2 レーンの 6 run（spot 3.24 億、FASTQ 約 17.9 GB、SRA 12.6 GB）と、GEO の注釈の著者の細胞 12,190。
-- 読みは R1 28 bp（CB 16 ＋ UMI 12）・R2 90 bp。R1 の先頭16塩基は 10x v3 の許可リストと 91.5〜93.0% 一致（1塩基違いまで 96.6〜97.7%）。
+- 対象は 3時点（Day4・6・8）× 2 レーンの 6 run（spot 3.24 億、FASTQ 約 17.9 GB、SRA 12.6 GB）と、GEO のアノテーションの著者の細胞 12,190。
+- リードは R1 28 bp（CB 16 ＋ UMI 12）・R2 90 bp。R1 の先頭16塩基は 10x v3 のホワイトリスト（許可リスト）と 91.5〜93.0% 一致（1塩基違いまで 96.6〜97.7%）。
 - 参照は GENCODE v32 の GTF を 10x の GRCh38-2020-A と同じ考え方で絞ったもの。絞った 36,601 遺伝子は、著者の行列の 36,601 遺伝子と ID まで一致した。
 - UMAP は公開されていないので作り直す。作り直した埋め込みの上の CBDir は判断に使いにくいので、ICVCoh と図の目視を合わせて判断する（4節）。
 - 3時点の試料は、③（GSE288441）で作ったまとめる段（fastq_annotated_input 版3）でまとめる。埋め込みの列を省けるように、scvelo イメージを 0.3.4-10 にした。
 - 残りの run の見積もり：約 2.5〜3.5 時間、約 2.5〜3.9 USD（6節。転送料・保存料を除く）。実際は 9 run・約 1.41 USD（9.7節）。
 - 結果（2026-11-26）：著者の細胞 12,190 は全て対応し、unspliced の割合は 0.222。velocity_batch は前処理の近傍の計算で止まった（9.6節）。
 - 結果（2026-11-28、scvelo0.3.4-11）：velocity 遺伝子 862（stochastic）・485（dynamical）、ICVCoh の平均 0.91・0.82。
-  YS_1 → SYS（0.35・0.52）と Early_ExEM_2 → ExEM_1（0.61・0.58）は正、胚盤葉上層の2組は負か弱い（−0.31〜0.20）。CBDir は作り直した UMAP（3時点を統合していない）上の値なので参考扱いとし、判断は ICVCoh と図を合わせた（10・12節）。
+  YS_1 → SYS（0.35・0.52）と Early_ExEM_2 → ExEM_1（0.61・0.58）は正、胚盤葉上層の2ペアは負か弱い（−0.31〜0.20）。CBDir は作り直した UMAP（3時点を統合していない）上の値なので参考扱いとし、判断は ICVCoh と図を合わせた（10・12節）。
 
 ## 1. 対象の範囲（2026-11-25）
 
@@ -30,18 +30,18 @@
 
 - 3時点すべてを使う（受託者の指定）。spot の数は ENA の read_count（2026-11-25）。FASTQ は ENA の fastq_bytes の合計で約 17.9 GB。
 - GEO の data_processing：cellranger 7.1.0 count → cellranger aggr（「1 - W3_SEM_Day4, 2 - W3_SEM_Day6, 3 - W3_SEM_Day8」）。
-  遺伝子 1,000 未満・8,000 超・ミトコンドリア 15% 超の細胞を除いた 12,190 細胞が注釈にある（GEO の filtered 行列は 16,626 バーコード）。
-- 細胞 ID（`AAACCCAAGGTGCCTC-3` の形）の接尾辞と注釈の sample 列（W3_SEM_Day4/6/8）は全ての細胞で合う（`scripts/gse229578_annotation.py` で確かめた）。
+  遺伝子 1,000 未満・8,000 超・ミトコンドリア 15% 超の細胞を除いた 12,190 細胞がアノテーションにある（GEO の filtered 行列は 16,626 バーコード）。
+- 細胞 ID（`AAACCCAAGGTGCCTC-3` の形）の接尾辞とアノテーションの sample 列（W3_SEM_Day4/6/8）は全ての細胞で合う（`scripts/gse229578_annotation.py` で確かめた）。
 - 1 時点 = 1 GEM のウェル（Day4 は約 80 個、Day6・8 は約 50 個の SEM をまとめて1レーン。論文の Methods）。時点ごとに STARsolo を流す（試料 3）。
   時点の間で同じバーコードは別の細胞になるので、細胞 ID の表（`GSE229578_SEM.cell_id_map.tsv`：試料・バーコード → `<バーコード>-<1|2|3>`）でまとめる。
 
-## 2. 読みの構成と細胞バーコード（2026-11-25）
+## 2. リードの構成と細胞バーコード（2026-11-25）
 
 fastq イメージ（sra-tools 3.4.1）を Mac で `docker run` し、NCBI から 6 run の先頭だけを読んだ（`vdb-dump -R 1 -C READ_TYPE,READ_LEN,SPOT_LEN`、
 `fastq-dump -X 5000 --split-files`）。保存した FASTQ は作業用の一時ディレクトリだけ。照合は Mac で行った（5,000 本 × 6 run の文字列の照合。
 解析の計算ではない確認として。GSE146736・GSE288441 と同じ扱い）。
 
-| run | 時点 | 読みの種類 | 長さ（先頭 5,000 spot） | v3 と完全一致 | v3 と1塩基違いまで | v2 と完全一致 | N を含む |
+| run | 時点 | リードの種類 | 長さ（先頭 5,000 spot） | v3 と完全一致 | v3 と1塩基違いまで | v2 と完全一致 | N を含む |
 |---|---|---|---|---|---|---|---|
 | SRR24152059 | Day4 | BIOLOGICAL ×2 | 全て 28・90 | 93.0% | 97.7% | 1.3% | 148 |
 | SRR24152058 | Day4 | 同上 | 同上 | 92.0% | 97.5% | 1.1% | 200 |
@@ -51,8 +51,8 @@ fastq イメージ（sra-tools 3.4.1）を Mac で `docker run` し、NCBI か�
 | SRR24152055 | Day8 | 同上 | 同上 | 91.9% | 97.4% | 1.5% | 213 |
 
 - R1 28 bp（CB 16 ＋ UMI 12）・R2 90 bp（cDNA）。ENA の base_count / read_count = 118 = 28 + 90 とも合う。I1 は SRA に無い。
-- 許可リストは Cell Ranger 10.1.0 の `3M-february-2018_TRU.txt`（`references.yaml` の `10x_v3_whitelist`。S3 に置き済み）。v2 のリスト（737K-august-2016）とはほとんど一致しない。
-- 著者の細胞 12,190 のバーコードは、全て v3 の許可リストにある。
+- ホワイトリストは Cell Ranger 10.1.0 の `3M-february-2018_TRU.txt`（`references.yaml` の `10x_v3_whitelist`。S3 に置き済み）。v2 のリスト（737K-august-2016）とはほとんど一致しない。
+- 著者の細胞 12,190 のバーコードは、全て v3 のホワイトリストにある。
 - ケミストリ `10x_v3`（`chemistries.yaml` に足した）：`--soloCBstart 1 --soloCBlen 16 --soloUMIstart 17 --soloUMIlen 12`。照合と UMI の扱いは STAR の既定
   （10x_v2・10x_v3_r1_26 と同じ。Cell Ranger に合わせた `1MM_multi_Nbase_pseudocounts`・`1MM_CR` などは使わない）。
 
@@ -76,7 +76,7 @@ fastq イメージ（sra-tools 3.4.1）を Mac で `docker run` し、NCBI か�
 
 ## 4. ラベルと埋め込み
 
-- ラベル：GEO の注釈の `cell curated annotation`（16種）を `cell_type` の列にした注釈 CSV（`GSE229578_SEM.annotation.csv`。`scripts/gse229578_annotation.py`）。
+- ラベル：GEO のアノテーションの `cell curated annotation`（16種）を `cell_type` の列にした細胞型アノテーションの CSV（`GSE229578_SEM.annotation.csv`。`scripts/gse229578_annotation.py`）。
   Seurat のクラスタ（13）と、その名前（`seurat_cluster_annotation`）も残す。
 - 細胞型と時点（Day4・Day6・Day8）の細胞数：
 
@@ -99,7 +99,7 @@ fastq イメージ（sra-tools 3.4.1）を Mac で `docker run` し、NCBI か�
 | CTB_like | 31 | 31 | 0 | 0 | 10 |
 | Trophoblast | 20 | 16 | 0 | 4 | 10・12 |
 
-- **埋め込み：UMAP は公開されていないので作り直す**（GEO の注釈に埋め込みの列が無く、解析のコードが読む `sem.rds` も公開されていない）。
+- **埋め込み：UMAP は公開されていないので作り直す**（GEO のアノテーションに埋め込みの列が無く、解析のコードが読む `sem.rds` も公開されていない）。
   velocity_batch の前処理の近傍のグラフ（PCA 30・近傍 30）から UMAP を作る（`analysis.embeddings` の `from: recompute`）。
   - 著者の UMAP は、Seurat の統合（`FindIntegrationAnchors`・`IntegrateData`、dims 1:10）→ PCA 30 → `RunUMAP(dims = 1:10)`（コードと Methods）。作り直す UMAP とは別のもので、
     論文の Fig. 6a の図と同じ形になるとは限らない。
@@ -113,7 +113,7 @@ fastq イメージ（sra-tools 3.4.1）を Mac で `docker run` し、NCBI か�
 
 ## 5. 既知の分化方向（expected_transitions）
 
-| 組 | 出典 | 印 |
+| 遷移ペア | 出典 | 印 |
 |---|---|---|
 | Epiblast_1 → Posterior_Epiblast_2 | ED Fig. 11b–d：胚盤葉上層の擬似時間は「epiblast-like（E＋A）から始まり、committed epiblast-like（B）か posterior epiblast-like（D）の2つの道筋に進む」。本文（Fig. 6 の節）も「パターンの無い epiblast-like から」 | |
 | Epiblast_1 → Commited_Epiblast_3 | 同上 | |
@@ -126,8 +126,8 @@ fastq イメージ（sra-tools 3.4.1）を Mac で `docker run` し、NCBI か�
   Seurat のどのクラスタかは分からない。推測）。
 - **系列をまたいだ latent time は比べられない**：SEM は胚盤葉上層・栄養膜・原始内胚葉（YS・ExEM の元）を別々に誘導した細胞を合わせて作るので、
   系列の間に分化の関係は無い（論文の SEM の作り方）。latent time は系列の中の順だけを見る。
-- 入れない組：Epiblast_4（cluster 11。ED Fig. 11 の再クラスタ A〜E との対応が分からない）、胚盤葉上層 → 羊膜（論文に擬似時間が無い）。
-- 時点の並び（Day4 → 6 → 8）は、論文に scRNA-seq での時点の傾向の解析が無いので、組の出典にはしない（参考として、Epiblast_1 は Day8 で少なく、ExEM_1 は Day6・8 で多い）。
+- 入れない遷移ペア：Epiblast_4（cluster 11。ED Fig. 11 の再クラスタ A〜E との対応が分からない）、胚盤葉上層 → 羊膜（論文に擬似時間が無い）。
+- 時点の並び（Day4 → 6 → 8）は、論文に scRNA-seq での時点の傾向の解析が無いので、遷移ペアの出典にはしない（参考として、Epiblast_1 は Day8 で少なく、ExEM_1 は Day6・8 で多い）。
 
 ## 6. 残りの run の見積もり（止めている）
 
@@ -137,8 +137,8 @@ fastq イメージ（sra-tools 3.4.1）を Mac で `docker run` し、NCBI か�
 |---|---|---|---|
 | SRA の写し（copy_sra.sh） | 6 run、12.6 GB（S3→S3、us-east-1 → 東京） | 約 5〜10分 | 転送料 0〜0.25 USD（コピー元の所有者が払う見込み）、保存料 約 0.31 USD/月 |
 | sra_to_fastq（版3） | 6 run を並行。spot 5,075〜5,656 万なので各 8 vCPU・16 GiB（omics.c.2xlarge） | run 全体 約 25〜40分 | 約 0.5〜0.9 USD（GSE146736 の 4 run・4.4 億 spot が 16 vCPU で 約 1.0 USD） |
-| fastq_counts（版5）× 3 | 時点ごと 1.0〜1.1 億 読み（R2 90 bp）、ヒトのインデックス（tar 29.7 GB）。starsolo は 16 vCPU・64 GiB（既定） | 各 40〜60分（並行） | 計 約 1.8〜2.4 USD |
-| fastq_compare（版5）× 3 | to_anndata・qc（組は著者の細胞） | 各 約 10〜15分（並行） | 計 約 0.05 USD |
+| fastq_counts（版5）× 3 | 時点ごと 1.0〜1.1 億 リード（R2 90 bp）、ヒトのインデックス（tar 29.7 GB）。starsolo は 16 vCPU・64 GiB（既定） | 各 40〜60分（並行） | 計 約 1.8〜2.4 USD |
+| fastq_compare（版5）× 3 | to_anndata・qc（細胞セットは著者の細胞） | 各 約 10〜15分（並行） | 計 約 0.05 USD |
 | fastq_annotated_input（版3） | 3時点をまとめる（12,190 細胞・36,601 遺伝子） | 約 8分 | 0.01 USD 未満 |
 | velocity_batch（版7） | 12,190 細胞。動的モデル | 約 20〜30分 | 約 0.1〜0.3 USD |
 | **計** | | **約 2.5〜3.5 時間**（待ち時間を含む） | **約 2.5〜3.9 USD**（転送料・保存料を除く） |
@@ -175,10 +175,10 @@ fastq イメージ（sra-tools 3.4.1）を Mac で `docker run` し、NCBI か�
 | 段階 | 中身 | 結果 |
 |---|---|---|
 | SRA の写し（copy_sra.sh） | 6 run、12.6 GB | 6 件とも大きさが一致（コピー元に CRC64NVME が無いので大きさだけ）。size と写しの CRC64NVME を datasets.yaml に記録 |
-| sra_to_fastq（版3） | 6 run を並行。spot 5,075〜5,656 万なので各 8 vCPU・16 GiB（omics.c.2xlarge。版3の式どおり） | 6 run とも読みの数 = spot 数、長さ 28・90。FASTQ 12 本（25.1 GB）を raw/fastq/ に写し、sha256・size・CRC64NVME を記録 |
+| sra_to_fastq（版3） | 6 run を並行。spot 5,075〜5,656 万なので各 8 vCPU・16 GiB（omics.c.2xlarge。版3の式どおり） | 6 run ともリードの数 = spot 数、長さ 28・90。FASTQ 12 本（25.1 GB）を raw/fastq/ に写し、sha256・size・CRC64NVME を記録 |
 | fastq_counts（版5）× 3 | 時点ごと（2 レーン）。starsolo 16 vCPU・64 GiB | 3つとも COMPLETED（9.2節） |
-| fastq_compare（版5）× 3 | 組は著者の細胞（author_cells） | Day4 2,957・Day6 5,991・Day8 3,242（計 12,190）。**全て raw の行列にあった**（9.3節） |
-| fastq_annotated_input（版3） | 3試料をまとめ、細胞 ID を `<バーコード>-<1|2|3>` に | 12,190 細胞・36,601 遺伝子。注釈の細胞の欠け 0。h5ad（503 MB）を `inputs/GSE229578_SEM/` に写して sha256 を記録 |
+| fastq_compare（版5）× 3 | 細胞セットは著者の細胞（author_cells） | Day4 2,957・Day6 5,991・Day8 3,242（計 12,190）。**全て raw の行列にあった**（9.3節） |
+| fastq_annotated_input（版3） | 3試料をまとめ、細胞 ID を `<バーコード>-<1|2|3>` に | 12,190 細胞・36,601 遺伝子。アノテーションの細胞の欠け 0。h5ad（503 MB）を `inputs/GSE229578_SEM/` に写して sha256 を記録 |
 | velocity_batch（版7） | 作り直す UMAP、起点 Epiblast_1 | **FAILED**：preprocess（前処理）で止まった（9.6節）。inspect_input・prepare は通った |
 
 - sra_to_fastq の版3（spot 数で vCPU を変える）は、式どおり 8 vCPU が選ばれた（docs/architecture.md 12節の18 の動作の確認）。メモリの最大は 1.9〜2.2 GiB。
@@ -188,12 +188,12 @@ fastq イメージ（sra-tools 3.4.1）を Mac で `docker run` し、NCBI か�
 
 | 項目 | SEM_Day4 | SEM_Day6 | SEM_Day8 |
 |---|---|---|---|
-| 読み（spot） | 109,194,123 | 102,168,129 | 112,487,858 |
-| 正しいバーコードの読み（Gene） | 97.4% | 96.7% | 97.3% |
+| リード（spot） | 109,194,123 | 102,168,129 | 112,487,858 |
+| 正しいバーコードのリード（Gene） | 97.4% | 96.7% | 97.3% |
 | ゲノムに1か所でマップ | 82.3% | 85.7% | 86.9% |
 | 複数か所にマップ | 12.3% | 10.1% | 9.1% |
 | 短すぎてマップされない | 5.1% | 3.9% | 3.7% |
-| 遺伝子に1つだけ入った読み（Gene） | 62.1% | 62.4% | 60.0% |
+| 遺伝子に1つだけ入ったリード（Gene） | 62.1% | 62.4% | 60.0% |
 | 飽和度（Sequencing Saturation） | 0.155 | 0.128 | 0.179 |
 | 著者の細胞 | 2,957 | 5,991 | 3,242 |
 | 著者の細胞の Gene の UMI（中央値・最小） | 11,598・550 | 6,823・420 | 11,913・744 |
@@ -202,11 +202,11 @@ fastq イメージ（sra-tools 3.4.1）を Mac で `docker run` し、NCBI か�
 
 - マップの割合（82〜87%）は、練習・GSE288441（36〜43%）より高く、ヒトの 10x のデータとして普通の値（推測。著者の値は論文に無い）。
 - starsolo のメモリの最大は 33.6〜34.0 GiB（予約 64 GiB）。12〜19分（omics.m.4xlarge）。
-- 判定と著者の細胞の違いは、主に UMI の少ない細胞（著者の細胞の最小 420〜744 UMI に対し、判定の下限は 2,502〜5,845）。組は著者の細胞を使う（docs/architecture.md 8節の13）。
+- 判定と著者の細胞の違いは、主に UMI の少ない細胞（著者の細胞の最小 420〜744 UMI に対し、判定の下限は 2,502〜5,845）。細胞セットは著者の細胞を使う（docs/architecture.md 8節の13）。
 
 ### 9.3 著者の細胞の対応（時点ごと）
 
-| 時点 | 著者の細胞 | raw の行列にあった | STARsolo の組（author_cells）の細胞 | まとめた後 |
+| 時点 | 著者の細胞 | raw の行列にあった | STARsolo の細胞セット（author_cells）の細胞 | まとめた後 |
 |---|---|---|---|---|
 | Day4 | 2,957 | 2,957 | 2,957 | 2,957 |
 | Day6 | 5,991 | 5,991 | 5,991 | 5,991 |
@@ -306,7 +306,7 @@ fastq イメージ（sra-tools 3.4.1）を Mac で `docker run` し、NCBI か�
 - 単体テスト：8,300 細胞の合成データで preprocess が通り、近傍までの距離が総当たりの kNN と一致する（直す前のコードでは run と同じ `getnnz` のエラー）。
   240 細胞では、指定が無いときと `distances`・`connectivities` が一致する。
 - 練習 A（GSE132188、3,696 細胞）を scvelo0.3.4-11 で流し直し、`docs/reports/GSE132188/GSE132188.metrics.json`（scvelo0.3.4-4）と比べた：
-  - stochastic：velocity 遺伝子 1,036、CBDir 7組・ICVCoh の全ての値が**完全に一致**。
+  - stochastic：velocity 遺伝子 1,036、CBDir 7ペア・ICVCoh の全ての値が**完全に一致**。
   - dynamical：velocity 遺伝子 1,023 で一致。CBDir・ICVCoh の差は最大 1.6×10⁻⁹（Pre-endocrine → Delta）。浮動小数点の計算順による誤差の大きさで、表の桁では変わらない。
   - 費用 約 0.05 USD、run の実行 15分。
 
@@ -318,13 +318,13 @@ latent time の起点は Epiblast_1（指定、1,483 細胞）。
 | 項目 | stochastic | dynamical |
 |---|---|---|
 | velocity 遺伝子 | 862 | 485 |
-| CBDir の平均（6組） | 0.291 | 0.415 |
-| CBDir の平均（境界 20 以上の4組） | 0.210 | 0.191 |
+| CBDir の平均（6ペア） | 0.291 | 0.415 |
+| CBDir の平均（境界 20 以上の4ペア） | 0.210 | 0.191 |
 | ICVCoh の平均（全16クラスタ） | 0.908 | 0.817 |
 
 **CBDir（作り直した UMAP 上。参考扱い：velocity を写す近傍のグラフと埋め込みが同じ前処理から作られるため、著者の埋め込みでの値とは比べにくい。4節）**
 
-| 組（起点 → 終点） | stochastic | dynamical | 境界の細胞 | 印 |
+| 遷移ペア（起点 → 終点） | stochastic | dynamical | 境界の細胞 | 印 |
 |---|---|---|---|---|
 | Epiblast_1 → Posterior_Epiblast_2 | −0.314 | −0.216 | 1,169 | |
 | Epiblast_1 → Commited_Epiblast_3 | 0.196 | −0.112 | 562 | |
@@ -392,7 +392,7 @@ latent time の起点は Epiblast_1（指定、1,483 細胞）。
 | YS-like → SYS-like（ED Fig. 13c） | YS_1 → SYS は両モデルで正（0.35・0.52、境界 406）。流線も YS_1 から SYS へ | **再現できた**（CBDir は参考扱い。流線・ICVCoh〔0.88〜0.92〕と合わせて） |
 | epiblast-like → posterior epiblast-like（ED Fig. 11b–d） | Epiblast_1 → Posterior_Epiblast_2 は両モデルで負（−0.31・−0.22、境界 1,169） | **不一致** |
 | epiblast-like → committed epiblast-like（同上） | Epiblast_1 → Commited_Epiblast_3 は stochastic で正（0.20）、dynamical で負（−0.11）。stochastic の流線は Commited_Epiblast_3 へ向かう | **判断できない**（モデルで向きが違う） |
-| 早い ExEM（cluster 2・8）→ 遅い ExEM（cluster 6・0）（解析のコードの比較の表。擬似時間ではない） | Early_ExEM_2 → ExEM_1 は両モデルで正（0.61・0.58）。流線も ExEM_4・Early_ExEM_2 から ExEM_1・ExEM_3 へ。latent time も同じ並び | **おおむね整合**（論文の擬似時間ではなく、コードのクラスタ名からの推測の組。caution） |
+| 早い ExEM（cluster 2・8）→ 遅い ExEM（cluster 6・0）（解析のコードの比較の表。擬似時間ではない） | Early_ExEM_2 → ExEM_1 は両モデルで正（0.61・0.58）。流線も ExEM_4・Early_ExEM_2 から ExEM_1・ExEM_3 へ。latent time も同じ並び | **おおむね整合**（論文の擬似時間ではなく、コードのクラスタ名からの推測の遷移ペア。caution） |
 | CTB → STB（一般の知見） | 境界の細胞が 1 | **判断できない** |
 | YS_2 → SYS | 境界の細胞が 4 | **判断できない** |
 
@@ -410,15 +410,15 @@ latent time の起点は Epiblast_1（指定、1,483 細胞）。
 
 ## 12. 判定（2026-11-28）
 
-**基準をそろえた（2026-12-09）**：報告書（docs/report/report.md）3.4 節の基準を当てはめた。判断に使う組は、論文の本文・図に向きの根拠があり、caution が無く、境界の細胞が 20 以上の組。下の判定の日付と、判定のときの文面は変えない。
-- 判断に使う組：Epiblast_1 → Posterior_Epiblast_2（両モデルで負）、Epiblast_1 → Commited_Epiblast_3（モデルで符号が分かれる）、YS_1 → SYS（両モデルで正）。Early_ExEM_2 → ExEM_1 は caution なので数えない。
+**基準をそろえた（2026-12-09）**：報告書（docs/report/report.md）3.4 節の基準を当てはめた。判断に使う遷移ペアは、論文の本文・図に向きの根拠があり、caution が無く、境界の細胞が 20 以上の遷移ペア。下の判定の日付と、判定のときの文面は変えない。
+- 判断に使う遷移ペア：Epiblast_1 → Posterior_Epiblast_2（両モデルで負）、Epiblast_1 → Commited_Epiblast_3（モデルで符号が分かれる）、YS_1 → SYS（両モデルで正）。Early_ExEM_2 → ExEM_1 は caution なので数えない。
 - 整合の判定：**部分的に整合**（変わらない）。
 
 受託者の判定（2026-11-28）：
 - **状態：解析完了**。FASTQ から velocity まで通り、既知の方向と数値・図で照らし合わせた。
 - **論文との整合：部分的に整合**。
   - YS → SYS は両モデルで整合（CBDir 0.35〜0.52、流線も合う）。
-  - ExEM の系（早い ExEM → 遅い ExEM。コードの比較の表からの推測の組）も両モデルで整合（0.58〜0.61、latent time の並びも合う）。
+  - ExEM の系（早い ExEM → 遅い ExEM。コードの比較の表からの推測の遷移ペア）も両モデルで整合（0.58〜0.61、latent time の並びも合う）。
   - 胚盤葉上層の epiblast → posterior epiblast は両モデルで逆向き（−0.31〜−0.22）。
   - ほかは判断できない：epiblast → committed epiblast はモデルで向きが違う（0.20／−0.11）。CTB → STB・YS_2 → SYS は境界の細胞が 1・4。
 - **CBDir は作り直した UMAP（3時点を統合していない）上の値なので参考扱い**。velocity を写す近傍のグラフと埋め込みが同じ前処理から作られ、
