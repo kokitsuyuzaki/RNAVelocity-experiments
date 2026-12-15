@@ -13,9 +13,9 @@
   - 既知の分化方向（expected_transitions。docs/architecture.md 8節の7）
       selected_practice が true なら必須。mapping で、label_column（空でない文字列）と pairs がある
       label_column は downstream_input の label_column と同じ（downstream_input があるとき）
-      pairs は1組以上のリストで、各組は [起点, 終点] の2要素（空でない文字列、起点と終点は別）。同じ組の重複は不可
+      pairs は1つ以上のリストで、各遷移ペアは [起点, 終点] の2要素（空でない文字列、起点と終点は別）。同じ遷移ペアの重複は不可
       source は空でない文字列（必須）、notes は文字列か null
-      caution（省略可）は {pair, reason} の並びで、pair は pairs の1組、reason は空でない文字列
+      caution（省略可）は {pair, reason} の並びで、pair は pairs の1つ、reason は空でない文字列
       selected_practice が true でないデータに書いても、同じ形かを確かめる
   - A の解析条件（analysis。docs/methods.md 2節）
       selected_practice が true で practice_mode に downstream を含むなら必須
@@ -23,13 +23,13 @@
       embeddings は basis が重複せず、from は obsm（key）/ annotation（columns の2列）/ recompute（umap のみ）、
         role は primary / reference で、primary はちょうど1つ
       subset は null か {column, values}（values は空でない文字列の並び）。column が downstream_input の
-        label_column と同じなら、values は expected_transitions の組に出てくるクラスタを全部含む
+        label_column と同じなら、values は expected_transitions の遷移ペアに出てくるクラスタを全部含む
       label_palette は data / scanpy のどちらか、latent_time_root は null か空でない文字列（クラスタ名）
   - 本番の選定
       selected_main は true / false（true にできるのは main_candidate と、練習に採用しなかった practice_candidate〔selected_practice: false〕）。true なら scope・fastq_input・main_input・
       expected_transitions・analysis が必須。main_input は name（<GEO_ID>_<名前>）・matrix（<name>.h5ad）・label_column
       （expected_transitions の label_column と同じ）を持つ。analysis の埋め込みは obsm から（main_input の h5ad の obsm）
-  - files の各要素に name / url / mode / sha256 があり、mode は downstream / fastq / labels（本番のラベルの元の rds・注釈 CSV）のどれか、
+  - files の各要素に name / url / mode / sha256 があり、mode は downstream / fastq / labels（本番のラベルの元の rds・細胞型アノテーションの CSV）のどれか、
     sha256 は null か 64桁の16進数
   - status.tsv の列名が決められたとおりで、各行の列数がそろい、status が4つの値のどれかである
   - 件数がどちらも20件、分類ごとに 5/5/4/6 件

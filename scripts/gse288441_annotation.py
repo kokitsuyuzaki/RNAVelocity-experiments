@@ -1,11 +1,11 @@
-"""GSE288441（SoxC>KikGR）の注釈 CSV を作る：著者の SoxC の Seurat オブジェクトのラベル・UMAP と、GEO の注釈の光変換の色を Well_ID で合わせる。
+"""GSE288441（SoxC>KikGR）の細胞型アノテーションの CSV を作る：著者の SoxC の Seurat オブジェクトのラベル・UMAP と、GEO の細胞型アノテーションの光変換の色を Well_ID で合わせる。
 
 入力
   - <Seurat の labels.csv>：workflows/seurat_labels の出力（Zenodo の 02_SeuratObj_Subclustering_SoxCKikGRcellsonly_annot_Frozen.RDS から）。
     SoxC の細胞だけで作り直したクラスタ（current_clusters_annot・broad_cluster）と UMAP（umap_1・umap_2）。細胞名は Well_ID。
-  - GSE288441_cell_metadata_GlobalKikGRclustering.txt.gz：GEO の注釈（空白区切り・引用符付き）。全 KikGR 細胞のクラスタ
+  - GSE288441_cell_metadata_GlobalKikGRclustering.txt.gz：GEO の細胞型アノテーション（空白区切り・引用符付き）。全 KikGR 細胞のクラスタ
     （cluster_annotation・broad_cluster）、reporter_color_status（green・orange・red・NA）、Library_identifier など。
-出力：GSE288441_SoxC.annotation.csv（1行 = 1細胞。fastq_annotated_input の注釈 CSV）
+出力：GSE288441_SoxC.annotation.csv（1行 = 1細胞。fastq_annotated_input の細胞型アノテーションの CSV）
   - Well_ID、broad_cluster・cluster_annotation（Seurat の SoxC の細胞のクラスタ。ラベルに使う。UMAP と同じ解析）、umap_1・umap_2、
     reporter_color_status・Library_identifier・Day_post_photoconversion・Reporter_line（GEO）、
     global_broad_cluster・global_cluster_annotation（GEO の全 KikGR 細胞のクラスタ。参考）
@@ -62,5 +62,5 @@ def main(labels_csv, geo_txt, out_csv):
 
 if __name__ == "__main__":
     if len(sys.argv) != 4:
-        sys.exit("使い方: python scripts/gse288441_annotation.py <labels.csv> <GEO の注釈 txt.gz> <出力 CSV>")
+        sys.exit("使い方: python scripts/gse288441_annotation.py <labels.csv> <GEO の細胞型アノテーション txt.gz> <出力 CSV>")
     main(*sys.argv[1:])

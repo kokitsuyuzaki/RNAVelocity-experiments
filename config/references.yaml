@@ -28,7 +28,7 @@ references:
     # - 作り直し：docs/workflows.md の「B の参照の準備」（make_run_inputs.py star_index → start_run.sh star_index）。約 40 分、約 0.5 USD
     star_index:
       s3_key: references/star/ensembl84_sjdb150/ensembl84.star_index.tar
-      size: 26944440320                 # 圧縮しない tar（中身：SA 22.5 GB、Genome 2.8 GB、SAindex 1.6 GB、注釈の表と Log.out）
+      size: 26944440320                 # 圧縮しない tar（中身：SA 22.5 GB、Genome 2.8 GB、SAindex 1.6 GB、アノテーションの表と Log.out）
       # S3 のチェックサム。SHA256 は部分ごとの値をまとめたもの（COMPOSITE。8 MiB × 3213 部分）で、ファイル全体の sha256 ではない
       s3_checksum_sha256: "RtotjAm4vk0TVnlLhSYA3zrjgZ0kUuE+mlpxalW+YdE=-3213"
       s3_part_size: 8388608
@@ -47,7 +47,7 @@ references:
         other: STAR の既定値
 
   10x_v2_whitelist:
-    # 10x Chromium 3' v2 の細胞バーコードの許可リスト（STARsolo の --soloCBwhitelist）
+    # 10x Chromium 3' v2 の細胞バーコードのホワイトリスト（STARsolo の --soloCBwhitelist）
     # **10x の使用許諾により再配布不可。リポジトリには入れない。再現する人は各自で Cell Ranger を取得し、下のパスから取り出す。**
     source: https://www.10xgenomics.com/support/software/cell-ranger/downloads
     cellranger_version: 10.1.0
@@ -61,9 +61,9 @@ references:
     # scVelo 版 h5ad（GSE132188 の endocrinogenesis_day15.h5ad）の 3,696 細胞の細胞名は、すべてこのリストに入っていた
 
   10x_v3_whitelist:
-    # 10x Chromium 3' v3 の細胞バーコードの許可リスト（STARsolo の --soloCBwhitelist）。本番の GSE146736 用（2026-11-23）
+    # 10x Chromium 3' v3 の細胞バーコードのホワイトリスト（STARsolo の --soloCBwhitelist）。本番の GSE146736 用（2026-11-23）
     # **10x の使用許諾により再配布不可。リポジトリには入れない。** 取得は 10x_v2_whitelist と同じアーカイブから。
-    # アーカイブの中は gzip。STAR は gzip の許可リストを読めないので、展開した txt を S3 に置く（size・sha256 は展開後の値）
+    # アーカイブの中は gzip。STAR は gzip のホワイトリストを読めないので、展開した txt を S3 に置く（size・sha256 は展開後の値）
     # 取り出した元：Cell Ranger 10.1.0（cellranger-10.1.0.tar.gz）の中の path_in_archive（下）。取り出し方：
     #   tar -xzf cellranger-10.1.0.tar.gz cellranger-10.1.0/lib/python/cellranger/barcodes/3M-february-2018_TRU.txt.gz
     #   gzip -dc .../3M-february-2018_TRU.txt.gz > 3M-february-2018_TRU.txt   → sha256 を照合して s3_key に置く
@@ -112,7 +112,7 @@ references:
     # star_index の run（2026-11-23、版3。run 全体 14分、genome_generate 4.5分〔omics.r.2xlarge、メモリ最大 11.2 GiB〕）の出力を S3→S3 で写したもの
     star_index:
       s3_key: references/star/wbps19_smansoni_sjdb57/wbps19_smansoni.star_index.tar
-      size: 4098457600                  # 圧縮しない tar（中身：SA 3.3 GB、Genome 0.40 GB、SAindex 0.39 GB、注釈の表と Log.out）
+      size: 4098457600                  # 圧縮しない tar（中身：SA 3.3 GB、Genome 0.40 GB、SAindex 0.39 GB、アノテーションの表と Log.out）
       # S3 のチェックサム。SHA256 は部分ごとの値をまとめたもの（COMPOSITE。8 MiB × 489 部分）で、ファイル全体の sha256 ではない
       s3_checksum_sha256: "raPu0VLHwimZtF+MI3U5jhHVcY78KPKTsU+SEutXCys=-489"
       s3_part_size: 8388608
@@ -150,11 +150,11 @@ references:
       s3_key: references/janemvect1_1_kikgr_ercc/GSE288441_gtf_Nvec_GCF_932526225.1_jaNemVect1.1_withERCCKikGRadded.gtf.gz
       # 中身（2026-11-24 に数えた）：gene 38,856 行（protein_coding 19,231、tRNA 9,571、rRNA 4,063、lncRNA 3,258、snRNA 1,752、pseudogene 762 ほか）、
       #   transcript 52,686、exon 407,751。exon の行の gene_id 38,094 種類。KikGR は KikGRall（＋鎖）と KikGRallminus（−鎖）の2つ。
-      #   遺伝子名は RefSeq の LOC… など（注釈 AR101 の Gnomon）。3' UTR の行は無い（exon に含まれる）
+      #   遺伝子名は RefSeq の LOC… など（アノテーション AR101 の Gnomon）。3' UTR の行は無い（exon に含まれる）
     # 著者の解析と同じく gene_biotype で絞らない（tRNA・rRNA も入る。filter_gene_biotypes: false。star_index 版3）
     filter_gene_biotypes: false
     expected_genes: 38094     # exon の行の gene_id の種類の数
-    star_sjdb_overhang: 65    # mRNA の読み（R1）は run により 66 bp と 42 bp。長い方 − 1
+    star_sjdb_overhang: 65    # mRNA のリード（R1）は run により 66 bp と 42 bp。長い方 − 1
     star_genome_sa_index_nbases: 13   # min(14, log2(269,502,175)/2 − 1) = min(14, 13.0) → 13
     # star_index の run（2026-11-24、版3。run 全体 14分、genome_generate 3.7分〔omics.r.2xlarge、メモリ最大 8.2 GiB〕。filter_gtf：絞らない、
     # exon の行の gene_id 38,094 = expected_genes）の出力を S3→S3 で写したもの。見積もりは約 0.1 USD（1 USD 未満なので run した）

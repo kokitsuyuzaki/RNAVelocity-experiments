@@ -3,18 +3,18 @@
 - WDL の fasterq_dump の command <<< >>> をそのまま取り出し、~{...} を値に置き換えて、fastq イメージの bash で実行する
   （tests/test_star_index_synthetic.py と同じやり方。WDL を直せばテストもそれを使う）。
 - 合成データ（乱数の種を固定）
-  - 2本の読み：10x v2 の形の 2,000 spot（R1 26 bp、R2 151 bp）。spot 10 だけ R2 を 140 bp にする
+  - 2本のリード：10x v2 の形の 2,000 spot（R1 26 bp、R2 151 bp）。spot 10 だけ R2 を 140 bp にする
     （全体の集計で、長さの違いが記録だけされ、止まらないことを確かめるため）。
     fastq イメージの latf-load（SRR9201794 の登録にも使われたローダ）で読み込み、kar で1ファイルの SRA にする。
-  - 3本の読み（版2）：GSE146736 と同じ形の 300 spot（I1 8 bp・R1 26 bp が technical、R2 58 bp が biological）。
+  - 3本のリード（版2）：GSE146736 と同じ形の 300 spot（I1 8 bp・R1 26 bp が technical、R2 58 bp が biological）。
     GSE146736 の登録に使われた fastq-load（experiment.xml の SPOT_DECODE_SPEC で読みを切る）で読み込む。r1_read = 2、r2_read = 3。
   ファイル名は拡張子の無い SRR0000001 など（HealthOmics に渡す SRA と同じ形）。
 - 実行の条件：HealthOmics の run に合わせて、ネットワークを切る（--network none）。作業ディレクトリは 200 文字を超える深さにする
   （fasterq-dump の一時ファイル -t を作業ディレクトリの下に置いても、パスの長さで問題が出ないことを確かめる）。
 - 確かめること
-  - R1・R2 の fastq.gz ができ、配列と品質が元の FASTQ と同じ順・同じ中身であること（3本の読みでは、I1 が消え、
+  - R1・R2 の fastq.gz ができ、配列と品質が元の FASTQ と同じ順・同じ中身であること（3本のリードでは、I1 が消え、
     出力の名前が <run>_2・<run>_3 になること）
-  - 集計（read_stats.tsv）：読みの数（2,000）、長さごとの数、期待した長さとの一致（R1 yes、R2 no）、gz の sha256
+  - 集計（read_stats.tsv）：リードの数（2,000）、長さごとの数、期待した長さとの一致（R1 yes、R2 no）、gz の sha256
   - 展開した FASTQ・一時ファイルが残らないこと
   - spot 数の期待値が違えば、fasterq-dump の前に止まること。先頭の spot の長さが期待と違っても止まること
   - 版3：run の spot 数で選ぶ vCPU とメモリ（5 千万未満 4・8 GiB、2 億未満 8・16 GiB、それ以上 16・32 GiB）。WDL の式を
@@ -63,7 +63,7 @@ def task_command(task="fasterq_dump"):
 
 
 def write_fastq(d):
-    """合成の R1・R2（非圧縮）を書き、(配列, 品質) の組の並びを返す。"""
+    """合成の R1・R2（非圧縮）を書き、(配列, 品質) の対の並びを返す。"""
     rng = random.Random(20261119)
     quals = "#-7<AFJ"
     reads = {1: [], 2: []}
@@ -190,7 +190,7 @@ class TestSraToFastqSynthetic(unittest.TestCase):
         self.check_stops_early("work_spots", {"expected_spots": N_SPOTS + 1}, "SRA の spot 数（2000）が期待値（2001）と違います")
 
     def test_wrong_first_length_stops_early(self):
-        self.check_stops_early("work_len", {"read_lengths": ["28", "151"]}, "先頭の spot の読みの長さ（26,151）が期待（28,151）と違います")
+        self.check_stops_early("work_len", {"read_lengths": ["28", "151"]}, "先頭の spot のリードの長さ（26,151）が期待（28,151）と違います")
 
     def test_stats_layout(self):
         self.assertEqual(self.task.returncode, 0, self.task.stderr[-2000:])
@@ -199,14 +199,14 @@ class TestSraToFastqSynthetic(unittest.TestCase):
         self.assertEqual(s["other_reads_deleted"], "none")
 
 
-# 3本の読み（GSE146736 と同じ形：I1 8・R1 26 が technical、R2 58 が biological）
+# 3本のリード（GSE146736 と同じ形：I1 8・R1 26 が technical、R2 58 が biological）
 ACC3 = "SRR0000003"
 N_SPOTS3 = 300
 LENS3 = [8, 26, 58]
 
 
 def write_spots3(d):
-    """fastq-load 用の1本につないだ FASTQ（92 bp）と experiment.xml・run.xml を書き、読みごとの (配列, 品質) を返す。"""
+    """fastq-load 用の1本につないだ FASTQ（92 bp）と experiment.xml・run.xml を書き、リードごとの (配列, 品質) を返す。"""
     rng = random.Random(20261121)
     quals = "#-7<AFJ"
     reads = {1: [], 2: [], 3: []}
@@ -257,7 +257,7 @@ class TestSraToFastqThreeReads(unittest.TestCase):
             f"kar --create in/{ACC3} -d vdb_load3\n"
             f"vdb-dump -R 1 -C READ_TYPE /data/in/{ACC3}\n"))
         if mk.returncode != 0:
-            raise AssertionError("合成の SRA（3本の読み）を作れません: " + (mk.stdout + mk.stderr)[-2000:])
+            raise AssertionError("合成の SRA（3本のリード）を作れません: " + (mk.stdout + mk.stderr)[-2000:])
         cls.load_info = mk.stdout
         cls.values = values_for(ACC3, f"/data/in/{ACC3}", N_SPOTS3, LENS3, 2, 3)
         cls.work = cls.d / "work3"
@@ -287,7 +287,7 @@ class TestSraToFastqThreeReads(unittest.TestCase):
         self.assertEqual(self.task.returncode, 0, self.task.stderr[-2000:])
         for r in (2, 3):
             got, _ = read_gz_fastq(self.work / f"{ACC3}_{r}.fastq.gz")
-            self.assertEqual(got, self.reads[r], f"読み {r}")
+            self.assertEqual(got, self.reads[r], f"リード {r}")
 
     def test_stats(self):
         self.assertEqual(self.task.returncode, 0, self.task.stderr[-2000:])
@@ -302,12 +302,12 @@ class TestSraToFastqThreeReads(unittest.TestCase):
             self.assertEqual(s[f"r{k}_fastq_gz_sha256"], hashlib.sha256(gz.read_bytes()).hexdigest())
 
     def test_wrong_layout_stops_early(self):
-        # 読みの並びを2本（R1・R2）と思い込んでいると、先頭の spot の確認で止まる
+        # リードの並びを2本（R1・R2）と思い込んでいると、先頭の spot の確認で止まる
         w = self.d / "work3_len"
         w.mkdir()
         r = docker_bash(self.d, "/data/work3_len", render(task_command(), values_for(ACC3, f"/data/in/{ACC3}", N_SPOTS3, [26, 58], 1, 2)))
         self.assertNotEqual(r.returncode, 0)
-        self.assertIn("先頭の spot の読みの長さ（8,26,58）が期待（26,58）と違います", r.stderr)
+        self.assertIn("先頭の spot のリードの長さ（8,26,58）が期待（26,58）と違います", r.stderr)
         self.assertFalse((w / "fq").exists())
 
     def test_bad_read_index_stops(self):

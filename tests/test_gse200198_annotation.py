@@ -1,6 +1,6 @@
 """scripts/gse200198_annotation.py の単体テスト（合成の Cell Browser の表で。unittest）。
 
-部分集合の meta・UMAP・全体の meta から、1つのライブラリの注釈 CSV とバーコードの一覧ができること、
+部分集合の meta・UMAP・全体の meta から、1つのライブラリの細胞型アノテーションの CSV とバーコードの一覧ができること、
 形の合わない表で止まることを確かめる。pandas を使うので scvelo イメージで実行する。
 """
 

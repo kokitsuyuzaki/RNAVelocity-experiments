@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""GSE288441（イソギンチャク、MARS-seq）の SoxC>KikGR の細胞の、試料（pool）ごとの許可リスト・バーコード → Well_ID の表・著者の細胞の組を作る。
+"""GSE288441（イソギンチャク、MARS-seq）の SoxC>KikGR の細胞の、試料（pool）ごとのホワイトリスト・バーコード → Well_ID の表・著者の細胞セットを作る。
 
 データの整形（解析の計算ではない）。scvelo イメージの python で、リポジトリの最上位で実行する（docs/reports/GSE288441/summary.md）:
   docker run --rm --platform linux/amd64 -v "$PWD":/work -w /work rnavelocity/scvelo:scvelo0.3.4-9 \
@@ -8,15 +8,15 @@
 入力（<dir> に GEO から取得したもの。config/datasets.yaml の GSE288441 の files）
   - GSE288441_cellBarcodeToCellIdentifier_DemultiplexingPool*_forSOLODemultiplexing.txt.gz：著者の pool ごとの表
     （Demultiplexing_pool・Library_identifier・Cell_identifier_Well_ID・Cell_barcode〔11 塩基 = ライブラリ 4 ＋ ウェル 7〕・Cell_or_control_empty_well）
-  - GSE288441_cell_metadata_GlobalKikGRclustering.txt.gz：著者の細胞の注釈（Well_ID・Library_identifier・Reporter_line など）
+  - GSE288441_cell_metadata_GlobalKikGRclustering.txt.gz：著者の細胞型アノテーション（Well_ID・Library_identifier・Reporter_line など）
 出力（<dir> に書く）
-  - GSE288441_SoxC_<pool>.whitelist.txt：試料ごとの許可リスト（STARsolo の --soloCBwhitelist。11 塩基、1行に1つ。空のウェルも含む）
-  - GSE288441_SoxC_<pool>.author_cells.barcodes.tsv：著者の SoxC の細胞のバーコード（fastq_compare の細胞の組 author_cells）
+  - GSE288441_SoxC_<pool>.whitelist.txt：試料ごとのホワイトリスト（STARsolo の --soloCBwhitelist。11 塩基、1行に1つ。空のウェルも含む）
+  - GSE288441_SoxC_<pool>.author_cells.barcodes.tsv：著者の SoxC の細胞のバーコード（fastq_compare の細胞セット author_cells）
   - GSE288441_SoxC.barcode_to_well.tsv：試料・バーコード・Well_ID・ライブラリ・ウェルの種類・出どころ（全試料）
 決めたこと（2026-11-24）
   - 試料は著者の pool（SB34withResequencedLibraries・SB40・SB41。SoxC の細胞のある pool）。pool の間でバーコードが重なる
     （例：ライブラリの 4 塩基 CGCC は RP0777_E〔SB34〕と RP0838_E〔SB40〕の両方）ので、pool ごとに STARsolo を流す。
-  - 表に無い4つの O のライブラリ（RP0762_O・RP0773_O・RP0777_O・RP0789_O。再シーケンスしたもの）は、読みの先頭 4 塩基（各 run の先頭
+  - 表に無い4つの O のライブラリ（RP0762_O・RP0773_O・RP0777_O・RP0789_O。再シーケンスしたもの）は、リードの先頭 4 塩基（各 run の先頭
     5,000 spot で 100% 同じ）と、全ライブラリで共通のウェルの 7 塩基（O は奇数のウェル。表の全ライブラリで同じ対応）から作り、
     SB34 の試料に入れる（SB34 の SoxC のライブラリの 4 塩基と重ならない）。
 """
@@ -28,7 +28,7 @@ import sys
 from pathlib import Path
 
 REPORTER = "SoxC>KikGR"
-# 表に無い O のライブラリの 4 塩基（読みから決めた。docs/reports/GSE288441/summary.md 2節）
+# 表に無い O のライブラリの 4 塩基（リードから決めた。docs/reports/GSE288441/summary.md 2節）
 RECONSTRUCTED = {"RP0762_O": "AGTC", "RP0773_O": "TGAT", "RP0777_O": "ACTT", "RP0789_O": "TTTC"}
 RECONSTRUCTED_POOL = "SB34withResequencedLibraries"
 SAMPLE = {"SB34withResequencedLibraries": "SoxC_SB34", "SB40": "SoxC_SB40", "SB41": "SoxC_SB41"}
@@ -91,7 +91,7 @@ def main(d):
         cs = sorted(x[1] for x in v if x[2] in cells)
         (d / f"GSE288441_{smp}.author_cells.barcodes.tsv").write_text("".join(b + "\n" for b in cs), encoding="utf-8")
         print(f"{smp}: ウェル {len(v)}、ライブラリ {len({x[3] for x in v})}、著者の細胞 {len(cs)}、"
-              f"読みから作ったウェル {sum(x[5] == 'reconstructed_from_reads' for x in v)}")
+              f"リードから作ったウェル {sum(x[5] == 'reconstructed_from_reads' for x in v)}")
     print(f"著者の SoxC の細胞 {len(cells)}（全てバーコードあり）")
 
 

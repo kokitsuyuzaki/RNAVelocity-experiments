@@ -13,7 +13,7 @@
     neighbors は必ず書く）から取る。原典のコードは uns["neighbors"]["indices"]（自分自身を含む。
     scVelo 0.3.4 では近傍の計算方法によって保存されないことがある）を使っており、ICVCoh では
     自分自身との類似度 1 が平均に入る。本実装は原典の式どおり、自分自身を含めない。
-  - 境界の細胞が無い組・クラスタは、スコアを None にし、全体の平均から外す（原典は nan になる）。
+  - 境界の細胞が無い遷移ペア・クラスタは、スコアを None にし、全体の平均から外す（原典は nan になる）。
   - 長さ 0 のベクトルとの余弦類似度は 0 とする（原典が使う sklearn の cosine_similarity と同じ）。
 
 数値の部分（cross_boundary_correctness、in_cluster_coherence）は numpy と scipy だけで動く。
@@ -102,18 +102,18 @@ def cross_boundary_correctness(
 ) -> dict:
     """CBDir（Cross-Boundary Direction Correctness, A -> B）。
 
-    組 (A, B) ごとに、境界の細胞 C_{A->B} = {c ∈ C_A | N(c) ∩ C_B ≠ ∅} について
+    遷移ペア (A, B) ごとに、境界の細胞 C_{A->B} = {c ∈ C_A | N(c) ∩ C_B ≠ ∅} について
       CBDir(c) = mean_{c' ∈ C_B ∩ N(c)} cos(v_c, x_{c'} - x_c)
-    を求め、境界の細胞で平均する。全体の値は、組ごとの値の平均（原典と同じ）。
+    を求め、境界の細胞で平均する。全体の値は、遷移ペアごとの値の平均（原典と同じ）。
 
     x_emb   : 細胞 × 次元 の座標（原典は UMAP。obsm["X_umap"]）
     v_emb   : 同じ空間の velocity（原典は obsm["velocity_umap"]）
     labels  : 細胞ごとのクラスタ名
     neighbors : 近傍（CSR 行列か番号の配列のリスト。自分自身は除かれる）
-    pairs   : [起点, 終点] の組の並び
+    pairs   : [起点, 終点] の遷移ペアの並び
 
-    戻り値 {"per_pair": {"A -> B": {...}}, "mean": 組の平均}
-      各組：source, target, score（境界の細胞が無ければ None）, n_source_cells, n_boundary_cells,
+    戻り値 {"per_pair": {"A -> B": {...}}, "mean": 遷移ペアの平均}
+      各遷移ペア：source, target, score（境界の細胞が無ければ None）, n_source_cells, n_boundary_cells,
             n_target_cells（必要なら per_cell）
     """
     x = np.asarray(x_emb, dtype=float)
@@ -129,7 +129,7 @@ def cross_boundary_correctness(
     per_pair = {}
     for pair in pairs:
         if len(pair) != 2:
-            raise ValueError(f"組は [起点, 終点] の2要素です: {pair!r}")
+            raise ValueError(f"遷移ペアは [起点, 終点] の2要素です: {pair!r}")
         a, b = str(pair[0]), str(pair[1])
         src = np.flatnonzero(lab == a)
         cell_scores = []
@@ -231,7 +231,7 @@ def evaluate_adata(
       obsm[f"X_{basis}"]            : 埋め込み（CBDir）
       obsm[f"{vkey}_{basis}"]       : 埋め込み上の velocity（scv.tl.velocity_embedding が作る。CBDir）
       layers[vkey]                  : 高次元の velocity（ICVCoh。velocity_gene_mask の遺伝子だけ）
-    ICVCoh は、組に出てくるクラスタだけでなく、すべてのクラスタについて出す。
+    ICVCoh は、遷移ペアに出てくるクラスタだけでなく、すべてのクラスタについて出す。
     """
     pairs = [tuple(map(str, p)) for p in pairs]
     labels = adata.obs[label_key].astype(str).to_numpy()

@@ -4,8 +4,8 @@ version 1.1
 # to_anndata → qc → compare_published。scvelo イメージ（解析コードは src/rnavelocity/starsolo.py）。1試料につき1回。
 # 版3（2026-11-21）：公開 h5ad（published_h5ad）・GTF（gtf_gz）を省けるようにした（本番のデータには公開 h5ad が無い）。
 #   省いたときは、qc は公開の細胞に関わる値を書かず、compare_published は流さない（出力の compare_* は無い）。
-#   本番では、to_anndata の h5ad（cell_filter の組）を workflows/fastq_annotated_input に渡す。
-# 版4（2026-11-24）：2つ目の組の名前を入力（cell_set_label）で変えられるようにした。著者の細胞のラベルがあるデータでは、
+#   本番では、to_anndata の h5ad（cell_filter の細胞セット）を workflows/fastq_annotated_input に渡す。
+# 版4（2026-11-24）：2つ目の細胞セットの名前を入力（cell_set_label）で変えられるようにした。著者の細胞のラベルがあるデータでは、
 #   refiltered_barcodes に著者の細胞のバーコード（16文字、1行に1つ）を渡し、cell_set_label を author_cells にする（docs/architecture.md 8節の13）。
 #   省けば版3と同じ（expected_<expected_cells>）。タスクのコマンドは版3と同じ。
 # 版5（2026-11-24）：to_anndata のメモリを 16 → 8 GiB、qc を 8 → 4 GiB にした（GSE146736 の run で最大 2.9 GiB・0.7 GiB。
@@ -15,7 +15,7 @@ version 1.1
 #     Gene・Velocyto の Summary.csv（run の出力の S3 の場所を scripts/make_run_inputs.py fastq_compare --fastq-counts-run で渡す）。
 #   - 公開 h5ad（inputs/<GEO_ID>/。GSE132188 は scVelo 版 endocrinogenesis_day15.h5ad）。
 #   - GTF（参照の元のファイル）と gene_biotypes：公開 h5ad に遺伝子 ID が無いので、GTF の遺伝子の並びで遺伝子名を一意にして ID を付ける。
-# 細胞の組（2通り）
+# 細胞セット（2通り）
 #   - expected_<filtered_expected_cells>：STARsolo の filtered（--soloCellFilter CellRanger2.2 3000 0.99 10）の細胞
 #   - expected_<expected_cells>：cell_filter の判定（CellRanger2.2 <expected_cells> 0.99 10）の細胞
 #     （cell_set_label を渡したときは、その名前で refiltered_barcodes の細胞。例：author_cells = 著者の細胞）
@@ -46,9 +46,9 @@ workflow fastq_compare {
     sample_id: "出力のファイル名の先頭に付ける名前（SRA の run。例：SRR9201794）"
     solo_out_tar: "fastq_counts の <sample_id>.Solo.out.tar.gz"
     refiltered_barcodes: "fastq_counts の <sample_id>.Gene.refiltered_<expected_cells>.barcodes.tsv（または著者の細胞のバーコード。cell_set_label を参照）"
-    filtered_expected_cells: "fastq_counts の starsolo の --soloCellFilter の想定細胞数（細胞の組の名前に使う）"
-    expected_cells: "fastq_counts の cell_filter の想定細胞数（細胞の組の名前に使う。cell_set_label を渡したときは使わない）"
-    cell_set_label: "2つ目の組の名前（英数字と _。例：author_cells）。省けば expected_<expected_cells>。refiltered_barcodes に著者の細胞を渡すときに使う"
+    filtered_expected_cells: "fastq_counts の starsolo の --soloCellFilter の想定細胞数（細胞セットの名前に使う）"
+    expected_cells: "fastq_counts の cell_filter の想定細胞数（細胞セットの名前に使う。cell_set_label を渡したときは使わない）"
+    cell_set_label: "2つ目の細胞セットの名前（英数字と _。例：author_cells）。省けば expected_<expected_cells>。refiltered_barcodes に著者の細胞を渡すときに使う"
     log_final: "fastq_counts の <sample_id>.Log.final.out"
     gene_summary: "fastq_counts の <sample_id>.Gene.Summary.csv"
     velocyto_summary: "fastq_counts の <sample_id>.Velocyto.Summary.csv"
@@ -116,9 +116,9 @@ workflow fastq_compare {
 }
 
 # Solo.out の tar.gz から Gene の raw と Velocyto の raw（と filtered のバーコード）だけを取り出し、
-# 細胞の組ごとに h5ad を作る（X = Gene、layers = spliced・unspliced・ambiguous）。
-# 出力：<sample_id>.starsolo.<組>.h5ad（2つ）、<sample_id>.raw_barcodes.tsv.gz（raw で数のあるバーコードの合計）、
-#       <sample_id>.to_anndata.json（行列ごとの要素の数・合計、組ごとの細胞数など）
+# 細胞セットごとに h5ad を作る（X = Gene、layers = spliced・unspliced・ambiguous）。
+# 出力：<sample_id>.starsolo.<細胞セット>.h5ad（2つ）、<sample_id>.raw_barcodes.tsv.gz（raw で数のあるバーコードの合計）、
+#       <sample_id>.to_anndata.json（行列ごとの要素の数・合計、細胞セットごとの細胞数など）
 # 資源：2 vCPU・16 GiB・1 時間（版2。版1は 4 vCPU・32 GiB。練習 B の run で CPU 最大 1.0・メモリ最大 4.1 GiB だったので下げた。
 #   docs/architecture.md 12節の11）
 task to_anndata {
@@ -168,7 +168,7 @@ task to_anndata {
   }
 }
 
-# 集計の品質：公開 h5ad の細胞が各組の判定に入った数、raw で UMI が1以上の数、spliced・unspliced・ambiguous の合計と割合、
+# 集計の品質：公開 h5ad の細胞が各細胞セットの判定に入った数、raw で UMI が1以上の数、spliced・unspliced・ambiguous の合計と割合、
 # STAR の Log.final.out・Summary.csv の値。出力：<sample_id>.qc.json。公開 h5ad が無ければ、公開の細胞に関わる値は書かない
 task qc {
   input {
@@ -212,8 +212,8 @@ task qc {
 
 # 公開 h5ad との突き合わせ（共通の細胞・共通の遺伝子。docs/architecture.md 2.3節）。
 # 出力：<sample_id>.compare.json（指標）、<sample_id>.compare.tsv（比較の表。1行 = 1つの値）、
-#       <sample_id>.compare.genes_only.tsv（片方にだけある遺伝子）、組ごとの散布図・unspliced の割合の図（PNG）、
-#       組ごとの細胞ごと・遺伝子ごとの合計の表（tsv.gz）
+#       <sample_id>.compare.genes_only.tsv（片方にだけある遺伝子）、細胞セットごとの散布図・unspliced の割合の図（PNG）、
+#       細胞セットごとの細胞ごと・遺伝子ごとの合計の表（tsv.gz）
 task compare_published {
   input {
     String geo_id

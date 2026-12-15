@@ -1,4 +1,4 @@
-"""入力の読み込み：h5ad / loom（.gz を含む）と、細胞の注釈CSV の対応づけ。"""
+"""入力の読み込み：h5ad / loom（.gz を含む）と、細胞型アノテーションの CSV の対応づけ。"""
 
 from __future__ import annotations
 
@@ -38,16 +38,16 @@ def join_annotation(
     cell_id_column: str,
     cell_id_slice: list[int] | None = None,
 ) -> tuple[ad.AnnData, dict]:
-    """注釈CSV の列を obs に足す。対応できなかった細胞は除く。
+    """細胞型アノテーションの CSV の列を obs に足す。対応できなかった細胞は除く。
 
     matrix の細胞ID（obs_names）を cell_id_slice で切り出し（[開始, 終了] なら x[開始:終了]）、
-    注釈CSV の cell_id_column と照合する。注釈CSV の ID に重複があれば止める。
+    細胞型アノテーションの CSV の cell_id_column と照合する。細胞型アノテーションの CSV の ID に重複があれば止める。
     戻り値：(対応できた細胞だけの AnnData, 照合の記録)
     """
     # 細胞ID の列は文字列で読む（数字だけの ID の先頭の 0 が消えないように）
     ann = pd.read_csv(annotation_csv, index_col=0, dtype={cell_id_column: str})
     if cell_id_column not in ann.columns:
-        raise ValueError(f"注釈CSV に列 {cell_id_column} がありません")
+        raise ValueError(f"細胞型アノテーションの CSV に列 {cell_id_column} がありません")
     raw = [str(x) for x in adata.obs_names]
     if cell_id_slice:
         lo, hi = int(cell_id_slice[0]), int(cell_id_slice[1])
@@ -56,14 +56,14 @@ def join_annotation(
         ids = raw
     ann_ids = ann[cell_id_column].astype(str)
     if ann_ids.duplicated().any():
-        raise ValueError(f"注釈CSV の {cell_id_column} に重複があります（{int(ann_ids.duplicated().sum())} 件）")
+        raise ValueError(f"細胞型アノテーションの CSV の {cell_id_column} に重複があります（{int(ann_ids.duplicated().sum())} 件）")
     dup_matrix = sum(v > 1 for v in Counter(ids).values())
     if dup_matrix:
         raise ValueError(f"切り出した細胞ID に重複があります（{dup_matrix} 件）")
     table = ann.set_index(ann_ids)
     matched = np.array([x in table.index for x in ids])
     if not matched.any():
-        raise ValueError(f"注釈CSV の {cell_id_column} と対応できた細胞がありません（matrix の例: {ids[:3]}、注釈CSV の例: {ann_ids.head(3).tolist()}）")
+        raise ValueError(f"細胞型アノテーションの CSV の {cell_id_column} と対応できた細胞がありません（matrix の例: {ids[:3]}、細胞型アノテーションの CSV の例: {ann_ids.head(3).tolist()}）")
     out = adata[matched].copy()
     joined = table.loc[[x for x, m in zip(ids, matched) if m]]
     joined.index = out.obs_names

@@ -4,20 +4,20 @@
 - 合成データ（乱数の種を固定）
   - ゲノム・GTF・インデックス：tests/test_fastq_counts_synthetic.py と同じもの（2 本の染色体、遺伝子 3 つ。star_index の
     filter_gtf・genome_generate のコマンドで作る）。
-  - 読み：細胞ごとの FASTQ（片側 76 bp、UMI・バーコード無し。RamDA-seq の形）。鎖の区別の無いライブラリ（Nextera XT）なので、
-    半分の読みは遺伝子と逆向きにする。細胞 6 個。1 遺伝子あたり、エキソンをまたぐ読み・エキソンの中の読み・イントロンにかかる読みを数本ずつ。
-    細胞ごとに、エキソンをまたぐ読みのうち数本を、まったく同じ配列の写し（PCR の重複の形）にする。
+  - リード：細胞ごとの FASTQ（片側 76 bp、UMI・バーコード無し。RamDA-seq の形）。鎖の区別の無いライブラリ（Nextera XT）なので、
+    半分のリードは遺伝子と逆向きにする。細胞 6 個。1 遺伝子あたり、エキソンをまたぐリード・エキソンの中のリード・イントロンにかかるリードを数本ずつ。
+    細胞ごとに、エキソンをまたぐリードのうち数本を、まったく同じ配列の写し（PCR の重複の形）にする。
   - 細胞の一覧は STAR の --readFilesManifest（1 行 1 細胞：read1 のパス、read2 は「-」、細胞名）で渡す。
 - 確かめること
   - SmartSeq モード（--soloType SmartSeq、--readFilesManifest）に --soloFeatures Velocyto を付けると、STAR 2.7.11b は
     「--soloFeatures Velocyto is presently not compatible with --soloType SmartSeq」で止まること（2026-11-29 に確認。
     STAR の版を上げて使えるようになったら、このテストが失敗するので気づける）
-  - SmartSeq モードの Gene・GeneFull：細胞（barcodes.tsv）が manifest の細胞名と一致し、--soloUMIdedup NoDedup（読みをすべて数える）で
-    Gene がエキソンの中の読み ＋ エキソンをまたぐ読みと一致すること（鎖の区別無し〔--soloStrand Unstranded〕で、逆向きの読みも数えること）。
-    --soloUMIdedup Exact（UMI が無いときは、読みの始まりと終わりが同じものを1つにまとめる）で、写しの分以上 Gene が減ること
-  - 代わりの案（仮のバーコード）：細胞ごとに 16 塩基の仮のバーコード、読みごとに違う 12 塩基の仮の UMI を R1 として作り、
-    10x と同じ CB_UMI_Simple（--soloUMIdedup Exact。UMI がすべて違うので、読みをすべて数える）で数えると、
-    Velocyto の spliced・unspliced・ambiguous が出て、spliced がエキソンをまたぐ読み（写しを含む）以上、unspliced がイントロンにかかる読みと
+  - SmartSeq モードの Gene・GeneFull：細胞（barcodes.tsv）が manifest の細胞名と一致し、--soloUMIdedup NoDedup（リードをすべて数える）で
+    Gene がエキソンの中のリード ＋ エキソンをまたぐリードと一致すること（鎖の区別無し〔--soloStrand Unstranded〕で、逆向きのリードも数えること）。
+    --soloUMIdedup Exact（UMI が無いときは、リードの始まりと終わりが同じものを1つにまとめる）で、写しの分以上 Gene が減ること
+  - 代わりの案（仮のバーコード）：細胞ごとに 16 塩基の仮のバーコード、リードごとに違う 12 塩基の仮の UMI を R1 として作り、
+    10x と同じ CB_UMI_Simple（--soloUMIdedup Exact。UMI がすべて違うので、リードをすべて数える）で数えると、
+    Velocyto の spliced・unspliced・ambiguous が出て、spliced がエキソンをまたぐリード（写しを含む）以上、unspliced がイントロンにかかるリードと
     一致すること。Gene が SmartSeq モードの NoDedup と一致すること
 - 実行の条件：HealthOmics の run に合わせて、ネットワークを切る（--network none）。
 - Mac の上で動かす（Docker が要る。python3 の標準ライブラリだけ）。Docker が無い環境では飛ばす。
@@ -46,7 +46,7 @@ _star = _fc._star
 READ_LEN = 76
 MIN_OVERHANG = 25
 N_CELLS = 6
-N_DUP = 3                  # 細胞ごとに、写し（同じ配列）を作るエキソンをまたぐ読みの数
+N_DUP = 3                  # 細胞ごとに、写し（同じ配列）を作るエキソンをまたぐリードの数
 CELL_NAMES = [f"RamDA_SYN_{t:02d}h_A{i:02d}" for t, i in ((0, 1), (0, 2), (12, 1), (24, 1), (48, 1), (72, 1))]
 
 
@@ -64,7 +64,7 @@ def read_genome(path):
 
 
 def make_read(rng, pre, iv, kind):
-    """遺伝子の向きの読みを1本作る（_fc.make_reads と同じ考え方で、長さを READ_LEN にしたもの）。"""
+    """遺伝子の向きのリードを1本作る（_fc.make_reads と同じ考え方で、長さを READ_LEN にしたもの）。"""
     if kind == "junction":
         k = rng.randrange(len(iv) - 1)
         left = rng.randint(MIN_OVERHANG, READ_LEN - MIN_OVERHANG)
@@ -83,7 +83,7 @@ def make_read(rng, pre, iv, kind):
 
 
 def write_cells(d):
-    """細胞ごとの FASTQ と manifest を書き、期待値（(細胞, 遺伝子, 種類) ごとの読みの数、写しの数）を返す。"""
+    """細胞ごとの FASTQ と manifest を書き、期待値（(細胞, 遺伝子, 種類) ごとのリードの数、写しの数）を返す。"""
     rng = random.Random(20261129)
     genome = read_genome(d / "genome.fa.gz")
     models = {g[0]: _fc.gene_model(genome, g[2], g[3], g[4]) for g in _fc.GENES}
@@ -104,7 +104,7 @@ def write_cells(d):
         path = d / f"{cell}.fastq.gz"
         with gzip.open(path, "wt") as f:
             for i, (seq, _) in enumerate(reads, 1):
-                # 鎖の区別の無いライブラリ：半分は遺伝子と逆向き（写しは元の読みと同じ向きにするため、配列ごとに向きを決める）
+                # 鎖の区別の無いライブラリ：半分は遺伝子と逆向き（写しは元のリードと同じ向きにするため、配列ごとに向きを決める）
                 if random.Random(seq).random() < 0.5:
                     seq = _fc.revcomp(seq)
                 f.write(f"@{cell}.{i} {i}/1\n{seq}\n+\n{'E' * len(seq)}\n")
@@ -115,7 +115,7 @@ def write_cells(d):
 
 def build_index(d):
     """fastq_counts のテストと同じ合成のゲノム・GTF を書き、star_index のコマンドでインデックスを作る。"""
-    _fc.write_inputs(d)   # ゲノム・GTF のほかに 10x の形の読みも書くが、ここでは使わない
+    _fc.write_inputs(d)   # ゲノム・GTF のほかに 10x の形のリードも書くが、ここでは使わない
     (d / "work_filter").mkdir()
     (d / "work_index").mkdir()
     for task, wd, values in (
@@ -158,7 +158,7 @@ def pseudo_barcode(i, length=16):
 
 
 def write_pseudo_10x(d):
-    """細胞ごとの FASTQ を1組の R1（仮のバーコード 16 ＋ 仮の UMI 12）・R2（cDNA）にまとめ、許可リストを書く。"""
+    """細胞ごとの FASTQ を1 対の R1（仮のバーコード 16 ＋ 仮の UMI 12）・R2（cDNA）にまとめ、ホワイトリストを書く。"""
     wl = []
     with gzip.open(d / "pseudo_r1.fastq.gz", "wt") as f1, gzip.open(d / "pseudo_r2.fastq.gz", "wt") as f2:
         k = 0
@@ -249,7 +249,7 @@ class TestStarsoloSmartSeqSynthetic(unittest.TestCase):
         for cell in CELL_NAMES:
             for gid, *_ in _fc.GENES:
                 with self.subTest(cell=cell, gene=gid):
-                    # 写しのほかに、偶然に始まりと終わりが同じになった読みもまとめられるので、写しの数以上
+                    # 写しのほかに、偶然に始まりと終わりが同じになったリードもまとめられるので、写しの数以上
                     self.assertGreaterEqual(no.get((cell, gid), 0) - ex.get((cell, gid), 0), self.dups[(cell, gid)])
 
     def pseudo_matrix(self, feat, name):

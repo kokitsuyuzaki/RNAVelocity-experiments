@@ -19,9 +19,9 @@
 | GSE132188（マウス膵臓） | ① | scVelo の h5ad（約50 MB、E15.5）。GEO の h5ad（約318 MB、4時点） | scVelo 版：あり。GEO 版：おそらく無い（未確認） | `clusters`（8種）。scVelo 版は E15.5 の1時点のみ | Ductal → Ngn3 low EP → Ngn3 high EP → Pre-endocrine → Alpha/Beta/Delta/Epsilon | scVelo 公式チュートリアル。著者のノートブック（古い版） | 3,696 | ◎ |
 | GSE95315（マウス歯状回） | ① | scVelo の h5ad（約24 MB、10X43_1） | あり | `clusters`、`age(days)`（P12 / P35） | nIPC → Neuroblast → Granule immature → Granule mature。OPC → OL | scVelo 公式チュートリアル | 2,930 | ◎ |
 | GSE52529（ヒト筋芽細胞） | ① | GEO は FPKM 行列のみ（約11 MB）。FASTQ は約148 GB（単一細胞分） | 公開されたものは見つからない | 時点（0/24/48/72 h）。細胞型ラベルなし | 増殖する筋芽細胞 → 分化細胞（筋管）。間質系の分岐 | velocity のコードは見つからない | 約300 | △ |
-| GSE119945（マウス器官形成期 MOCA） | ② | カウント行列（約4 GB）と注釈。h5ad は無し | 公開されたものは見つからない（後続研究 TOME の置き場所は空） | 主要細胞型・軌跡・胚の時点（E9.5〜E13.5） | TOME（後続研究）：神経前駆 → 中間前駆 → 各ニューロン。血液前駆 → 赤血球など | TOME のノートブック（入力が入手できない） | 約200万 | △（×寄り） |
+| GSE119945（マウス器官形成期 MOCA） | ② | カウント行列（約4 GB）とアノテーション。h5ad は無し | 公開されたものは見つからない（後続研究 TOME の置き場所は空） | 主要細胞型・軌跡・胚の時点（E9.5〜E13.5） | TOME（後続研究）：神経前駆 → 中間前駆 → 各ニューロン。血液前駆 → 赤血球など | TOME のノートブック（入力が入手できない） | 約200万 | △（×寄り） |
 | GSE122662（マウス線維芽細胞の初期化） | ② | CellRank の h5ad（serum 版 約3.85 GB）など。いずれも正規化済み | 公開されたものは見つからない。BAM から作る必要あり | 時点（day 0〜18）、細胞集合 | MEF → MET → iPSC / trophoblast / neural。stromal は行き止まり | VeloVAE の scVelo スクリプト（入力が非公開） | 約31.5万（論文） | △ |
-| GSE103633（プラナリア全身） | ④ | velocyto の loom（約57 MB）と注釈 CSV（約3.8 MB）。著者のポータルで公開 | あり | `final_Id`（51クラスタ）、`time`、tSNE 座標 | neoblast → 前駆細胞 → 分化細胞。表皮・筋の系列 | 著者の velocyto ノートブック（古い版） | 19,141（loom） | ◎ |
+| GSE103633（プラナリア全身） | ④ | velocyto の loom（約57 MB）と細胞型アノテーションの CSV（約3.8 MB）。著者のポータルで公開 | あり | `final_Id`（51クラスタ）、`time`、tSNE 座標 | neoblast → 前駆細胞 → 分化細胞。表皮・筋の系列 | 著者の velocyto ノートブック（古い版） | 19,141（loom） | ◎ |
 
 ## 2. 候補ごとの詳細
 
@@ -32,7 +32,7 @@
 | 用途 | URL | 形式・サイズ | 中身 |
 |---|---|---|---|
 | scVelo 版（練習の本命） | https://github.com/theislab/scvelo_notebooks/raw/master/data/Pancreas/endocrinogenesis_day15.h5ad | h5ad、52,477,898 B | E15.5、3,696細胞 × 27,998遺伝子 |
-| GEO 版 | https://ftp.ncbi.nlm.nih.gov/geo/series/GSE132nnn/GSE132188/suppl/GSE132188_adata.h5ad.h5 | h5ad（拡張子は `.h5ad.h5`）、333,642,690 B | 前処理済み・注釈付き |
+| GEO 版 | https://ftp.ncbi.nlm.nih.gov/geo/series/GSE132nnn/GSE132188/suppl/GSE132188_adata.h5ad.h5 | h5ad（拡張子は `.h5ad.h5`）、333,642,690 B | 前処理済み・アノテーション付き |
 | GEO の生カウント | `GSE132188_RAW.tar` | 約410 MB | 4時点（E12.5〜E15.5、GSM3852752〜55）の 10x MTX |
 | CellRank 版 | https://github.com/theislab/cellrank/blob/main/src/cellrank/datasets.py | figshare 上の h5ad。サイズは未確認（HEAD が 403） | E15.5、2,531細胞。raw 版には spliced/unspliced あり |
 
@@ -174,7 +174,7 @@
 **注意点**
 - SMART-seq 系の全長型データで、UMI は無い。
 - 細胞ごとにアラインメントして、`velocyto run-smartseq2` などで集計する必要がある。
-- 72 h だけ読み長と機種が違うので、時点とバッチの違いが重なる。
+- 72 h だけリード長と機種が違うので、時点とバッチの違いが重なる。
 
 **評価：△**
 - 論文やその後の研究で RNA Velocity が実施された例を確認できず、比べる相手が無い。
@@ -316,7 +316,7 @@
 - 作り直す場合はゲノムと遺伝子モデルが必要になる。使ったゲノムの版と GTF は未確認。
 
 **ラベル・時点**
-- 注釈 CSV の列：`New_CBC`（細胞ID）、`final_Id`（細胞型、51クラスタ）、`col_hex`、`time`、`tSNE1`、`tSNE2`。
+- 細胞型アノテーションの CSV の列：`New_CBC`（細胞ID）、`final_Id`（細胞型、51クラスタ）、`col_hex`、`time`、`tSNE1`、`tSNE2`。
 - loom の CellID からバーコード部分を切り出して `New_CBC` と対応づける（著者のコード）。
 - サンプル構成（11件）
   - 野生型（生細胞・凍結・固定）
@@ -352,7 +352,7 @@
 - 原著は velocyto と PAGA である。scVelo での試行は「論文結果の再現」とは分けて記録する。
 
 **評価：◎**
-- spliced/unspliced 入りの loom（57 MB）と注釈がそろっている。
+- spliced/unspliced 入りの loom（57 MB）とアノテーションがそろっている。
 - 著者の velocyto ノートブックと、比べられる図がある。
 - 方向がはっきりしていて、ヒト・マウス以外の生物種である。
 
@@ -436,7 +436,7 @@
 - リード長（NCBI SRA の Statistics）
   - R1：26 bp（細胞バーコード 16 bp ＋ UMI 10 bp。v2 の構成）
   - R2：151 bp（GEO には「For read 2 150bp were considered for alignment」とある）
-  - I1（インデックス）：SRA にも投稿ファイルにも無い（読みは2本だけ）。cellranger や STARsolo の処理には I1 は要らない見込み（推測）。
+  - I1（インデックス）：SRA にも投稿ファイルにも無い（リードは2本だけ）。cellranger や STARsolo の処理には I1 は要らない見込み（推測）。
 
 **参照ゲノムとアノテーション**
 - GEO の記載：「Genome_build: mm10」、「Cellranger v.2.1」。アノテーションの版は書かれていない。
@@ -456,12 +456,12 @@
   - 22〜26文字目のサンプル記号（SIT4Y → `3`）
   - 28〜43文字目のバーコード
   
-  を取り出して、`<バーコード>-1-3` の形に直している。そのうえで、注釈済みデータ（`adata_hvg.h5ad`）の細胞名と照合している。
+  を取り出して、`<バーコード>-1-3` の形に直している。そのうえで、アノテーション済みデータ（`adata_hvg.h5ad`）の細胞名と照合している。
 - scVelo 版 `endocrinogenesis_day15.h5ad` の細胞名（obs_names）の形式は、ノートブック・チュートリアル・検索のいずれでも確認できず、未確認。
   - 著者のデータから作られたなら `<バーコード>-1-3` か、それに近い形と考えられる（推測）。
   - 解析用のコンテナで、`obs_names` の先頭数件を表示するだけで確かめられる。
 - 見込み
-  - FASTQ を cellranger（v2 の許可リスト）で処理すれば、細胞名は `<16塩基>-1` になる。
+  - FASTQ を cellranger（v2 のホワイトリスト（許可リスト））で処理すれば、細胞名は `<16塩基>-1` になる。
   - 16塩基のバーコード部分で突き合わせられる見込みが高い（推測）。同じライブラリ・同じケミストリなので、バーコードの体系は同じ。
   - 細胞の集合は、scVelo 版が3,696細胞、著者の4時点の結合が37,977細胞（フィルタ前）である。突き合わせは、scVelo 版の細胞に絞って行う。
 
@@ -483,7 +483,7 @@
 - 公開 S3：`s3://sra-pub-run-odp/sra/SRR9201794/SRR9201794`（us-east-1、SRA Normalized 形式、50,016,601,895 B）。`aws s3 ls --no-sign-request` で見えた。
   - 6.1 で未確認としたリージョンは us-east-1（AWS Open Data の説明）：https://registry.opendata.aws/ncbi-sra/
 - 投稿時の元ファイルは FASTQ（BAM ではない）。`E15_5_R1.fastq.gz`・`E15_5_R2.fastq.gz` は Requester Pays のバケット（`sra-pub-src-15`・`sra-pub-src-17`）にあり、署名なしでは見られない（AccessDenied）。
-- 読みの構成（efetch の Statistics）：2本。index 0 が 26 bp（R1：バーコード 16 bp ＋ UMI 10 bp）、index 1 が 151 bp（R2：cDNA）。spot は 556,154,708。**R1・R2 とも入っている**。
+- リードの構成（efetch の Statistics）：2本。index 0 が 26 bp（R1：バーコード 16 bp ＋ UMI 10 bp）、index 1 が 151 bp（R2：cDNA）。spot は 556,154,708。**R1・R2 とも入っている**。
   - https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=sra&id=SRR9201794&retmode=xml
   - vdb-dump では確かめていない（未確認。メタデータと元ファイル名で十分と判断）。
 - 転送料：`sra-pub-run-odp` は Requester Pays ではない。通常のバケットでは転送料は所有者が払う（https://docs.aws.amazon.com/AmazonS3/latest/userguide/RequesterPaysBuckets.html ）ので、
@@ -507,12 +507,12 @@
   10x の旧ページのアーカイブ：https://web.archive.org/web/20190922062803/https://support.10xgenomics.com/single-cell-gene-expression/software/release-notes/build 。
   この条件で 27,998 遺伝子になるかは、star_index の filter_gtf で数えて確かめる（未確認）。
 
-**10x v2 の許可リスト（737K-august-2016.txt）**
+**10x v2 のホワイトリスト（737K-august-2016.txt）**
 - 公式の入手先は Cell Ranger の配布物（`lib/python/cellranger/barcodes/737K-august-2016.txt`）。取得には 10x の使用許諾への同意が要る。
   10x のライセンスは内部利用に限り、再配布・サブライセンスを禁じる（https://raw.githubusercontent.com/10XGenomics/cellranger/main/LICENSE ）。
 - STARsolo の説明書が案内する GitHub のパス（10XGenomics/cellranger の master）は 404 で、今のタグにもファイルは無い。Teichlab/scg_lib_structs の写しはライセンスが無く使わない。
 - 方針：Cell Ranger の配布物から取り出し、非公開の S3 の `references/10x/` にだけ置く。リポジトリには入れない（config/references.yaml）。
-- scVelo 版 h5ad の 3,696 細胞の細胞名は、すべて 737K-august-2016.txt に入っていた（2026-11-17 に取り出した許可リストで確認）。
+- scVelo 版 h5ad の 3,696 細胞の細胞名は、すべて 737K-august-2016.txt に入っていた（2026-11-17 に取り出したホワイトリストで確認）。
 
 **STARsolo の条件の案**（STAR 2.7.11b、https://github.com/alexdobin/STAR/blob/master/docs/STARsolo.md ）
 - `--readFilesIn R2 R1`（cDNA が先）、`--soloType CB_UMI_Simple --soloCBstart 1 --soloCBlen 16 --soloUMIstart 17 --soloUMIlen 10`、`--soloCBwhitelist 737K-august-2016.txt`。
@@ -531,7 +531,7 @@
 | STARsolo | omics.r.4xlarge（16 vCPU・128 GiB） | 3〜6 h | 5〜10 USD | 12h |
 | to_anndata | omics.r.large | 15分以内 | 0.1 USD 未満 | 1h |
 - 合計：計算料 10〜20 USD、run のストレージ 2〜3 USD（SRA → FASTQ で最大 約 550 GB）、東京の S3 に約 150 GB を置いて月 約 4 USD。
-- STARsolo（Velocyto モード、5.6億読み）のメモリと時間、omics.r.4xlarge の単価は未確認。
+- STARsolo（Velocyto モード、5.6億リード）のメモリと時間、omics.r.4xlarge の単価は未確認。
 
 **未確認の点**
 - 著者の `--expect-cells` と参照パッケージの名前。27,998 遺伝子が3つの biotype で再現されるか。
@@ -590,7 +590,7 @@
 |---|---|---|
 | GSE95315 | A | scVelo 版 10X43_1.h5ad（10X43_1 のラン、P12・P35、2,930細胞）。10X46_1（P16・P24）は使わない |
 | GSE132188 | A＋B | A：scVelo 版 endocrinogenesis_day15.h5ad（E15.5、3,696細胞）。B：E15.5 の SRR9201794（10x 3' v2、FASTQ 約67.4 GB）から spliced/unspliced を作り、scVelo 版 h5ad と突き合わせる |
-| GSE103633 | A | 著者ポータル（PSCA）の velocyto loom（all_sgete_4GU75.loom.gz）と注釈CSV（Planaria_Seurat_annot.csv）。まず表皮系列（約3.5千細胞）に絞る。工数がかかりすぎる場合は理由を記録して2件で終える |
+| GSE103633 | A | 著者ポータル（PSCA）の velocyto loom（all_sgete_4GU75.loom.gz）と細胞型アノテーションの CSV（Planaria_Seurat_annot.csv）。まず表皮系列（約3.5千細胞）に絞る。工数がかかりすぎる場合は理由を記録して2件で終える |
 
 - 練習に使わない3件：GSE52529、GSE119945、GSE122662。
   - 理由：spliced/unspliced 入りの公開ファイルが無く、FASTQ/BAM からの処理が必要なため。

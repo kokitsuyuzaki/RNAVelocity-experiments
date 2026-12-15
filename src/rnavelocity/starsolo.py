@@ -18,19 +18,19 @@ HealthOmics のタスク（workflows/fastq_compare/main.wdl）から、次の形
 
 to_anndata
   - Gene の raw の行列（matrix.mtx）を X に、Velocyto の raw の行列（spliced・unspliced・ambiguous）を layers に持つ h5ad を、
-    細胞の組（--cells。例：expected_3000 = STARsolo の filtered、expected_10000 = cell_filter の判定）ごとに作る。
-    どちらの組も raw の行列から同じ方法で切り出す（filtered の行列は使わない。組の間で数え方をそろえるため）。
+    細胞セット（--cells。例：expected_3000 = STARsolo の filtered、expected_10000 = cell_filter の判定）ごとに作る。
+    どちらの細胞セットも raw の行列から同じ方法で切り出す（filtered の行列は使わない。細胞セットの間で数え方をそろえるため）。
   - 細胞名（obs_names）はバーコードの先頭16文字（公開 h5ad と同じ形。docs/survey/practice_candidates.md 6.1）。元の名前は obs の barcode。
   - 遺伝子（var_names）は遺伝子 ID（features.tsv の1列目）。遺伝子名は var の gene_symbols、種類は feature_types。
   - 値は float32（公開 h5ad と同じ）。整数でない値があれば記録する（STARsolo の既定では整数）。
   - あわせて、raw で数のあるバーコードの合計の表（P.raw_barcodes.tsv.gz。qc で使う）と、記録（P.to_anndata.json）を書く。
 qc
-  - 公開 h5ad の細胞が、各組の判定に入った数、raw で Gene の UMI が1以上の数、Velocyto の数が1以上の数
+  - 公開 h5ad の細胞が、各細胞セットの判定に入った数、raw で Gene の UMI が1以上の数、Velocyto の数が1以上の数
     （公開 h5ad の無い本番のデータでは --published を省き、これらの値は書かない）。
-  - spliced・unspliced・ambiguous の合計と割合（raw の全バーコード、各組、公開 h5ad の細胞）。
+  - spliced・unspliced・ambiguous の合計と割合（raw の全バーコード、各細胞セット、公開 h5ad の細胞）。
   - STAR の Log.final.out と Summary.csv の値。
 compare
-  - 公開 h5ad と各組の h5ad を、共通の細胞（16文字）・共通の遺伝子（遺伝子 ID）で比べる。
+  - 公開 h5ad と各細胞セットの h5ad を、共通の細胞（16文字）・共通の遺伝子（遺伝子 ID）で比べる。
   - 公開 h5ad には遺伝子 ID が無い（var_names は遺伝子名を anndata の var_names_make_unique で一意にしたもの）。
     GTF を gene_biotypes で絞った遺伝子の並び（Cell Ranger の genes.tsv と同じ、GTF に現れる順）で遺伝子名を同じ方法で一意にし、
     公開 h5ad の名前と照らして遺伝子 ID を付ける。並びが完全に一致したかも記録する。
@@ -43,11 +43,11 @@ velocity_input（練習 B の velocity の入力。workflows/fastq_velocity_inpu
     X は既定で STARsolo の spliced（公開 h5ad の X が spliced と同じなので、前処理の条件をそろえる。--x-source gene で Gene）。
   - ラベルごとの unspliced の割合（公開と STARsolo）の表と図、下に外れる細胞の内訳も書く。
 annotated_input（本番の velocity の入力。workflows/fastq_annotated_input）
-  - 公開 h5ad の無い本番のデータ用。STARsolo の h5ad（to_anndata の出力）と注釈 CSV（細胞 ID・ラベル・埋め込み。
-    Seurat の rds などから取り出したもの）から、注釈 CSV の細胞・STARsolo の全遺伝子の h5ad を作る。
-    細胞 ID は正規表現（名前付きの組 barcode）で16文字のバーコードにして STARsolo の細胞名と対応づける。X は既定で spliced。
+  - 公開 h5ad の無い本番のデータ用。STARsolo の h5ad（to_anndata の出力）と細胞型アノテーションの CSV（細胞 ID・ラベル・埋め込み。
+    Seurat の rds などから取り出したもの）から、細胞型アノテーションの CSV の細胞・STARsolo の全遺伝子の h5ad を作る。
+    細胞 ID は正規表現（名前付きグループ barcode）で16文字のバーコードにして STARsolo の細胞名と対応づける。X は既定で spliced。
   - 試料を分けて STARsolo を流したデータ（GSE288441 の pool ごと）は、試料ごとの h5ad（--starsolo <試料>=<h5ad>）と、
-    試料・バーコード → 細胞 ID の表（--cell-id-map）を渡す。細胞名を細胞 ID にしてから試料を縦にまとめ、注釈 CSV の細胞 ID と
+    試料・バーコード → 細胞 ID の表（--cell-id-map）を渡す。細胞名を細胞 ID にしてから試料を縦にまとめ、細胞型アノテーションの CSV の細胞 ID と
     そのまま対応づける（正規表現は使わない）。
 """
 
@@ -260,7 +260,7 @@ def to_anndata(solo_out, cell_sets, sample_id, out_prefix, velocyto_filtered_bar
         sets.append({"label": label, "file": os.path.basename(path), "barcodes": bcs, "idx": idx})
         log(f"{label}: {len(bcs)} 細胞")
 
-    # 対象の細胞（組の和集合）の列だけを残して読む。列ごとの合計は全バーコードについて出す
+    # 対象の細胞（細胞セットの和集合）の列だけを残して読む。列ごとの合計は全バーコードについて出す
     u_idx = np.flatnonzero(union)
     col_index = np.full(len(raw_bcs), -1, dtype=np.int64)
     col_index[u_idx] = np.arange(len(u_idx))
@@ -318,7 +318,7 @@ def to_anndata(solo_out, cell_sets, sample_id, out_prefix, velocyto_filtered_bar
         flag = np.zeros(len(raw_bcs), dtype=np.int8)
         flag[s["idx"]] = 1
         tab[f"in_{s['label']}"] = flag[keep]
-    # 組の細胞は、数が 0 でも表に入れる（判定に入った細胞の数を表から数えられるように）
+    # 細胞セットの細胞は、数が 0 でも表に入れる（判定に入った細胞の数を表から数えられるように）
     extra = np.setdiff1d(u_idx, keep)
     if len(extra):
         e = pd.DataFrame({"barcode": [raw_bcs[i] for i in extra], "gene_umis": sums["X"][extra]})
@@ -1114,7 +1114,7 @@ def velocity_input(published, starsolo, gtf, biotypes, name, label_column, obsm_
     return info
 
 
-# ---------------------------------------------------------------- 本番の velocity の入力（注釈 CSV）
+# ---------------------------------------------------------------- 本番の velocity の入力（細胞型アノテーションの CSV）
 
 DEFAULT_CELL_ID_REGEX = r"^(?P<barcode>[ACGTN]{16})"
 
@@ -1207,20 +1207,20 @@ def annotated_input(starsolo, annotation, cell_id_column, label_column, embeddin
                     cell_id_regex=DEFAULT_CELL_ID_REGEX, sample_filter=(), embedding_key="X_umap", color_column=None,
                     max_missing_fraction=0.05, x_source="spliced", container="", container_digest="", geo_id="",
                     sample_id="", cell_id_map=None, cell_id_map_column="cell_id"):
-    """STARsolo の h5ad（to_anndata の出力）と注釈 CSV（細胞 ID・ラベル・埋め込み）から、本番の velocity の入力を作る。
+    """STARsolo の h5ad（to_anndata の出力）と細胞型アノテーションの CSV（細胞 ID・ラベル・埋め込み）から、本番の velocity の入力を作る。
 
     公開 h5ad の無い本番のデータ用（docs/architecture.md 2.3節）。練習 B の velocity_input と同じく、X は既定で STARsolo の spliced。
-    - 注釈 CSV の行を sample_filter（[(列, 値), ...]。全て一致する行だけ）で1試料に絞る。
+    - 細胞型アノテーションの CSV の行を sample_filter（[(列, 値), ...]。全て一致する行だけ）で1試料に絞る。
     - starsolo は [(試料, h5ad), ...]（文字列1つなら1試料）。cell_id_map があれば load_starsolo_samples で細胞名を細胞 ID にして
-      まとめ、注釈 CSV の細胞 ID とそのまま対応づける（cell_id_regex は使わない）。
-    - 細胞 ID（cell_id_column の列）から、cell_id_regex の名前付きの組 barcode（16文字）を取り出し、STARsolo の細胞名
+      まとめ、細胞型アノテーションの CSV の細胞 ID とそのまま対応づける（cell_id_regex は使わない）。
+    - 細胞 ID（cell_id_column の列）から、cell_id_regex の名前付きグループ barcode（16文字）を取り出し、STARsolo の細胞名
       （to_anndata の obs_names。バーコードの先頭16文字）と対応づける。例：Seurat で試料を合わせた「AAAC…-1_3」は既定の正規表現で、
       「Female3_AAAC…-1」は r"^Female3_(?P<barcode>[ACGTN]{16})" で。正規表現に合わない行・重複は止める。
-    - STARsolo の組に無い細胞は除き、数を記録する。その割合が max_missing_fraction を超えたら止める
+    - STARsolo の細胞セットに無い細胞は除き、数を記録する。その割合が max_missing_fraction を超えたら止める
       （STARsolo の細胞の判定が著者より厳しすぎる。fastq_counts の expected_cells を見直す）。
-    - 細胞の並びは注釈 CSV の並び。遺伝子は STARsolo の全遺伝子（var_names は遺伝子 ID、gene_symbols は遺伝子名）。
+    - 細胞の並びは細胞型アノテーションの CSV の並び。遺伝子は STARsolo の全遺伝子（var_names は遺伝子 ID、gene_symbols は遺伝子名）。
     - X：x_source が spliced（既定）なら STARsolo の spliced、gene なら Gene。layers = spliced・unspliced・ambiguous・gene。
-    - obs：注釈 CSV の列（文字列。label_column はカテゴリ）、元の細胞 ID（annotation_cell_id）、STARsolo の集計の列（starsolo_）。
+    - obs：細胞型アノテーションの CSV の列（文字列。label_column はカテゴリ）、元の細胞 ID（annotation_cell_id）、STARsolo の集計の列（starsolo_）。
     - obsm[embedding_key]：embedding_columns の列（数値。欠けがあれば止める）。embedding_columns が空（[]）なら埋め込みを入れない
       （著者の埋め込みが公開されていないデータ。velocity_batch で作り直す〔analysis.embeddings の from: recompute〕。GSE229578）。
     - uns[<label_column>_colors]：color_column があれば、カテゴリの順の色（同じラベルに違う色があれば止める）。
@@ -1235,7 +1235,7 @@ def annotated_input(starsolo, annotation, cell_id_column, label_column, embeddin
         raise SystemExit(f"max_missing_fraction は 0 以上 1 未満にしてください: {max_missing_fraction}")
     rx = re.compile(cell_id_regex)
     if "barcode" not in rx.groupindex:
-        raise SystemExit(f"cell_id_regex に名前付きの組 (?P<barcode>...) がありません: {cell_id_regex}")
+        raise SystemExit(f"cell_id_regex に名前付きグループ (?P<barcode>...) がありません: {cell_id_regex}")
     if isinstance(starsolo, str):
         starsolo = [("", starsolo)]
     st, map_info = load_starsolo_samples(list(starsolo), cell_id_map, cell_id_map_column)
@@ -1244,7 +1244,7 @@ def annotated_input(starsolo, annotation, cell_id_column, label_column, embeddin
         ([color_column] if color_column else [])
     miss = [c for c in dict.fromkeys(need) if c not in tab.columns]
     if miss:
-        raise SystemExit(f"注釈 CSV に列 {miss} がありません（列: {list(tab.columns)}）")
+        raise SystemExit(f"細胞型アノテーションの CSV に列 {miss} がありません（列: {list(tab.columns)}）")
     if len(embedding_columns) not in (0, 2):
         raise SystemExit(f"embedding_columns は2列（埋め込みが無いときは空）にしてください: {embedding_columns}")
     n_rows = int(len(tab))
@@ -1261,7 +1261,7 @@ def annotated_input(starsolo, annotation, cell_id_column, label_column, embeddin
         barcodes = list(ids)
         if len(set(barcodes)) != len(barcodes):
             dup = pd.Series(barcodes)[pd.Series(barcodes).duplicated()].tolist()
-            raise SystemExit(f"注釈 CSV の細胞 ID に重複があります（{len(dup)} 個。例: {dup[:3]}）")
+            raise SystemExit(f"細胞型アノテーションの CSV の細胞 ID に重複があります（{len(dup)} 個。例: {dup[:3]}）")
     else:
         barcodes, bad = [], []
         for x in ids:
@@ -1283,7 +1283,7 @@ def annotated_input(starsolo, annotation, cell_id_column, label_column, embeddin
     frac_missing = n_missing / len(barcodes)
     missing_examples = [ids[i] for i in np.flatnonzero(~found)[:5]]
     if frac_missing > max_missing_fraction:
-        raise SystemExit(f"注釈 CSV の細胞のうち {n_missing} 個（{frac_missing:.1%}）が STARsolo の h5ad にありません"
+        raise SystemExit(f"細胞型アノテーションの CSV の細胞のうち {n_missing} 個（{frac_missing:.1%}）が STARsolo の h5ad にありません"
                          f"（上限 {max_missing_fraction:.1%}。例: {missing_examples}）")
     tab = tab.loc[found].reset_index(drop=True)
     barcodes = [b for b, f in zip(barcodes, found) if f]
@@ -1328,7 +1328,7 @@ def annotated_input(starsolo, annotation, cell_id_column, label_column, embeddin
         "starsolo": ",".join(os.path.basename(p_) for _, p_ in starsolo), "annotation": os.path.basename(annotation),
         "x": f"STARsolo {'spliced' if x_source == 'spliced' else 'Gene'}",
         "layers": "STARsolo Velocyto（spliced・unspliced・ambiguous）と Gene（gene）",
-        "obs_obsm": "注釈 CSV から付けた",
+        "obs_obsm": "細胞型アノテーションの CSV から付けた",
     }
     h5ad = f"{out_prefix}.h5ad"
     out.write_h5ad(h5ad, compression="gzip")
@@ -1439,10 +1439,10 @@ def main(argv=None):
                    help="STARsolo の h5ad（to_anndata の出力）。試料が複数なら <試料>=<h5ad> を複数")
     s.add_argument("--cell-id-map", help="試料・バーコード → 細胞 ID の表（タブ区切り。列 sample_id・cell_barcode・細胞 ID の列）")
     s.add_argument("--cell-id-map-column", default="cell_id", help="--cell-id-map の細胞 ID の列（既定 cell_id）")
-    s.add_argument("--annotation", required=True, help="注釈 CSV（細胞 ID・ラベル・埋め込み）")
+    s.add_argument("--annotation", required=True, help="細胞型アノテーションの CSV（細胞 ID・ラベル・埋め込み）")
     s.add_argument("--cell-id-column", required=True)
     s.add_argument("--cell-id-regex", default=DEFAULT_CELL_ID_REGEX,
-                   help="細胞 ID から16文字のバーコードを取り出す正規表現（名前付きの組 barcode）")
+                   help="細胞 ID から16文字のバーコードを取り出す正規表現（名前付きグループ barcode）")
     s.add_argument("--sample-filter", action="append", default=[], help="<列>=<値>（複数可。全て一致する行だけ使う）")
     s.add_argument("--label-column", required=True)
     s.add_argument("--embedding-columns", required=True, help="埋め込みの2列（カンマ区切り）。空の文字列なら埋め込みを入れない")

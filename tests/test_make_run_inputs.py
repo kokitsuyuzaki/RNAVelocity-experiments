@@ -4,7 +4,7 @@ fastq_counts の入力（datasets.yaml の fastq_input と files、references.ya
 fastq_compare の入力（datasets.yaml、references.yaml、fastq_counts の run の出力の場所から作るもの）、
 fastq_velocity_input の入力（datasets.yaml の practice_b_input、fastq_compare の run の出力の場所から作るもの）と
 velocity_batch --practice-b の DatasetSpec のテスト。
-本番（selected_main: true の GSE146736）の star_index（wbps19_smansoni、絞らない）・sra_to_fastq（4 run、3本の読み）・
+本番（selected_main: true の GSE146736）の star_index（wbps19_smansoni、絞らない）・sra_to_fastq（4 run、3本のリード）・
 fastq_counts（4レーン）・fastq_compare（公開 h5ad 無し）・seurat_labels・fastq_annotated_input・velocity_batch --main のテスト。
 
 - 実際の references.yaml の ensembl84 から、WDL（workflows/star_index/main.wdl）の入力と同じ名前・値の JSON ができること
@@ -214,8 +214,8 @@ class TestSraToFastqInputs(unittest.TestCase):
             "CRC64NVME が無い": lambda d: sra(d).pop("s3_checksum_crc64nvme"),
             "size が無い": lambda d: sra(d).pop("size"),
             "spot 数が 0": lambda d: d["fastq_input"].update(expected_spots=0),
-            "読みの長さが1つ": lambda d: d["fastq_input"].update(read_lengths=[26]),
-            "読みの長さが文字列": lambda d: d["fastq_input"].update(read_lengths=["26", 151]),
+            "リードの長さが1つ": lambda d: d["fastq_input"].update(read_lengths=[26]),
+            "リードの長さが文字列": lambda d: d["fastq_input"].update(read_lengths=["26", 151]),
             "R1 の番号が範囲外": lambda d: d["fastq_input"].update(r1_read=3),
             "R1 と R2 が同じ": lambda d: d["fastq_input"].update(r1_read=2),
             "sra_file と runs の両方": lambda d: d["fastq_input"].update(runs=[{"sra_file": "SRR9201794"}]),
@@ -392,8 +392,8 @@ class TestFastqCountsInputs(unittest.TestCase):
             "インデックスのチェックサムが無い": lambda r: [r["ensembl84"]["star_index"].pop(k)
                                                 for k in ("s3_checksum_sha256", "s3_checksum_crc64nvme")],
             "インデックスの s3_key が URI": lambda r: r["ensembl84"]["star_index"].update(s3_key="s3://x/y.tar"),
-            "許可リストの sha256 が無い": lambda r: r["10x_v2_whitelist"].update(sha256=None),
-            "許可リストが無い": lambda r: r.pop("10x_v2_whitelist"),
+            "ホワイトリストの sha256 が無い": lambda r: r["10x_v2_whitelist"].update(sha256=None),
+            "ホワイトリストが無い": lambda r: r.pop("10x_v2_whitelist"),
         }
         ccases = {
             "solo_type が違う": lambda c: c["10x_v2"].update(solo_type="CB_UMI_Complex"),
@@ -491,7 +491,7 @@ class TestFastqCompareInputs(unittest.TestCase):
         # 既定値が無く、省けない（? の付かない）入力
         required = set(re.findall(r"^\s*[^\s?]+\s+(\w+)\s*$", block, re.M))
         self.assertLessEqual(required, set(self.inputs()))
-        # 既定値のまま渡さないのは filtered_expected_cells と、練習 B で使わない cell_set_label（著者の細胞の組。fastq_compare 版4）だけ
+        # 既定値のまま渡さないのは filtered_expected_cells と、練習 B で使わない cell_set_label（著者の細胞セット。fastq_compare 版4）だけ
         self.assertEqual(names - set(self.inputs()), {"filtered_expected_cells", "cell_set_label"})
 
     def test_errors(self):
@@ -720,7 +720,7 @@ class TestMainGse146736(unittest.TestCase):
         return f"registry.example/{img['repository']}:{img['tag']}"
 
     def test_real_entry_stops_before_records(self):
-        # 実際の datasets.yaml の記録の段階（2026-11-24：rds・ラベルの CSV・expected_cells・著者の細胞の組・velocity の入力の h5ad
+        # 実際の datasets.yaml の記録の段階（2026-11-24：rds・ラベルの CSV・expected_cells・著者の細胞セット・velocity の入力の h5ad
         # 〔main_input の3つの値〕まで記録済み。判定の後に FASTQ の写しを削除した〔s3_deleted〕）
         real = copy.deepcopy(self.real)
         self.assertEqual(self.M.main_dataset(real)["geo_id"], "GSE146736_Female3")
@@ -735,7 +735,7 @@ class TestMainGse146736(unittest.TestCase):
         x = self.M.seurat_labels_inputs(real, "bucket", "registry.example")
         self.assertEqual(x["rds_gz"], "s3://bucket/inputs/GSE146736/GSE146736_adult_scseq_seurat.rds.gz")
         x = self.M.fastq_compare_inputs(real, self.refs, "bucket", "registry.example", self.COUNTS_RUN)
-        # 細胞の組は著者の Female 3 の細胞（fastq_input.cell_set。2026-11-24）
+        # 細胞セットは著者の Female 3 の細胞（fastq_input.cell_set。2026-11-24）
         self.assertEqual((x["refiltered_barcodes"], x["cell_set_label"]),
                          ("s3://bucket/inputs/GSE146736/GSE146736_Female3.author_cells.barcodes.tsv", "author_cells"))
         x = self.M.fastq_annotated_input_inputs(real, "bucket", "registry.example", self.COMPARE_RUN)
@@ -763,7 +763,7 @@ class TestMainGse146736(unittest.TestCase):
         self.assertEqual(x["r2_fastq_gz"], [f"s3://bucket/raw/fastq/{r}/{r}_3.fastq.gz" for r in runs])
         self.assertEqual(x["star_index_tar"], "s3://bucket/references/star/wbps19_smansoni_sjdb57/wbps19_smansoni.star_index.tar")
         self.assertEqual((x["cb_len"], x["umi_len"], x["expected_cells"]), (16, 10, 8000))
-        # 10x v3 の R1 を 26 bp に切ったもの（chemistries.yaml の 10x_v3_r1_26）。許可リストは v3 のもの
+        # 10x v3 の R1 を 26 bp に切ったもの（chemistries.yaml の 10x_v3_r1_26）。ホワイトリストは v3 のもの
         self.assertEqual(x["cb_whitelist"], "s3://bucket/references/10x/3M-february-2018_TRU.txt")
         # R1 の長さは read_lengths の r1_read 番目（26）で照合する
         d = copy.deepcopy(self.d)
@@ -785,12 +785,12 @@ class TestMainGse146736(unittest.TestCase):
         out = f"s3://bucket/healthomics-runs/{self.COUNTS_RUN}/out"
         self.assertEqual(x["sample_id"], "GSM4405006")
         self.assertEqual(x["solo_out_tar"], f"{out}/solo_out_tar/GSM4405006.Solo.out.tar.gz")
-        # 著者の細胞の組（fastq_input.cell_set。fastq_compare 版4）
+        # 著者の細胞セット（fastq_input.cell_set。fastq_compare 版4）
         self.assertEqual(x["refiltered_barcodes"], "s3://bucket/inputs/GSE146736/GSE146736_Female3.author_cells.barcodes.tsv")
         self.assertEqual((x["cell_set_label"], x["expected_cells"]), ("author_cells", 8000))
         for k in ("published_h5ad", "gtf_gz", "gene_biotypes"):
             self.assertNotIn(k, x)
-        # cell_set が無ければ版3と同じ（cell_filter の判定の組）
+        # cell_set が無ければ版3と同じ（cell_filter の判定の細胞セット）
         d = copy.deepcopy(self.d)
         del d["fastq_input"]["cell_set"]
         y = self.M.fastq_compare_inputs(d, self.refs, "bucket", "registry.example", self.COUNTS_RUN)
@@ -851,11 +851,11 @@ class TestMainGse146736(unittest.TestCase):
         self.assertEqual(names - set(x), {"max_missing_fraction", "x_source", "starsolo_samples", "cell_id_map",
                                           "cell_id_map_column"})
         for name, f in {
-            "正規表現に barcode の組が無い": lambda d: d["main_input"].update(cell_id_regex="^([ACGT]{16})"),
+            "正規表現に barcode の名前付きグループが無い": lambda d: d["main_input"].update(cell_id_regex="^([ACGT]{16})"),
             "正規表現に '": lambda d: d["main_input"].update(cell_id_regex="^(?P<barcode>[ACGT]{16})'"),
             "sample_filter の形": lambda d: d["main_input"].update(sample_filter=["Female3"]),
             "埋め込みが1列": lambda d: d["main_input"].update(embedding_columns=["umap_1"]),
-            "注釈 CSV の sha256 が無い": lambda d: next(f for f in d["files"] if f["name"] == "GSE146736_adult.labels.csv").update(sha256=None),
+            "細胞型アノテーションの CSV の sha256 が無い": lambda d: next(f for f in d["files"] if f["name"] == "GSE146736_adult.labels.csv").update(sha256=None),
             "name の形": lambda d: d["main_input"].update(name="Female3"),
         }.items():
             with self.subTest(name):
@@ -923,7 +923,7 @@ class TestMainGse146736(unittest.TestCase):
 
 @unittest.skipUnless(HAVE_YAML, "PyYAML が無い（scvelo イメージで実行する）")
 class TestMainGse288441(unittest.TestCase):
-    """本番（GSE288441、③。MARS-seq）：複数の試料（pool）・run ごとの読みの長さ・試料ごとの許可リスト。
+    """本番（GSE288441、③。MARS-seq）：複数の試料（pool）・run ごとのリードの長さ・試料ごとのホワイトリスト。
 
     実際の datasets.yaml は SRA をまだ写していない（size だけ記録）。写して FASTQ を作った後の形（仮の値）を足して確かめる。
     """
@@ -1002,7 +1002,7 @@ class TestMainGse288441(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 self.M.sra_to_fastq_inputs(allr, "bucket", "registry.example", rl)
         self.assertEqual(sum(1 for f in self.real["files"] if f.get("s3_deleted") == "2026-11-25"), 84)
-        # 埋め込みは著者の SoxC の細胞の UMAP（obsm の X_umap）。注釈は Seurat と GEO を合わせた CSV
+        # 埋め込みは著者の SoxC の細胞の UMAP（obsm の X_umap）。アノテーションは Seurat と GEO を合わせた CSV
         self.assertEqual(self.real["analysis"]["embeddings"], [{"basis": "umap", "from": "obsm", "key": "X_umap", "role": "primary"}])
         self.assertEqual(self.real["main_input"]["annotation"], "GSE288441_SoxC.annotation.csv")
         # 試料が複数なので、試料を選ばないと fastq_counts の形にならない。FASTQ も判定の後に削除した（s3_deleted）ので、試料を選んでも止まる
@@ -1037,7 +1037,7 @@ class TestMainGse288441(unittest.TestCase):
                 self.assertEqual(x["sample_id"], smp)
                 self.assertEqual(x["cb_whitelist"], f"s3://bucket/inputs/GSE288441/GSE288441_{smp}.whitelist.txt")
                 self.assertEqual(len(x["r1_fastq_gz"]), n_runs)
-                # R1（fastq_counts の）はバーコードの読み = SRA の2本目
+                # R1（fastq_counts の）はバーコードのリード = SRA の2本目
                 self.assertTrue(all(u.endswith("_2.fastq.gz") for u in x["r1_fastq_gz"]))
                 self.assertTrue(all(u.endswith("_1.fastq.gz") for u in x["r2_fastq_gz"]))
                 self.assertEqual((x["cb_start"], x["cb_len"], x["umi_start"], x["umi_len"]), (1, 11, 12, 8))
@@ -1192,7 +1192,7 @@ class TestMainGse229578(unittest.TestCase):
 
 @unittest.skipUnless(HAVE_YAML, "PyYAML が無い（scvelo イメージで実行する）")
 class TestMainGse98664(unittest.TestCase):
-    """本番 GSE98664（RamDA-seq、1細胞 = 1 run、421 細胞を時点ごとの 5 組に。fastq_input.layout: cells_pseudo10x）。"""
+    """本番 GSE98664（RamDA-seq、1細胞 = 1 run、421 細胞を時点ごとの 5 つのグループに。fastq_input.layout: cells_pseudo10x）。"""
     COUNTS_RUN = "4567890"
     COMPARE_RUN = "5678901"
     SHA = "ef" * 32
@@ -1313,7 +1313,7 @@ class TestMainGse98664(unittest.TestCase):
         self.write_table(t, rows, fill=True)
         with self.assertRaises(SystemExit):
             self.M.sra_cells_to_fastq_inputs(self.filled(t), "bucket", "registry.example")
-        # 組に無い時点
+        # グループに無い時点
         rows = [list(r) for r in self.rows]
         rows[1][rows[0].index("group")] = "96h"
         t = Path(self.tmp.name) / "group.tsv"
@@ -1330,7 +1330,7 @@ class TestMainGse98664(unittest.TestCase):
         return self.M.select_sample(d, f"GSE98664_TC_{g}")
 
     def test_fastq_counts(self):
-        # 時点ごとに1回ずつ流す（fastq_input.count_by_group。2026-11-29 受託者判断）。許可リストと想定細胞数はその時点のもの
+        # 時点ごとに1回ずつ流す（fastq_input.count_by_group。2026-11-29 受託者判断）。ホワイトリストと想定細胞数はその時点のもの
         wdl = (REPO_ROOT / "workflows" / "fastq_counts" / "main.wdl").read_text(encoding="utf-8")
         block = re.search(r"workflow fastq_counts \{\s*input \{(.*?)\}", wdl, re.S).group(1)
         names = set(re.findall(r"^\s*\S+\s+(\w+)", block, re.M))
@@ -1344,7 +1344,7 @@ class TestMainGse98664(unittest.TestCase):
                 self.assertEqual(x["star_index_tar"], "s3://bucket/references/star/ensembl84_sjdb150/ensembl84.star_index.tar")
                 self.assertEqual(x["cb_whitelist"], f"s3://bucket/inputs/GSE98664/GSE98664_TC_{g}.barcodes.tsv")
                 self.assertEqual((x["cb_start"], x["cb_len"], x["umi_start"], x["umi_len"]), (1, 16, 17, 12))
-                # 仮の UMI は読みごとに全部違うので、重複除きは Exact・絞り込みは -（版7。docs/architecture.md 12節の21）
+                # 仮の UMI はリードごとに全部違うので、重複除きは Exact・絞り込みは -（版7。docs/architecture.md 12節の21）
                 self.assertEqual((x["cb_match_wl_type"], x["umi_dedup"], x["umi_filtering"], x["solo_strand"], x["expected_cells"]),
                                  ("Exact", "Exact", "-", "Unstranded", n))
                 self.assertNotIn("read_map_number", x)
@@ -1355,7 +1355,7 @@ class TestMainGse98664(unittest.TestCase):
                     f.pop("s3_deleted", None)
                 r = self.M.fastq_counts_inputs(self.sample(d, g), self.refs, self.chems, "bucket", "registry.example")
                 self.assertEqual((r["r1_fastq_gz"], r["r2_fastq_gz"]), (x["r1_fastq_gz"], x["r2_fastq_gz"]))
-        # 時点の許可リストの細胞の数が、細胞の表の時点の細胞の数と同じ（scripts/gse98664_cells.py が作ったもの。files の記録）
+        # 時点のホワイトリストの細胞の数が、細胞の表の時点の細胞の数と同じ（scripts/gse98664_cells.py が作ったもの。files の記録）
         files = {f["name"]: f for f in self.real["files"]}
         for g in self.GROUPS:
             self.assertEqual(files[f"GSE98664_TC_{g}.barcodes.tsv"]["size"], 17 * self.GROUPS[g])
@@ -1366,7 +1366,7 @@ class TestMainGse98664(unittest.TestCase):
         d["files"] = [f for f in d["files"] if f["mode"] != "fastq"]
         with self.assertRaises(SystemExit):
             self.M.fastq_counts_inputs(self.sample(d, "00h"), self.refs, self.chems, "bucket", "registry.example")
-        # count_by_group のときに、許可リスト・想定細胞数を全体に書くと止まる（組ごとに書く）
+        # count_by_group のときに、ホワイトリスト・想定細胞数を全体に書くと止まる（グループごとに書く）
         for k, v in (("cb_whitelist", "GSE98664_TC.barcodes.tsv"), ("expected_cells", 421)):
             d = copy.deepcopy(self.real)
             d["fastq_input"][k] = v

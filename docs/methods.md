@@ -30,7 +30,7 @@ $$C_{A \to B} = \{\, c \in C_A \mid N(c) \cap C_B \neq \emptyset \,\}$$
 $$\mathrm{CBDir}(c) = \frac{1}{\lvert C_B \cap N(c) \rvert} \sum_{c' \in C_B \cap N(c)} \cos\!\left(v_c,\; x_{c'} - x_c\right)$$
 
 - $x_c$：埋め込み（UMAP）上の座標。$v_c$：同じ埋め込みに射影した velocity。
-- 組 (A, B) の値は、$C_{A \to B}$ の細胞の平均。全体の値は、組ごとの値の平均（細胞数で重みを付けない）。
+- 遷移ペア (A, B) の値は、$C_{A \to B}$ の細胞の平均。全体の値は、遷移ペアごとの値の平均（細胞数で重みを付けない）。
 
 **ICVCoh（In-Cluster Coherence）**：クラスタ A の細胞 $c$ について（同じクラスタの近傍が無い細胞は除く）
 
@@ -63,7 +63,7 @@ $$\mathrm{ICVCoh}(c) = \frac{1}{\lvert C_A \cap N(c) \rvert} \sum_{c' \in C_A \c
 - 埋め込み
   - 膵臓（GSE132188）と歯状回（GSE95315）の h5ad には、配布元の `X_umap` が入っている。これを使う。
   - プラナリア（GSE103633）は、表皮系列に絞ってから UMAP を作る（PAGA のノートブックと同じ）。詳しい条件は解析の実装で決め、ここに追記する。
-- 組とラベル：`config/datasets.yaml` の `expected_transitions`（`label_column` と `pairs`）。
+- 遷移ペアとラベル：`config/datasets.yaml` の `expected_transitions`（`label_column` と `pairs`）。
 
 ### 1.5 原典の実装との違い
 
@@ -71,15 +71,15 @@ $$\mathrm{ICVCoh}(c) = \frac{1}{\lvert C_A \cap N(c) \rvert} \sum_{c' \in C_A \c
 |---|---|---|---|
 | 近傍の取り方 | `uns["neighbors"]["indices"]`（自分自身を含む） | `obsp["distances"]`（自分自身を含まない） | 式では $N(c)$ に自分自身を含めない。scVelo 0.3.4 では、近傍の計算方法によって `indices` が保存されないことがある |
 | ICVCoh への影響 | 自分自身との類似度 1 が平均に入り、少し高めに出る | 入らない | 同上。原典の数値と比べるときは、この違いに注意する |
-| 境界の細胞が無い組 | 値が nan になり、全体の平均も nan になる | 値を None にし、全体の平均から外す。`n_boundary_cells = 0` を出す | 組ごとに報告するため |
+| 境界の細胞が無い遷移ペア | 値が nan になり、全体の平均も nan になる | 値を None にし、全体の平均から外す。`n_boundary_cells = 0` を出す | 遷移ペアごとに報告するため |
 | 埋め込みのキー | `x_emb == "X_umap"` の比較が配列と文字列の比較になっていて、意図どおりに動かない（`else` 側で `velocity` で始まる最初の obsm が使われる） | `X_{basis}` と `velocity_{basis}` を明示する | 取り違えを防ぐ |
 
 ### 1.6 出力と報告
 
-- 組ごとに、CBDir の値、起点の細胞数、境界の細胞数、終点の細胞数を出す（`evaluate_adata` の `cbdir.per_pair`）。
+- 遷移ペアごとに、CBDir の値、起点の細胞数、境界の細胞数、終点の細胞数を出す（`evaluate_adata` の `cbdir.per_pair`）。
 - クラスタごとに、ICVCoh の値と、計算に使った細胞数を出す（`icvcoh.per_cluster`）。
-- 全体の平均だけで判断しない。組ごとの値と境界の細胞数を見る。境界の細胞が少ない組（例：数個）の値はぶれやすい。
-- 解釈に注意が要る組は、`datasets.yaml` の notes に理由がある。報告では、その組を慎重に解釈する。
+- 全体の平均だけで判断しない。遷移ペアごとの値と境界の細胞数を見る。境界の細胞が少ない遷移ペア（例：数個）の値はぶれやすい。
+- 解釈に注意が要る遷移ペアは、`datasets.yaml` の notes に理由がある。報告では、その遷移ペアを慎重に解釈する。
   - 例：歯状回の OPC → OL（定常状態モデルで向きが変わる）、プラナリアの late 1 → late 2（PAGA の結合の強さと食い違う可能性）。
 
 ### 1.7 テスト
@@ -95,7 +95,7 @@ docker run --rm --platform linux/amd64 -v "$PWD":/work:ro -w /work -e PYTHONPATH
 - CBDir：向きが完全にそろった合成データで 1、逆向きで -1、直交で 0、ランダムで 0 付近（|値| < 0.1）。
 - ICVCoh：向きが同じで 1、近傍と逆向きで -1、高次元のランダムで 0 付近（|値| < 0.02）。
 - 著者の実装と同じ計算（sklearn の `cosine_similarity`）との一致。
-- 自分自身を近傍から除くこと。別のクラスタの近傍を使わないこと。境界の細胞が無い組の扱い。長さ 0 の velocity。
+- 自分自身を近傍から除くこと。別のクラスタの近傍を使わないこと。境界の細胞が無い遷移ペアの扱い。長さ 0 の velocity。
 - AnnData と scanpy の近傍から計算できること（nan の遺伝子と `velocity_genes` が False の遺伝子を除く）。
 - 図の題名が ASCII だけであること。クラスタの色：uns の色を並べ替えの後もクラスタ名で対応づけること、色の数が合わないときや色の無いクラスタがあるときは使わないこと、`label_palette: scanpy` が色の列より優先されること。latent time の始点の印が `root_key` の列として渡り、`run_info.json` に記録されること（`tests/test_pipeline.py`）。
 - B の STARsolo の出力の扱い（`tests/test_starsolo.py`）：mtx を分けて読んでも同じになること、列の絞り込みと列ごとの合計、整数でない値・要素の数の食い違いの検出。遺伝子名の一意化が anndata の `var_names_make_unique` と同じになること、GTF の順で遺伝子 ID を付けること（重複する名前を含む）。相関・割合の計算、コンテナの URI のレジストリの置き換え、clusters ごとの unspliced の割合と下に外れる細胞の数（velocity_input）。タスクのコマンドを通すテストは `tests/test_fastq_compare_synthetic.py`（Mac で Docker を使う。README の「B の STARsolo の出力 → h5ad と公開 h5ad との突き合わせ」）。
@@ -110,19 +110,19 @@ docker run --rm --platform linux/amd64 -v "$PWD":/work:ro -w /work -e PYTHONPATH
 
 | 段階（タスク） | 内容 | 主な出力 |
 |---|---|---|
-| データ確認（`inspect_input`） | 細胞数、遺伝子数、layers、obs の列、注釈CSV との対応 | `<GEO_ID>.summary.json` |
-| 整形（`prepare`） | spliced/unspliced の確認（無ければ止める）、注釈CSV の対応づけ（対応できない細胞は除く）、`subset` の絞り込み、ラベルの列のカテゴリ化（組に出てくる順）、埋め込みの用意、クラスタの色（`label_palette`。下の「クラスタの色」） | `<GEO_ID>.prepared.h5ad` |
+| データ確認（`inspect_input`） | 細胞数、遺伝子数、layers、obs の列、細胞型アノテーションの CSV との対応 | `<GEO_ID>.summary.json` |
+| 整形（`prepare`） | spliced/unspliced の確認（無ければ止める）、細胞型アノテーションの CSV の対応づけ（対応できない細胞は除く）、`subset` の絞り込み、ラベルの列のカテゴリ化（遷移ペアに出てくる順）、埋め込みの用意、クラスタの色（`label_palette`。下の「クラスタの色」） | `<GEO_ID>.prepared.h5ad` |
 | 前処理（`preprocess`） | 2.2 の手順。`embeddings` に `from: recompute` があれば UMAP を作り直す | `<GEO_ID>.preprocessed.h5ad` |
 | velocity 推定（`velocity`、2回） | 定常状態モデル（`mode="stochastic"`）と動的モデル（`recover_dynamics` → `mode="dynamical"` → `latent_time`。始点は `latent_time_root`。下の「latent time の始点」）。どちらも `velocity_graph` と、埋め込みごとの `velocity_embedding` まで | `<GEO_ID>.<モデル>.h5ad` |
 | 可視化・評価（`summarize`、モデルごと） | 埋め込みごとの流線（stream）と矢印（arrow）の図、動的モデルの latent time の図。CBDir と ICVCoh（1節） | 図（PNG）、`<GEO_ID>.<モデル>.metrics.json` |
 | まとめ（`finalize`） | 2つのモデルの指標と、各段階の記録をまとめる | `<GEO_ID>.metrics.json`、`<GEO_ID>.run_info.json` |
 
-- 歯状回では、モデルによって向きが変わる組がある（OPC → OL。scVelo 論文 Fig. 2a）。そのため、すべてのデータで2つのモデルの結果を出す。
+- 歯状回では、モデルによって向きが変わる遷移ペアがある（OPC → OL。scVelo 論文 Fig. 2a）。そのため、すべてのデータで2つのモデルの結果を出す。
 - 乱数を使う処理（PCA、近傍、UMAP）は `random_state=0` に固定する。
 - 図の題名は ASCII だけにする（例：`GSE95315 stochastic / umap (primary)`、`GSE95315 latent time / umap (root: auto)`）。イメージに日本語のフォントが無く、全角文字が「□」になるため（scvelo0.3.4-4 から。docs/architecture.md 12節の1）。
 
 **クラスタの色**（`analysis.label_palette`。scvelo0.3.4-4 から）
-- `data`：`label_color_column`（注釈CSV の色の列）があればそれを使う。無ければ、matrix（h5ad）の uns の色（`<ラベルの列>_colors`）を、整形でカテゴリを並べ替える前にクラスタ名で控え、並べ替えた後の順に付け直す。どちらも無いとき（または色の無いクラスタがあるとき）は scanpy の既定の色になる。
+- `data`：`label_color_column`（細胞型アノテーションの CSV の色の列）があればそれを使う。無ければ、matrix（h5ad）の uns の色（`<ラベルの列>_colors`）を、整形でカテゴリを並べ替える前にクラスタ名で控え、並べ替えた後の順に付け直す。どちらも無いとき（または色の無いクラスタがあるとき）は scanpy の既定の色になる。
   - 版4までは、uns の色をカテゴリの位置のまま使っていたので、並べ替えで色がずれた（膵臓で Beta と Alpha の色が入れ替わって見えた。12節の2）。
 - `scanpy`：データの色を使わず、scanpy の既定のパレット（クラスタが20以下なら `default_20`）にする。プラナリアの著者の色（`col_hex`）は表皮系列の5クラスタがすべて青の濃淡で見分けにくいため、プラナリアはこちらにした（12節の3）。
 - 使った色と出どころは、`run_info.json` の `steps`（`prepare` の `label_colors`）に残る。
@@ -156,7 +156,7 @@ scVelo 0.3.4 では、`filter_and_normalize` が遺伝子の絞り込み（`n_to
 |---|---|---|---|---|---|---|---|
 | GSE132188（膵臓） | 20 | 2000 | 30 | 30 | scVelo チュートリアル（VelocityBasics・DynamicalModeling） | なし | h5ad の `X_umap`（primary） |
 | GSE95315（歯状回） | 30 | 2000 | 30 | 30 | scVelo チュートリアル（DentateGyrus） | なし | h5ad の `X_umap`（primary） |
-| GSE103633（プラナリア） | 20 | 2000 | 30 | 30 | 著者は velocyto.py で、scVelo の条件は無い。scVelo の試行として、チュートリアルの既定を使う | `final_Id` の表皮系列5クラスタ（3,514細胞） | 注釈CSV の著者の tSNE（`tSNE1`・`tSNE2`、primary）と、表皮系列で作り直した UMAP（reference） |
+| GSE103633（プラナリア） | 20 | 2000 | 30 | 30 | 著者は velocyto.py で、scVelo の条件は無い。scVelo の試行として、チュートリアルの既定を使う | `final_Id` の表皮系列5クラスタ（3,514細胞） | 細胞型アノテーションの CSV の著者の tSNE（`tSNE1`・`tSNE2`、primary）と、表皮系列で作り直した UMAP（reference） |
 
 - クラスタの色（`label_palette`）：膵臓・歯状回は `data`（h5ad の色＝チュートリアルの図と同じ色）、プラナリアは `scanpy`。latent time の始点（`latent_time_root`）は3件とも null（自動推定）。
 - `role: primary` の埋め込みが、論文と比べる図と CBDir の主な値。`reference` は参考。どちらで計算したかは `metrics.json` の `embeddings` と、`models.<モデル>.cbdir.<basis>.role` に書かれる。
@@ -172,7 +172,7 @@ scVelo 0.3.4 では、`filter_and_normalize` が遺伝子の絞り込み（`n_to
 |---|---|
 | `velocity_h5ad` | `<GEO_ID>.stochastic.h5ad`、`<GEO_ID>.dynamical.h5ad`（velocity、velocity_graph、埋め込み上の velocity。動的モデルは fit のパラメータと latent_time も） |
 | `figures` | `<GEO_ID>.<モデル>.<basis>.stream.png`、`….arrow.png`、`<GEO_ID>.dynamical.<primary の basis>.latent_time.png` |
-| `metrics` | `<GEO_ID>.metrics.json`：埋め込みの一覧（basis、role、作り方）、組、注意が要る組、モデルごとの CBDir（埋め込みごと、組ごとの値と境界の細胞の数。注意が要る組は `caution: true` と理由）、ICVCoh（クラスタごと） |
+| `metrics` | `<GEO_ID>.metrics.json`：埋め込みの一覧（basis、role、作り方）、遷移ペアの一覧、注意が要る遷移ペア、モデルごとの CBDir（埋め込みごと、遷移ペアごとの値と境界の細胞の数。注意が要る遷移ペアは `caution: true` と理由）、ICVCoh（クラスタごと） |
 | `run_info` | `<GEO_ID>.run_info.json`：イメージの URI・ダイジェスト・revision（Git のコミット）、パッケージの版、解析条件、各段階の記録（細胞数、遺伝子数、パラメータ、所要時間） |
 
 - イメージのダイジェストは、`scripts/start_run.sh` が ECR から引いて、入力の `container_scvelo_digest` に入れる。run manifest に残るダイジェストとも照らし合わせる（`collect_run.py`）。
@@ -187,7 +187,7 @@ docs/architecture.md 8節の8。2節（scVelo での試行）とは別のワー�
 - 著者のノートブック：rajewsky-lab/planarian_lineages の `PlanariaVelocytoAnalysis.ipynb`、コミット f778d76887f557764cd16aae441550caa4a0f23b（2018-04-11、「Changed the annotation input to a single csv. Updated notebook」）。
   https://github.com/rajewsky-lab/planarian_lineages/blob/f778d76887f557764cd16aae441550caa4a0f23b/PlanariaVelocytoAnalysis.ipynb
 - 論文の Fig. 3E–G（全細胞の tSNE 上の velocity、始点、終点）に当たる。
-- 入力は、scVelo での試行と同じ loom（`all_sgete_4GU75.loom.gz`）と注釈CSV（`Planaria_Seurat_annot.csv`）。著者と同じく、絞り込みはしない（全 19,141細胞）。
+- 入力は、scVelo での試行と同じ loom（`all_sgete_4GU75.loom.gz`）と細胞型アノテーションの CSV（`Planaria_Seurat_annot.csv`）。著者と同じく、絞り込みはしない（全 19,141細胞）。
 - 著者の velocyto.py の版は、ノートブックに書かれていない（3.3）。
 
 ### 3.2 段階（ノートブックのセルとの対応）
@@ -196,7 +196,7 @@ docs/architecture.md 8節の8。2節（scVelo での試行）とは別のワー�
 
 | セル | 処理 | 引数（著者の値） |
 |---|---|---|
-| 4–5 | `VelocytoLoom`、細胞ID の `x[16:29]` を注釈CSV の `New_CBC` と対応づけ、`set_clusters`、`vlm.ts` に著者の tSNE | 色は著者と同じ作り方（`final_Id` と `col_hex` の `value_counts` の順で zip）。loom の全細胞が注釈CSV に無ければ止める |
+| 4–5 | `VelocytoLoom`、細胞ID の `x[16:29]` を細胞型アノテーションの CSV の `New_CBC` と対応づけ、`set_clusters`、`vlm.ts` に著者の tSNE | 色は著者と同じ作り方（`final_Id` と `col_hex` の `value_counts` の順で zip）。loom の全細胞が細胞型アノテーションの CSV に無ければ止める |
 | 6 | tSNE の図 | |
 | 9–11 | `normalize("S"/"U", size=True, log=False)`、`score_cv_vs_mean`、`score_detection_levels`、`filter_genes` | `N=4000, max_expr_avg=35`、`3, 3, 3, 3`（著者の出力：2,795 遺伝子） |
 | 13–14 | `normalize_by_total`、`perform_PCA`、PC の数 | 寄与率が 0.002 を下回る最初の PC（著者の出力：75） |
@@ -236,9 +236,9 @@ docs/architecture.md 8節の8。2節（scVelo での試行）とは別のワー�
 
 scVelo での試行（2節）と比べるため、同じ指標を出す（`evaluate`。numpy・scipy と `rnavelocity.metrics` だけを使い、velocyto イメージで動かす）。
 
-- CBDir：著者の tSNE（`vlm.embedding`）と、埋め込み上の velocity（`delta_embedding`）。`expected_transitions` の組ごと。
+- CBDir：著者の tSNE（`vlm.embedding`）と、埋め込み上の velocity（`delta_embedding`）。`expected_transitions` の遷移ペアごと。
   - 対照として、velocyto の `delta_embedding_random` でも出す（`cbdir.tsne_random_control`）。0 付近になるはずの値。
-- ICVCoh：高次元の velocity（`vlm.velocity`、`fit_gammas` の後の全遺伝子）。組に出てくるクラスタごと。
+- ICVCoh：高次元の velocity（`vlm.velocity`、`fit_gammas` の後の全遺伝子）。遷移ペアに出てくるクラスタごと。
 - 近傍：velocyto の PCA（3.2 の PC の数）での kNN、30近傍（scVelo での試行の `n_neighbors` に合わせた）。全細胞で作り、自分自身は含めない。
   - scVelo での試行は、表皮系列の 3,514細胞だけで作った kNN（30近傍）を使っている。近傍の作り方が違うので、値をそのまま比べるときは注意する。
 - Markov 過程：始点（backwards）・終点（forward）の密度を、図と同じ正規化（0〜1）にして、クラスタごとの平均・中央値と、平均の大きい順の並びを出す。論文の「始点は幹細胞の領域、終点は最終分化した細胞の領域」と照らし合わせる。
@@ -262,7 +262,7 @@ scVelo での試行（2節）と比べるため、同じ指標を出す（`evalu
 | 出力 | 中身 |
 |---|---|
 | `figures` | 3.5 の5つの図 |
-| `fit_npz` | `<GEO_ID>.velocyto.npz`：細胞ID、ラベル、tSNE、`delta_embedding`（と対照）、PCA の kNN、組のクラスタの細胞の velocity、Markov 過程の細胞と密度 |
+| `fit_npz` | `<GEO_ID>.velocyto.npz`：細胞ID、ラベル、tSNE、`delta_embedding`（と対照）、PCA の kNN、遷移ペアのクラスタの細胞の velocity、Markov 過程の細胞と密度 |
 | `fit_info` | `<GEO_ID>.velocyto_fit.info.json`：細胞数、遺伝子の数（段階ごと）、PC の数、色の対応のずれ、互換の修正、乱数、所要時間、パッケージの版 |
 | `metrics` | `<GEO_ID>.velocyto.metrics.json`：3.4 の指標 |
 | `run_info` | `<GEO_ID>.velocyto.run_info.json`：イメージの URI・ダイジェスト・revision、パッケージの版、解析条件、各段階の記録 |

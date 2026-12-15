@@ -1,10 +1,10 @@
 version 1.1
 
-# 本番：STARsolo の h5ad（fastq_compare の to_anndata の出力）と注釈 CSV（細胞 ID・ラベル・埋め込み）から、
+# 本番：STARsolo の h5ad（fastq_compare の to_anndata の出力）と細胞型アノテーションの CSV（細胞 ID・ラベル・埋め込み）から、
 # velocity_batch の入力の h5ad を作る（docs/architecture.md 2.3節。本番 GSE146736）。公開 h5ad の無い本番のデータ用。
-# - 注釈 CSV は、論文の Seurat の rds などから取り出したもの（GSE146736 は workflows/seurat_labels の出力）。
-# - 細胞 ID は、正規表現（名前付きの組 barcode）で16文字のバーコードにして、STARsolo の細胞名（バーコードの先頭16文字）と対応づける。
-#   1試料に絞るのは sample_filter（["列=値"]。注釈 CSV の列）。STARsolo の組に無い細胞は除いて数を記録し、
+# - 細胞型アノテーションの CSV は、論文の Seurat の rds などから取り出したもの（GSE146736 は workflows/seurat_labels の出力）。
+# - 細胞 ID は、正規表現（名前付きグループ barcode）で16文字のバーコードにして、STARsolo の細胞名（バーコードの先頭16文字）と対応づける。
+#   1試料に絞るのは sample_filter（["列=値"]。細胞型アノテーションの CSV の列）。STARsolo の細胞セットに無い細胞は除いて数を記録し、
 #   その割合が max_missing_fraction を超えたら止める。
 # - X は既定で STARsolo の spliced（練習 B と同じ。docs/reports/GSE132188/practiceB/summary.md）。layers は spliced・unspliced・
 #   ambiguous・gene（Gene）。遺伝子は STARsolo の全遺伝子（var_names は遺伝子 ID）。
@@ -16,7 +16,7 @@ version 1.1
 #   細胞数の多いデータに余裕を残す。docs/architecture.md 12節）。タスクのコマンドは版1と同じ。
 # 版3（2026-11-25）：試料を分けて STARsolo を流したデータ（GSE288441 の pool ごとの3試料）のために、STARsolo の h5ad を
 #   配列（starsolo_h5ads）にし、試料の名前（starsolo_samples）と、試料・バーコード → 細胞 ID の表（cell_id_map。列 sample_id・cell_barcode・
-#   cell_id_map_column）を受け取る。表があれば、試料ごとに細胞名を細胞 ID（GSE288441 は Well_ID）にしてから縦にまとめ、注釈 CSV の
+#   cell_id_map_column）を受け取る。表があれば、試料ごとに細胞名を細胞 ID（GSE288441 は Well_ID）にしてから縦にまとめ、細胞型アノテーションの CSV の
 #   細胞 ID とそのまま対応づける（cell_id_regex は使わない）。h5ad を1つ・表なしで渡せば版2と同じ。
 
 workflow fastq_annotated_input {
@@ -46,19 +46,19 @@ workflow fastq_annotated_input {
     geo_id: "GEO ID（記録用）"
     sample_id: "試料（記録用。例：GSM4405006）"
     name: "入力の名前（出力のファイル名と、velocity_batch の DatasetSpec の geo_id に使う。例：GSE146736_Female3）"
-    starsolo_h5ads: "fastq_compare の <sample_id>.starsolo.<組>.h5ad（試料ごと。1試料なら1つ）"
+    starsolo_h5ads: "fastq_compare の <sample_id>.starsolo.<細胞セット>.h5ad（試料ごと。1試料なら1つ）"
     starsolo_samples: "starsolo_h5ads の試料の名前（同じ順。cell_id_map を使うときに必要。cell_id_map の sample_id と同じ名前）"
     cell_id_map: "試料・バーコード → 細胞 ID の表（タブ区切り。列 sample_id・cell_barcode・cell_id_map_column）。使わないなら []、使うなら1つ"
     cell_id_map_column: "cell_id_map の細胞 ID の列（例：well_id）"
-    annotation_csv: "注釈 CSV（1行 = 1細胞。細胞 ID・ラベル・埋め込みの列）"
-    cell_id_column: "注釈 CSV の細胞 ID の列"
-    cell_id_regex: "細胞 ID から16文字のバーコードを取り出す正規表現（Python の re。名前付きの組 barcode）"
+    annotation_csv: "細胞型アノテーションの CSV（1行 = 1細胞。細胞 ID・ラベル・埋め込みの列）"
+    cell_id_column: "細胞型アノテーションの CSV の細胞 ID の列"
+    cell_id_regex: "細胞 ID から16文字のバーコードを取り出す正規表現（Python の re。名前付きグループ barcode）"
     sample_filter: "1試料に絞る条件（[\"列=値\", ...]。全て一致する行だけ使う。絞らないなら []）"
-    label_column: "細胞型ラベルの列（注釈 CSV）"
-    embedding_columns: "埋め込みの2列（注釈 CSV。例：[\"UMAP_1\", \"UMAP_2\"]）"
+    label_column: "細胞型ラベルの列（細胞型アノテーションの CSV）"
+    embedding_columns: "埋め込みの2列（細胞型アノテーションの CSV。例：[\"UMAP_1\", \"UMAP_2\"]）"
     embedding_key: "埋め込みを入れる obsm のキー（例：X_umap）"
-    color_column: "クラスタの色の列（注釈 CSV。無ければ []、あれば [\"列名\"]）"
-    max_missing_fraction: "注釈 CSV の細胞のうち STARsolo の組に無いものの割合の上限（超えたら止める）"
+    color_column: "クラスタの色の列（細胞型アノテーションの CSV。無ければ []、あれば [\"列名\"]）"
+    max_missing_fraction: "細胞型アノテーションの CSV の細胞のうち STARsolo の細胞セットに無いものの割合の上限（超えたら止める）"
     x_source: "X にする行列：spliced（既定。練習 B と同じ）か gene（STARsolo の Gene）"
     container_scvelo: "scvelo イメージの URI（ECR、タグ付き）"
     container_scvelo_digest: "scvelo イメージのダイジェスト（記録用。scripts/start_run.sh が入れる）"

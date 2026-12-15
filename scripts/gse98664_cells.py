@@ -1,6 +1,6 @@
-"""GSE98664（RamDA-seq、マウス ES → 原始内胚葉の時間経過）の細胞の表・許可リスト・注釈 CSV を、run と細胞の対応表から作る。
+"""GSE98664（RamDA-seq、マウス ES → 原始内胚葉の時間経過）の細胞の表・ホワイトリスト・細胞型アノテーションの CSV を、run と細胞の対応表から作る。
 
-細胞の組は著者の TPM の表の 421 細胞（2026-11-29 受託者判断。④ GSE146736 で決めた「著者の細胞の組を使う」に合わせる）。
+細胞セットは著者の TPM の表の 421 細胞（2026-11-29 受託者判断。④ GSE146736 で決めた「著者の細胞セットを使う」に合わせる）。
 入力
   - docs/reports/GSE98664/GSE98664_timecourse_runs.tsv（456 run。# の行は説明。in_author_tpm = 1 が 421 細胞）
   - （省略可）scripts/copy_sra.sh --record の TSV（run・大きさ・CRC64NVME。東京の S3 に写して照合した印）
@@ -10,12 +10,12 @@
     input_format（sra か fastq_gz）・sra_size・sra_crc64nvme（入力のファイルの写しの照合の値。未記録なら空）。行は時点・細胞 ID の順。
     fastq_gz は、公開の S3（sra-pub-run-odp）に SRA の正規化したファイルが無く、登録者の FASTQ（sra-pub-src-1）を
     raw/fastq_src/<SRR>/<SRR>.fastq.gz に写した run（--fastq-src-record。GSE98664 では SRR5516740・SRR5517136）。
-  - <出力のディレクトリ>/GSE98664_TC.barcodes.tsv：仮のバーコード（1行に1つ。fastq_counts の許可リストと、fastq_compare の著者の細胞の組）
-  - <出力のディレクトリ>/GSE98664_TC_<時点>.barcodes.tsv：時点ごとの仮のバーコード（時点ごとに数える fastq_counts の許可リストと細胞の組。
+  - <出力のディレクトリ>/GSE98664_TC.barcodes.tsv：仮のバーコード（1行に1つ。fastq_counts のホワイトリストと、fastq_compare の著者の細胞セット）
+  - <出力のディレクトリ>/GSE98664_TC_<時点>.barcodes.tsv：時点ごとの仮のバーコード（時点ごとに数える fastq_counts のホワイトリストと細胞セット。
     datasets.yaml の fastq_input.groups の barcodes。2026-11-29 受託者判断で時点ごとに分けて流す）
   - <出力のディレクトリ>/GSE98664_TC.cell_id_map.tsv：fastq_annotated_input の試料・バーコード → 細胞 ID の表（列 sample_id〔GSE98664_TC_<時点>〕・
     cell_barcode・cell_name）。時点ごとの STARsolo の h5ad をまとめ、細胞名を元の細胞 ID にする
-  - <出力のディレクトリ>/GSE98664_TC.annotation.csv：fastq_annotated_input の注釈 CSV（barcode〔細胞 ID の列。STARsolo の細胞名と同じ〕・
+  - <出力のディレクトリ>/GSE98664_TC.annotation.csv：fastq_annotated_input の細胞型アノテーションの CSV（barcode〔細胞 ID の列。STARsolo の細胞名と同じ〕・
     cell_name・time〔ラベル〕・time_h・run_accession・gsm）
   - 標準出力に、456 と 421 の差（時点ごとの内訳と、除いた 35 細胞）
 仮のバーコード：表の i 番目（0 始まり）の細胞に、i + 1 を 4 進の 16 桁（A=0・C=1・G=2・T=3）にしたもの

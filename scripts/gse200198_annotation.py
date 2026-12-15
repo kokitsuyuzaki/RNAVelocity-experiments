@@ -1,6 +1,6 @@
-"""GSE200198（イソギンチャクの発生、10x）の注釈 CSV と著者の細胞のバーコードを、UCSC Cell Browser の公開ファイルから作る。
+"""GSE200198（イソギンチャクの発生、10x）の細胞型アノテーションの CSV と著者の細胞のバーコードを、UCSC Cell Browser の公開ファイルから作る。
 
-対象は1つのライブラリ（既定は planula2d〔2日目のプラヌラ、GSM6021902〕）の、神経分泌の部分集合の細胞（著者の細胞の組）。
+対象は1つのライブラリ（既定は planula2d〔2日目のプラヌラ、GSM6021902〕）の、神経分泌の部分集合の細胞（著者の細胞セット）。
 
 入力（https://cells.ucsc.edu/sea-anemone-atlas/ から取得したもの。docs/reports/GSE200198/summary.md 4節）
   - 部分集合の meta.tsv（neurosec-subsets/dev。プラヌラ〜初期ポリプの神経分泌細胞 10,819）：Cell（<ライブラリ>_<バーコード16文字>-1）、
@@ -8,7 +8,7 @@
   - 部分集合の UMAP.coords.tsv.gz（見出し無し。Cell・x・y）。
   - 全体の meta.tsv（all。55,042 細胞）：Cell、IDs（大分類。部分集合の細胞の、全体での分類として残す）。
 出力（<出力のディレクトリ>/ に）
-  - GSE200198_<ライブラリ>.annotation.csv：1行 = 1細胞（fastq_annotated_input の注釈 CSV）。列は cell、sample、cluster（IDs.new。ラベルに使う）、
+  - GSE200198_<ライブラリ>.annotation.csv：1行 = 1細胞（fastq_annotated_input の細胞型アノテーションの CSV）。列は cell、sample、cluster（IDs.new。ラベルに使う）、
     seurat_cluster、nCount_RNA、nFeature_RNA、global_cluster（全体の IDs）、umap_1、umap_2。行の並びは部分集合の meta.tsv のまま。
   - GSE200198_<ライブラリ>.author_cells.barcodes.tsv：著者の細胞のバーコード（16文字。fastq_input.cell_set）。
   細胞 ID の形が合わない・重複・UMAP の座標の欠け・IDs.new と Cluster の不一致・全体に無い細胞があれば止める。
@@ -28,7 +28,7 @@ import pandas as pd
 
 
 def make_annotation(sub_meta, sub_umap, all_meta, library):
-    """注釈の表（DataFrame）とバーコードの並びを返す。合わないところがあれば SystemExit。"""
+    """アノテーションの表（DataFrame）とバーコードの並びを返す。合わないところがあれば SystemExit。"""
     m = pd.read_csv(sub_meta, sep="\t", dtype=str, keep_default_na=False)
     need = ["Cell", "orig.ident", "nCount_RNA", "nFeature_RNA", "seurat_clusters", "IDs.new", "Cluster"]
     miss = [c for c in need if c not in m.columns]

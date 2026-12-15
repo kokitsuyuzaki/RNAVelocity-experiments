@@ -1,14 +1,14 @@
-"""GSE229578（ヒト胚モデル SEM、10x 3' v3.1）の注釈 CSV・細胞 ID の表・時点ごとの著者の細胞の一覧を、GEO の注釈から作る。
+"""GSE229578（ヒト胚モデル SEM、10x 3' v3.1）の細胞型アノテーションの CSV・細胞 ID の表・時点ごとの著者の細胞の一覧を、GEO の細胞型アノテーションから作る。
 
 入力
-  - GSE229578_norm_meta_annotations.csv.gz（GEO の注釈。12,190 細胞）：cell（<バーコード16文字>-<1|2|3>。cellranger aggr の順で
-    1 = W3_SEM_Day4、2 = W3_SEM_Day6、3 = W3_SEM_Day8。GEO の data_processing の記載と、注釈の sample 列で確かめる）、
+  - GSE229578_norm_meta_annotations.csv.gz（GEO の細胞型アノテーション。12,190 細胞）：cell（<バーコード16文字>-<1|2|3>。cellranger aggr の順で
+    1 = W3_SEM_Day4、2 = W3_SEM_Day6、3 = W3_SEM_Day8。GEO の data_processing の記載と、アノテーションの sample 列で確かめる）、
     nCount_RNA・nFeature_RNA・sample・percent.mt・seurat_cluster（13）・seurat cluster annotation（13）・cell curated annotation（16）。
     埋め込み（UMAP）の列は無い。
 出力（<出力のディレクトリ>/ に）
-  - GSE229578_SEM.annotation.csv：1行 = 1細胞（fastq_annotated_input の注釈 CSV）。列名の空白・記号を除いた形にする
+  - GSE229578_SEM.annotation.csv：1行 = 1細胞（fastq_annotated_input の細胞型アノテーションの CSV）。列名の空白・記号を除いた形にする
     （cell、sample、day、cell_type〔cell curated annotation。ラベルに使う〕、seurat_cluster、seurat_cluster_annotation、
-    nCount_RNA、nFeature_RNA、percent_mt）。行の並びは GEO の注釈のまま。
+    nCount_RNA、nFeature_RNA、percent_mt）。行の並びは GEO の細胞型アノテーションのまま。
   - GSE229578_SEM.cell_id_map.tsv：試料・バーコード → 細胞 ID（sample_id、cell_barcode、cell_id）。試料は SEM_Day4・SEM_Day6・SEM_Day8
     （datasets.yaml の fastq_input.samples の sample_id）。fastq_annotated_input 版3で3時点の STARsolo の h5ad をまとめるときに使う。
   - GSE229578_SEM_Day4.author_cells.barcodes.tsv など：時点ごとの著者の細胞のバーコード（16文字。fastq_input.samples[].cell_set）。
@@ -37,7 +37,7 @@ def main(geo_csv, out_dir):
     g = pd.read_csv(geo_csv, dtype=str, keep_default_na=False)
     miss = [c for c in COLS if c not in g.columns]
     if miss:
-        sys.exit(f"GEO の注釈に列 {miss} がありません（列: {list(g.columns)}）")
+        sys.exit(f"GEO の細胞型アノテーションに列 {miss} がありません（列: {list(g.columns)}）")
     m = g["cell"].str.extract(r"^([ACGT]{16})-([123])$")
     if m.isna().any(axis=None):
         bad = g.loc[m.isna().any(axis=1), "cell"].tolist()
@@ -65,5 +65,5 @@ def main(geo_csv, out_dir):
 
 if __name__ == "__main__":
     if len(sys.argv) != 3 or not re.match(r".+", sys.argv[2]):
-        sys.exit("使い方: python scripts/gse229578_annotation.py <GEO の注釈 csv.gz> <出力のディレクトリ>")
+        sys.exit("使い方: python scripts/gse229578_annotation.py <GEO の細胞型アノテーション csv.gz> <出力のディレクトリ>")
     main(*sys.argv[1:])

@@ -8,7 +8,7 @@
 - **inputs/**：velocity の入力の h5ad（`fastq_annotated_input`・`fastq_velocity_input` の出力を写したもの）、公開ファイル（練習 A の h5ad・loom）、
   著者のラベルなど。run ID を含まないので、そのままのパスで書いた。
 - **チェックサム**：大きさと CRC64NVME（S3 が計算した、ファイル全体の値）は、2026-12-09 に S3 の head-object で読んだ。sha256 は `config/datasets.yaml` に記録のあるものだけ書いた。
-- **消したもの**：SRA・FASTQ・BAM（読み）は、判定の後に消した（作り直し方は各データの `summary.md` と `config/datasets.yaml` の `s3_deleted`）。この一覧には入れない。
+- **消したもの**：SRA・FASTQ・BAM（リード）は、判定の後に消した（作り直し方は各データの `summary.md` と `config/datasets.yaml` の `s3_deleted`）。この一覧には入れない。
 - **作り直し方**：`scripts/list_deliverables.py local/deliverables_runs.tsv --out docs/deliverables.md`（`local/deliverables_runs.tsv` は run ID の対応表で、Git 管理外）。
 
 ## 図（リポジトリの中）
@@ -61,7 +61,7 @@
 | velocity の h5ad（stochastic・dynamical） | `healthomics-runs/<RUN_ID:velocity_batch/GSE103633>/out/velocity_h5ad/5/GSE103633.dynamical.h5ad` | 47.9 MB（50,261,301 B） | `3k1rvT4It1A=` | — |
 | 指標（CBDir・ICVCoh など） | `healthomics-runs/<RUN_ID:velocity_batch/GSE103633>/out/metrics/2/GSE103633.metrics.json` | 11.7 KB（11,939 B） | `XQ7YSK9Ig2Q=` | — |
 | 版と条件の記録 | `healthomics-runs/<RUN_ID:velocity_batch/GSE103633>/out/run_info/2/GSE103633.run_info.json` | 7.3 KB（7,478 B） | `aRAtGBm6oEY=` | — |
-| 入力（ラベル・注釈など） | `inputs/GSE103633/Planaria_Seurat_annot.csv` | 3.6 MB（3,775,327 B） | `Etx14+fKHr4=` | — |
+| 入力（ラベル・アノテーションなど） | `inputs/GSE103633/Planaria_Seurat_annot.csv` | 3.6 MB（3,775,327 B） | `Etx14+fKHr4=` | — |
 | h5ad・loom（velocity の入力、または公開ファイル） | `inputs/GSE103633/all_sgete_4GU75.loom.gz` | 54.4 MB（57,009,018 B） | `ZOpezGDhTw8=` | — |
 
 ### プラナリア GSE103633（velocyto.py による論文結果の再現）
@@ -91,32 +91,32 @@
 | 中身 | S3 のパス（s3://<BUCKET>/ の下） | 大きさ | CRC64NVME | sha256（datasets.yaml に記録のあるもの） |
 |---|---|---|---|---|
 | STARsolo の出力（Solo.out の tar.gz） | `healthomics-runs/<RUN_ID:fastq_counts/GSE98664_TC_00h>/out/solo_out_tar/GSE98664_TC_00h.Solo.out.tar.gz` | 40.4 MB（42,355,088 B） | `IU17eGo2yf0=` | — |
-| 入力（ラベル・注釈など） | `inputs/GSE98664/GSE98664_TC.annotation.csv` | 26.7 KB（27,323 B） | `vz8wTYpIqf0=` | — |
-| 入力（ラベル・注釈など） | `inputs/GSE98664/GSE98664_TC.barcodes.tsv` | 7.0 KB（7,157 B） | `hAX7mpl8Nos=` | — |
-| 入力（ラベル・注釈など） | `inputs/GSE98664/GSE98664_TC.cell_id_map.tsv` | 21.4 KB（21,925 B） | `j43uVJimzeA=` | `681b4a022639aac09fd37b59f4017923910c0a8837a7f466012876dcd7d551bb` |
-| 入力（ラベル・注釈など） | `inputs/GSE98664/GSE98664_TC_00h.barcodes.tsv` | 1.5 KB（1,530 B） | `PwN/sbkzqR8=` | `e741befe1ae53e9b3f6b409b4ca09d9223cbc9e892d8e4cd042a16047c3e673f` |
-| 入力（ラベル・注釈など） | `inputs/GSE98664/GSE98664_TC_12h.barcodes.tsv` | 1.1 KB（1,156 B） | `QS5bfHDH0vU=` | `fa353d751eed3e73c31c4f19cfdebb82f569d99bc8e224840d6087acb4084517` |
-| 入力（ラベル・注釈など） | `inputs/GSE98664/GSE98664_TC_24h.barcodes.tsv` | 1.5 KB（1,530 B） | `J7TYwi7Xt4Q=` | `6aec4f55625b982defd2dbd03148cbd7d1132540ffd9eaadf953ad0870170f5e` |
-| 入力（ラベル・注釈など） | `inputs/GSE98664/GSE98664_TC_48h.barcodes.tsv` | 1.4 KB（1,394 B） | `7iD3TM6FUTs=` | `c8acbabea2aebeb10706c0d4b934e2608ab39cf582e3c16383e655f9cf581e41` |
-| 入力（ラベル・注釈など） | `inputs/GSE98664/GSE98664_TC_72h.barcodes.tsv` | 1.5 KB（1,547 B） | `gkRQO7aIJg4=` | `607ebfc32b68a6b5cd3ef74895b13b94f78dccf77b3b4cadfe22a62fb7052780` |
+| 入力（ラベル・アノテーションなど） | `inputs/GSE98664/GSE98664_TC.annotation.csv` | 26.7 KB（27,323 B） | `vz8wTYpIqf0=` | — |
+| 入力（ラベル・アノテーションなど） | `inputs/GSE98664/GSE98664_TC.barcodes.tsv` | 7.0 KB（7,157 B） | `hAX7mpl8Nos=` | — |
+| 入力（ラベル・アノテーションなど） | `inputs/GSE98664/GSE98664_TC.cell_id_map.tsv` | 21.4 KB（21,925 B） | `j43uVJimzeA=` | `681b4a022639aac09fd37b59f4017923910c0a8837a7f466012876dcd7d551bb` |
+| 入力（ラベル・アノテーションなど） | `inputs/GSE98664/GSE98664_TC_00h.barcodes.tsv` | 1.5 KB（1,530 B） | `PwN/sbkzqR8=` | `e741befe1ae53e9b3f6b409b4ca09d9223cbc9e892d8e4cd042a16047c3e673f` |
+| 入力（ラベル・アノテーションなど） | `inputs/GSE98664/GSE98664_TC_12h.barcodes.tsv` | 1.1 KB（1,156 B） | `QS5bfHDH0vU=` | `fa353d751eed3e73c31c4f19cfdebb82f569d99bc8e224840d6087acb4084517` |
+| 入力（ラベル・アノテーションなど） | `inputs/GSE98664/GSE98664_TC_24h.barcodes.tsv` | 1.5 KB（1,530 B） | `J7TYwi7Xt4Q=` | `6aec4f55625b982defd2dbd03148cbd7d1132540ffd9eaadf953ad0870170f5e` |
+| 入力（ラベル・アノテーションなど） | `inputs/GSE98664/GSE98664_TC_48h.barcodes.tsv` | 1.4 KB（1,394 B） | `7iD3TM6FUTs=` | `c8acbabea2aebeb10706c0d4b934e2608ab39cf582e3c16383e655f9cf581e41` |
+| 入力（ラベル・アノテーションなど） | `inputs/GSE98664/GSE98664_TC_72h.barcodes.tsv` | 1.5 KB（1,547 B） | `gkRQO7aIJg4=` | `607ebfc32b68a6b5cd3ef74895b13b94f78dccf77b3b4cadfe22a62fb7052780` |
 | STARsolo の出力（Solo.out の tar.gz） | `healthomics-runs/<RUN_ID:fastq_counts/GSE98664_TC_12h>/out/solo_out_tar/GSE98664_TC_12h.Solo.out.tar.gz` | 30.9 MB（32,397,919 B） | `7gCZyCvzQQQ=` | — |
 | STARsolo の出力（Solo.out の tar.gz） | `healthomics-runs/<RUN_ID:fastq_counts/GSE98664_TC_24h>/out/solo_out_tar/GSE98664_TC_24h.Solo.out.tar.gz` | 40.8 MB（42,788,484 B） | `glXI88dXjWM=` | — |
 | STARsolo の出力（Solo.out の tar.gz） | `healthomics-runs/<RUN_ID:fastq_counts/GSE98664_TC_48h>/out/solo_out_tar/GSE98664_TC_48h.Solo.out.tar.gz` | 35.6 MB（37,367,201 B） | `mk/6kSJ3by8=` | — |
 | STARsolo の出力（Solo.out の tar.gz） | `healthomics-runs/<RUN_ID:fastq_counts/GSE98664_TC_72h>/out/solo_out_tar/GSE98664_TC_72h.Solo.out.tar.gz` | 38.2 MB（40,070,222 B） | `7RP3Vc9GWXg=` | — |
-| STARsolo の行列の h5ad（著者の細胞の組） | `healthomics-runs/<RUN_ID:fastq_compare/GSE98664_TC_00h>/out/h5ad_refiltered/GSE98664_TC_00h.starsolo.author_cells.h5ad` | 14.1 MB（14,827,863 B） | `F9n+b3wMyrA=` | — |
-| STARsolo の行列の h5ad（STARsolo の細胞の判定の組。参考） | `healthomics-runs/<RUN_ID:fastq_compare/GSE98664_TC_00h>/out/h5ad_filtered/GSE98664_TC_00h.starsolo.expected_3000.h5ad` | 14.1 MB（14,827,863 B） | `6wcyYHrwHVA=` | — |
+| STARsolo の行列の h5ad（著者の細胞セット） | `healthomics-runs/<RUN_ID:fastq_compare/GSE98664_TC_00h>/out/h5ad_refiltered/GSE98664_TC_00h.starsolo.author_cells.h5ad` | 14.1 MB（14,827,863 B） | `F9n+b3wMyrA=` | — |
+| STARsolo の行列の h5ad（STARsolo の細胞の判定による細胞セット。参考） | `healthomics-runs/<RUN_ID:fastq_compare/GSE98664_TC_00h>/out/h5ad_filtered/GSE98664_TC_00h.starsolo.expected_3000.h5ad` | 14.1 MB（14,827,863 B） | `6wcyYHrwHVA=` | — |
 | 集計の品質 | `healthomics-runs/<RUN_ID:fastq_compare/GSE98664_TC_00h>/out/qc_json/GSE98664_TC_00h.qc.json` | 6.8 KB（6,954 B） | `IWYdV6wV5VA=` | — |
-| STARsolo の行列の h5ad（著者の細胞の組） | `healthomics-runs/<RUN_ID:fastq_compare/GSE98664_TC_12h>/out/h5ad_refiltered/GSE98664_TC_12h.starsolo.author_cells.h5ad` | 11.3 MB（11,802,969 B） | `6l3mqH6u2lQ=` | — |
-| STARsolo の行列の h5ad（STARsolo の細胞の判定の組。参考） | `healthomics-runs/<RUN_ID:fastq_compare/GSE98664_TC_12h>/out/h5ad_filtered/GSE98664_TC_12h.starsolo.expected_3000.h5ad` | 11.3 MB（11,802,969 B） | `4eX2b2nwTOE=` | — |
+| STARsolo の行列の h5ad（著者の細胞セット） | `healthomics-runs/<RUN_ID:fastq_compare/GSE98664_TC_12h>/out/h5ad_refiltered/GSE98664_TC_12h.starsolo.author_cells.h5ad` | 11.3 MB（11,802,969 B） | `6l3mqH6u2lQ=` | — |
+| STARsolo の行列の h5ad（STARsolo の細胞の判定による細胞セット。参考） | `healthomics-runs/<RUN_ID:fastq_compare/GSE98664_TC_12h>/out/h5ad_filtered/GSE98664_TC_12h.starsolo.expected_3000.h5ad` | 11.3 MB（11,802,969 B） | `4eX2b2nwTOE=` | — |
 | 集計の品質 | `healthomics-runs/<RUN_ID:fastq_compare/GSE98664_TC_12h>/out/qc_json/GSE98664_TC_12h.qc.json` | 6.8 KB（6,978 B） | `jxK/nrmezYo=` | — |
-| STARsolo の行列の h5ad（著者の細胞の組） | `healthomics-runs/<RUN_ID:fastq_compare/GSE98664_TC_24h>/out/h5ad_refiltered/GSE98664_TC_24h.starsolo.author_cells.h5ad` | 14.3 MB（15,002,791 B） | `yLQrBhfDdEU=` | — |
-| STARsolo の行列の h5ad（STARsolo の細胞の判定の組。参考） | `healthomics-runs/<RUN_ID:fastq_compare/GSE98664_TC_24h>/out/h5ad_filtered/GSE98664_TC_24h.starsolo.expected_3000.h5ad` | 14.3 MB（15,002,791 B） | `2C6cq0qvIAQ=` | — |
+| STARsolo の行列の h5ad（著者の細胞セット） | `healthomics-runs/<RUN_ID:fastq_compare/GSE98664_TC_24h>/out/h5ad_refiltered/GSE98664_TC_24h.starsolo.author_cells.h5ad` | 14.3 MB（15,002,791 B） | `yLQrBhfDdEU=` | — |
+| STARsolo の行列の h5ad（STARsolo の細胞の判定による細胞セット。参考） | `healthomics-runs/<RUN_ID:fastq_compare/GSE98664_TC_24h>/out/h5ad_filtered/GSE98664_TC_24h.starsolo.expected_3000.h5ad` | 14.3 MB（15,002,791 B） | `2C6cq0qvIAQ=` | — |
 | 集計の品質 | `healthomics-runs/<RUN_ID:fastq_compare/GSE98664_TC_24h>/out/qc_json/GSE98664_TC_24h.qc.json` | 6.8 KB（6,979 B） | `f+srudk+/DA=` | — |
-| STARsolo の行列の h5ad（著者の細胞の組） | `healthomics-runs/<RUN_ID:fastq_compare/GSE98664_TC_48h>/out/h5ad_refiltered/GSE98664_TC_48h.starsolo.author_cells.h5ad` | 12.7 MB（13,317,788 B） | `fXX0z+2+YT0=` | — |
-| STARsolo の行列の h5ad（STARsolo の細胞の判定の組。参考） | `healthomics-runs/<RUN_ID:fastq_compare/GSE98664_TC_48h>/out/h5ad_filtered/GSE98664_TC_48h.starsolo.expected_3000.h5ad` | 12.7 MB（13,317,788 B） | `ijmge+68kos=` | — |
+| STARsolo の行列の h5ad（著者の細胞セット） | `healthomics-runs/<RUN_ID:fastq_compare/GSE98664_TC_48h>/out/h5ad_refiltered/GSE98664_TC_48h.starsolo.author_cells.h5ad` | 12.7 MB（13,317,788 B） | `fXX0z+2+YT0=` | — |
+| STARsolo の行列の h5ad（STARsolo の細胞の判定による細胞セット。参考） | `healthomics-runs/<RUN_ID:fastq_compare/GSE98664_TC_48h>/out/h5ad_filtered/GSE98664_TC_48h.starsolo.expected_3000.h5ad` | 12.7 MB（13,317,788 B） | `ijmge+68kos=` | — |
 | 集計の品質 | `healthomics-runs/<RUN_ID:fastq_compare/GSE98664_TC_48h>/out/qc_json/GSE98664_TC_48h.qc.json` | 6.8 KB（6,971 B） | `KMYKoRCWYn0=` | — |
-| STARsolo の行列の h5ad（著者の細胞の組） | `healthomics-runs/<RUN_ID:fastq_compare/GSE98664_TC_72h>/out/h5ad_refiltered/GSE98664_TC_72h.starsolo.author_cells.h5ad` | 13.4 MB（14,101,537 B） | `P21nfbdjxB4=` | — |
-| STARsolo の行列の h5ad（STARsolo の細胞の判定の組。参考） | `healthomics-runs/<RUN_ID:fastq_compare/GSE98664_TC_72h>/out/h5ad_filtered/GSE98664_TC_72h.starsolo.expected_3000.h5ad` | 13.4 MB（14,101,537 B） | `wZ00QLGzduI=` | — |
+| STARsolo の行列の h5ad（著者の細胞セット） | `healthomics-runs/<RUN_ID:fastq_compare/GSE98664_TC_72h>/out/h5ad_refiltered/GSE98664_TC_72h.starsolo.author_cells.h5ad` | 13.4 MB（14,101,537 B） | `P21nfbdjxB4=` | — |
+| STARsolo の行列の h5ad（STARsolo の細胞の判定による細胞セット。参考） | `healthomics-runs/<RUN_ID:fastq_compare/GSE98664_TC_72h>/out/h5ad_filtered/GSE98664_TC_72h.starsolo.expected_3000.h5ad` | 13.4 MB（14,101,537 B） | `wZ00QLGzduI=` | — |
 | 集計の品質 | `healthomics-runs/<RUN_ID:fastq_compare/GSE98664_TC_72h>/out/qc_json/GSE98664_TC_72h.qc.json` | 6.8 KB（6,969 B） | `wbhibTRfX+I=` | — |
 | velocity の h5ad（stochastic・dynamical） | `healthomics-runs/<RUN_ID:velocity_batch/GSE98664_TC>/out/velocity_h5ad/0/GSE98664_TC.stochastic.h5ad` | 17.0 MB（17,805,155 B） | `L4FJHNP+8Mo=` | — |
 | velocity の h5ad（stochastic・dynamical） | `healthomics-runs/<RUN_ID:velocity_batch/GSE98664_TC>/out/velocity_h5ad/1/GSE98664_TC.dynamical.h5ad` | 35.6 MB（37,279,622 B） | `q6rDtcJ6LPs=` | — |
@@ -129,22 +129,22 @@
 | 中身 | S3 のパス（s3://<BUCKET>/ の下） | 大きさ | CRC64NVME | sha256（datasets.yaml に記録のあるもの） |
 |---|---|---|---|---|
 | STARsolo の出力（Solo.out の tar.gz） | `healthomics-runs/<RUN_ID:fastq_counts/SEM_Day4>/out/solo_out_tar/SEM_Day4.Solo.out.tar.gz` | 561.2 MB（588,481,045 B） | `ZRQfsfJOCBc=` | — |
-| 入力（ラベル・注釈など） | `inputs/GSE229578/GSE229578_SEM.annotation.csv` | 962.5 KB（985,556 B） | `a7bBFBh45bw=` | — |
-| 入力（ラベル・注釈など） | `inputs/GSE229578/GSE229578_SEM.cell_id_map.tsv` | 535.7 KB（548,581 B） | `yFPvF5KI41U=` | — |
-| 入力（ラベル・注釈など） | `inputs/GSE229578/GSE229578_SEM_Day4.author_cells.barcodes.tsv` | 49.1 KB（50,269 B） | `fh1xahAuZGQ=` | — |
-| 入力（ラベル・注釈など） | `inputs/GSE229578/GSE229578_SEM_Day6.author_cells.barcodes.tsv` | 99.5 KB（101,847 B） | `rfOndOmxDtA=` | — |
-| 入力（ラベル・注釈など） | `inputs/GSE229578/GSE229578_SEM_Day8.author_cells.barcodes.tsv` | 53.8 KB（55,114 B） | `9JhZNNOSyEo=` | — |
-| 入力（ラベル・注釈など） | `inputs/GSE229578/GSE229578_norm_meta_annotations.csv.gz` | 243.7 KB（249,553 B） | `8WE09lFRGnQ=` | — |
+| 入力（ラベル・アノテーションなど） | `inputs/GSE229578/GSE229578_SEM.annotation.csv` | 962.5 KB（985,556 B） | `a7bBFBh45bw=` | — |
+| 入力（ラベル・アノテーションなど） | `inputs/GSE229578/GSE229578_SEM.cell_id_map.tsv` | 535.7 KB（548,581 B） | `yFPvF5KI41U=` | — |
+| 入力（ラベル・アノテーションなど） | `inputs/GSE229578/GSE229578_SEM_Day4.author_cells.barcodes.tsv` | 49.1 KB（50,269 B） | `fh1xahAuZGQ=` | — |
+| 入力（ラベル・アノテーションなど） | `inputs/GSE229578/GSE229578_SEM_Day6.author_cells.barcodes.tsv` | 99.5 KB（101,847 B） | `rfOndOmxDtA=` | — |
+| 入力（ラベル・アノテーションなど） | `inputs/GSE229578/GSE229578_SEM_Day8.author_cells.barcodes.tsv` | 53.8 KB（55,114 B） | `9JhZNNOSyEo=` | — |
+| 入力（ラベル・アノテーションなど） | `inputs/GSE229578/GSE229578_norm_meta_annotations.csv.gz` | 243.7 KB（249,553 B） | `8WE09lFRGnQ=` | — |
 | STARsolo の出力（Solo.out の tar.gz） | `healthomics-runs/<RUN_ID:fastq_counts/SEM_Day6>/out/solo_out_tar/SEM_Day6.Solo.out.tar.gz` | 682.9 MB（716,093,558 B） | `FpLOCAnEwXU=` | — |
 | STARsolo の出力（Solo.out の tar.gz） | `healthomics-runs/<RUN_ID:fastq_counts/SEM_Day8>/out/solo_out_tar/SEM_Day8.Solo.out.tar.gz` | 535.7 MB（561,731,389 B） | `MwygcgLHoGQ=` | — |
-| STARsolo の行列の h5ad（著者の細胞の組） | `healthomics-runs/<RUN_ID:fastq_compare/SEM_Day4>/out/h5ad_refiltered/SEM_Day4.starsolo.author_cells.h5ad` | 98.5 MB（103,283,908 B） | `sKpN+h8i2+I=` | — |
-| STARsolo の行列の h5ad（STARsolo の細胞の判定の組。参考） | `healthomics-runs/<RUN_ID:fastq_compare/SEM_Day4>/out/h5ad_filtered/SEM_Day4.starsolo.expected_3000.h5ad` | 92.9 MB（97,427,176 B） | `opary0ITu7M=` | — |
+| STARsolo の行列の h5ad（著者の細胞セット） | `healthomics-runs/<RUN_ID:fastq_compare/SEM_Day4>/out/h5ad_refiltered/SEM_Day4.starsolo.author_cells.h5ad` | 98.5 MB（103,283,908 B） | `sKpN+h8i2+I=` | — |
+| STARsolo の行列の h5ad（STARsolo の細胞の判定による細胞セット。参考） | `healthomics-runs/<RUN_ID:fastq_compare/SEM_Day4>/out/h5ad_filtered/SEM_Day4.starsolo.expected_3000.h5ad` | 92.9 MB（97,427,176 B） | `opary0ITu7M=` | — |
 | 集計の品質 | `healthomics-runs/<RUN_ID:fastq_compare/SEM_Day4>/out/qc_json/SEM_Day4.qc.json` | 6.8 KB（6,995 B） | `pQfOPHcKNdY=` | — |
-| STARsolo の行列の h5ad（著者の細胞の組） | `healthomics-runs/<RUN_ID:fastq_compare/SEM_Day6>/out/h5ad_refiltered/SEM_Day6.starsolo.author_cells.h5ad` | 156.7 MB（164,280,055 B） | `1NJZEh0ukF8=` | — |
-| STARsolo の行列の h5ad（STARsolo の細胞の判定の組。参考） | `healthomics-runs/<RUN_ID:fastq_compare/SEM_Day6>/out/h5ad_filtered/SEM_Day6.starsolo.expected_3000.h5ad` | 155.4 MB（162,918,170 B） | `k5mDyfHXP7Q=` | — |
+| STARsolo の行列の h5ad（著者の細胞セット） | `healthomics-runs/<RUN_ID:fastq_compare/SEM_Day6>/out/h5ad_refiltered/SEM_Day6.starsolo.author_cells.h5ad` | 156.7 MB（164,280,055 B） | `1NJZEh0ukF8=` | — |
+| STARsolo の行列の h5ad（STARsolo の細胞の判定による細胞セット。参考） | `healthomics-runs/<RUN_ID:fastq_compare/SEM_Day6>/out/h5ad_filtered/SEM_Day6.starsolo.expected_3000.h5ad` | 155.4 MB（162,918,170 B） | `k5mDyfHXP7Q=` | — |
 | 集計の品質 | `healthomics-runs/<RUN_ID:fastq_compare/SEM_Day6>/out/qc_json/SEM_Day6.qc.json` | 6.8 KB（6,992 B） | `7YXT/V7avTY=` | — |
-| STARsolo の行列の h5ad（著者の細胞の組） | `healthomics-runs/<RUN_ID:fastq_compare/SEM_Day8>/out/h5ad_refiltered/SEM_Day8.starsolo.author_cells.h5ad` | 121.7 MB（127,608,974 B） | `YeI0xtxvGFw=` | — |
-| STARsolo の行列の h5ad（STARsolo の細胞の判定の組。参考） | `healthomics-runs/<RUN_ID:fastq_compare/SEM_Day8>/out/h5ad_filtered/SEM_Day8.starsolo.expected_3000.h5ad` | 116.9 MB（122,562,054 B） | `9NQzMINVGDY=` | — |
+| STARsolo の行列の h5ad（著者の細胞セット） | `healthomics-runs/<RUN_ID:fastq_compare/SEM_Day8>/out/h5ad_refiltered/SEM_Day8.starsolo.author_cells.h5ad` | 121.7 MB（127,608,974 B） | `YeI0xtxvGFw=` | — |
+| STARsolo の行列の h5ad（STARsolo の細胞の判定による細胞セット。参考） | `healthomics-runs/<RUN_ID:fastq_compare/SEM_Day8>/out/h5ad_filtered/SEM_Day8.starsolo.expected_3000.h5ad` | 116.9 MB（122,562,054 B） | `9NQzMINVGDY=` | — |
 | 集計の品質 | `healthomics-runs/<RUN_ID:fastq_compare/SEM_Day8>/out/qc_json/SEM_Day8.qc.json` | 6.8 KB（6,992 B） | `2Txw30xFxds=` | — |
 | velocity の h5ad（stochastic・dynamical） | `healthomics-runs/<RUN_ID:velocity_batch/GSE229578_SEM>/out/velocity_h5ad/0/GSE229578_SEM.stochastic.h5ad` | 314.3 MB（329,548,879 B） | `kST6DkFkqwE=` | — |
 | velocity の h5ad（stochastic・dynamical） | `healthomics-runs/<RUN_ID:velocity_batch/GSE229578_SEM>/out/velocity_h5ad/1/GSE229578_SEM.dynamical.h5ad` | 576.6 MB（604,598,762 B） | `VosEBSpqOxc=` | — |
@@ -157,36 +157,36 @@
 | 中身 | S3 のパス（s3://<BUCKET>/ の下） | 大きさ | CRC64NVME | sha256（datasets.yaml に記録のあるもの） |
 |---|---|---|---|---|
 | STARsolo の出力（Solo.out の tar.gz） | `healthomics-runs/<RUN_ID:fastq_counts/D14_serum_C1>/out/solo_out_tar/D14_serum_C1.Solo.out.tar.gz` | 251.3 MB（263,494,713 B） | `R9A/xhXNd74=` | — |
-| 入力（ラベル・注釈など） | `inputs/GSE122662/GSE122662_D14_serum_C1.author_cells.barcodes.tsv` | 33.7 KB（34,544 B） | `NPg7sn2CVZk=` | — |
-| 入力（ラベル・注釈など） | `inputs/GSE122662/GSE122662_D14_serum_C2.author_cells.barcodes.tsv` | 28.7 KB（29,342 B） | `a+Hl7EFSr94=` | — |
-| 入力（ラベル・注釈など） | `inputs/GSE122662/GSE122662_D16.5_serum_C1.author_cells.barcodes.tsv` | 39.0 KB（39,950 B） | `KOq8xA4dlNE=` | — |
-| 入力（ラベル・注釈など） | `inputs/GSE122662/GSE122662_D16.5_serum_C2.author_cells.barcodes.tsv` | 38.1 KB（39,015 B） | `ksmb/DcH96s=` | — |
-| 入力（ラベル・注釈など） | `inputs/GSE122662/GSE122662_D18_serum_C1.author_cells.barcodes.tsv` | 31.5 KB（32,249 B） | `vUx7KKYFvmQ=` | — |
-| 入力（ラベル・注釈など） | `inputs/GSE122662/GSE122662_D18_serum_C2.author_cells.barcodes.tsv` | 31.6 KB（32,334 B） | `Ly5cnfNqXB0=` | — |
-| 入力（ラベル・注釈など） | `inputs/GSE122662/GSE122662_serum_late.annotation.csv` | 1.1 MB（1,119,754 B） | `I3XxmpsAZH0=` | — |
-| 入力（ラベル・注釈など） | `inputs/GSE122662/GSE122662_serum_late.barcode_to_cell.tsv` | 757.0 KB（775,135 B） | `yeKp6L2EIdw=` | — |
+| 入力（ラベル・アノテーションなど） | `inputs/GSE122662/GSE122662_D14_serum_C1.author_cells.barcodes.tsv` | 33.7 KB（34,544 B） | `NPg7sn2CVZk=` | — |
+| 入力（ラベル・アノテーションなど） | `inputs/GSE122662/GSE122662_D14_serum_C2.author_cells.barcodes.tsv` | 28.7 KB（29,342 B） | `a+Hl7EFSr94=` | — |
+| 入力（ラベル・アノテーションなど） | `inputs/GSE122662/GSE122662_D16.5_serum_C1.author_cells.barcodes.tsv` | 39.0 KB（39,950 B） | `KOq8xA4dlNE=` | — |
+| 入力（ラベル・アノテーションなど） | `inputs/GSE122662/GSE122662_D16.5_serum_C2.author_cells.barcodes.tsv` | 38.1 KB（39,015 B） | `ksmb/DcH96s=` | — |
+| 入力（ラベル・アノテーションなど） | `inputs/GSE122662/GSE122662_D18_serum_C1.author_cells.barcodes.tsv` | 31.5 KB（32,249 B） | `vUx7KKYFvmQ=` | — |
+| 入力（ラベル・アノテーションなど） | `inputs/GSE122662/GSE122662_D18_serum_C2.author_cells.barcodes.tsv` | 31.6 KB（32,334 B） | `Ly5cnfNqXB0=` | — |
+| 入力（ラベル・アノテーションなど） | `inputs/GSE122662/GSE122662_serum_late.annotation.csv` | 1.1 MB（1,119,754 B） | `I3XxmpsAZH0=` | — |
+| 入力（ラベル・アノテーションなど） | `inputs/GSE122662/GSE122662_serum_late.barcode_to_cell.tsv` | 757.0 KB（775,135 B） | `yeKp6L2EIdw=` | — |
 | STARsolo の出力（Solo.out の tar.gz） | `healthomics-runs/<RUN_ID:fastq_counts/D14_serum_C2>/out/solo_out_tar/D14_serum_C2.Solo.out.tar.gz` | 259.9 MB（272,497,149 B） | `1GVLSlZtFhg=` | — |
 | STARsolo の出力（Solo.out の tar.gz） | `healthomics-runs/<RUN_ID:fastq_counts/D16.5_serum_C1>/out/solo_out_tar/D16.5_serum_C1.Solo.out.tar.gz` | 417.7 MB（437,979,198 B） | `/pktUE8z5ic=` | — |
 | STARsolo の出力（Solo.out の tar.gz） | `healthomics-runs/<RUN_ID:fastq_counts/D16.5_serum_C2>/out/solo_out_tar/D16.5_serum_C2.Solo.out.tar.gz` | 297.9 MB（312,347,278 B） | `t/8lRosEfMI=` | — |
 | STARsolo の出力（Solo.out の tar.gz） | `healthomics-runs/<RUN_ID:fastq_counts/D18_serum_C1>/out/solo_out_tar/D18_serum_C1.Solo.out.tar.gz` | 259.7 MB（272,297,475 B） | `eLlBMssGK28=` | — |
 | STARsolo の出力（Solo.out の tar.gz） | `healthomics-runs/<RUN_ID:fastq_counts/D18_serum_C2>/out/solo_out_tar/D18_serum_C2.Solo.out.tar.gz` | 247.4 MB（259,446,810 B） | `braZeIAbTuw=` | — |
-| STARsolo の行列の h5ad（著者の細胞の組） | `healthomics-runs/<RUN_ID:fastq_compare/D14_serum_C1>/out/h5ad_refiltered/D14_serum_C1.starsolo.author_cells.h5ad` | 58.4 MB（61,255,039 B） | `3TC4X5/ayVo=` | — |
-| STARsolo の行列の h5ad（STARsolo の細胞の判定の組。参考） | `healthomics-runs/<RUN_ID:fastq_compare/D14_serum_C1>/out/h5ad_filtered/D14_serum_C1.starsolo.expected_3000.h5ad` | 57.6 MB（60,367,702 B） | `9b5H+7egqAc=` | — |
+| STARsolo の行列の h5ad（著者の細胞セット） | `healthomics-runs/<RUN_ID:fastq_compare/D14_serum_C1>/out/h5ad_refiltered/D14_serum_C1.starsolo.author_cells.h5ad` | 58.4 MB（61,255,039 B） | `3TC4X5/ayVo=` | — |
+| STARsolo の行列の h5ad（STARsolo の細胞の判定による細胞セット。参考） | `healthomics-runs/<RUN_ID:fastq_compare/D14_serum_C1>/out/h5ad_filtered/D14_serum_C1.starsolo.expected_3000.h5ad` | 57.6 MB（60,367,702 B） | `9b5H+7egqAc=` | — |
 | 集計の品質 | `healthomics-runs/<RUN_ID:fastq_compare/D14_serum_C1>/out/qc_json/D14_serum_C1.qc.json` | 6.8 KB（7,003 B） | `xiWGZIZ9s7M=` | — |
-| STARsolo の行列の h5ad（著者の細胞の組） | `healthomics-runs/<RUN_ID:fastq_compare/D14_serum_C2>/out/h5ad_refiltered/D14_serum_C2.starsolo.author_cells.h5ad` | 57.0 MB（59,720,595 B） | `JRQ4Bh2nVoc=` | — |
-| STARsolo の行列の h5ad（STARsolo の細胞の判定の組。参考） | `healthomics-runs/<RUN_ID:fastq_compare/D14_serum_C2>/out/h5ad_filtered/D14_serum_C2.starsolo.expected_3000.h5ad` | 56.7 MB（59,436,090 B） | `CRgsbQNknBY=` | — |
+| STARsolo の行列の h5ad（著者の細胞セット） | `healthomics-runs/<RUN_ID:fastq_compare/D14_serum_C2>/out/h5ad_refiltered/D14_serum_C2.starsolo.author_cells.h5ad` | 57.0 MB（59,720,595 B） | `JRQ4Bh2nVoc=` | — |
+| STARsolo の行列の h5ad（STARsolo の細胞の判定による細胞セット。参考） | `healthomics-runs/<RUN_ID:fastq_compare/D14_serum_C2>/out/h5ad_filtered/D14_serum_C2.starsolo.expected_3000.h5ad` | 56.7 MB（59,436,090 B） | `CRgsbQNknBY=` | — |
 | 集計の品質 | `healthomics-runs/<RUN_ID:fastq_compare/D14_serum_C2>/out/qc_json/D14_serum_C2.qc.json` | 6.8 KB（6,985 B） | `FOqSS+e3S3w=` | — |
-| STARsolo の行列の h5ad（著者の細胞の組） | `healthomics-runs/<RUN_ID:fastq_compare/D16.5_serum_C1>/out/h5ad_refiltered/D16.5_serum_C1.starsolo.author_cells.h5ad` | 76.6 MB（80,360,781 B） | `u5vbxlxbpF0=` | — |
-| STARsolo の行列の h5ad（STARsolo の細胞の判定の組。参考） | `healthomics-runs/<RUN_ID:fastq_compare/D16.5_serum_C1>/out/h5ad_filtered/D16.5_serum_C1.starsolo.expected_3000.h5ad` | 76.3 MB（79,962,121 B） | `GUMDA72BQKg=` | — |
+| STARsolo の行列の h5ad（著者の細胞セット） | `healthomics-runs/<RUN_ID:fastq_compare/D16.5_serum_C1>/out/h5ad_refiltered/D16.5_serum_C1.starsolo.author_cells.h5ad` | 76.6 MB（80,360,781 B） | `u5vbxlxbpF0=` | — |
+| STARsolo の行列の h5ad（STARsolo の細胞の判定による細胞セット。参考） | `healthomics-runs/<RUN_ID:fastq_compare/D16.5_serum_C1>/out/h5ad_filtered/D16.5_serum_C1.starsolo.expected_3000.h5ad` | 76.3 MB（79,962,121 B） | `GUMDA72BQKg=` | — |
 | 集計の品質 | `healthomics-runs/<RUN_ID:fastq_compare/D16.5_serum_C1>/out/qc_json/D16.5_serum_C1.qc.json` | 6.9 KB（7,017 B） | `Ag5XtfJRBLs=` | — |
-| STARsolo の行列の h5ad（著者の細胞の組） | `healthomics-runs/<RUN_ID:fastq_compare/D16.5_serum_C2>/out/h5ad_refiltered/D16.5_serum_C2.starsolo.author_cells.h5ad` | 51.4 MB（53,847,712 B） | `j0AgMLP/YJw=` | — |
-| STARsolo の行列の h5ad（STARsolo の細胞の判定の組。参考） | `healthomics-runs/<RUN_ID:fastq_compare/D16.5_serum_C2>/out/h5ad_filtered/D16.5_serum_C2.starsolo.expected_3000.h5ad` | 51.0 MB（53,438,530 B） | `qVpGFV2olog=` | — |
+| STARsolo の行列の h5ad（著者の細胞セット） | `healthomics-runs/<RUN_ID:fastq_compare/D16.5_serum_C2>/out/h5ad_refiltered/D16.5_serum_C2.starsolo.author_cells.h5ad` | 51.4 MB（53,847,712 B） | `j0AgMLP/YJw=` | — |
+| STARsolo の行列の h5ad（STARsolo の細胞の判定による細胞セット。参考） | `healthomics-runs/<RUN_ID:fastq_compare/D16.5_serum_C2>/out/h5ad_filtered/D16.5_serum_C2.starsolo.expected_3000.h5ad` | 51.0 MB（53,438,530 B） | `qVpGFV2olog=` | — |
 | 集計の品質 | `healthomics-runs/<RUN_ID:fastq_compare/D16.5_serum_C2>/out/qc_json/D16.5_serum_C2.qc.json` | 6.8 KB（6,995 B） | `2LAzn4HCuh8=` | — |
-| STARsolo の行列の h5ad（著者の細胞の組） | `healthomics-runs/<RUN_ID:fastq_compare/D18_serum_C1>/out/h5ad_refiltered/D18_serum_C1.starsolo.author_cells.h5ad` | 50.5 MB（52,991,366 B） | `fYgBxK40yW0=` | — |
-| STARsolo の行列の h5ad（STARsolo の細胞の判定の組。参考） | `healthomics-runs/<RUN_ID:fastq_compare/D18_serum_C1>/out/h5ad_filtered/D18_serum_C1.starsolo.expected_3000.h5ad` | 49.7 MB（52,064,875 B） | `IdduonNUg+I=` | — |
+| STARsolo の行列の h5ad（著者の細胞セット） | `healthomics-runs/<RUN_ID:fastq_compare/D18_serum_C1>/out/h5ad_refiltered/D18_serum_C1.starsolo.author_cells.h5ad` | 50.5 MB（52,991,366 B） | `fYgBxK40yW0=` | — |
+| STARsolo の行列の h5ad（STARsolo の細胞の判定による細胞セット。参考） | `healthomics-runs/<RUN_ID:fastq_compare/D18_serum_C1>/out/h5ad_filtered/D18_serum_C1.starsolo.expected_3000.h5ad` | 49.7 MB（52,064,875 B） | `IdduonNUg+I=` | — |
 | 集計の品質 | `healthomics-runs/<RUN_ID:fastq_compare/D18_serum_C1>/out/qc_json/D18_serum_C1.qc.json` | 6.8 KB（7,003 B） | `lkb/duOy0Ck=` | — |
-| STARsolo の行列の h5ad（著者の細胞の組） | `healthomics-runs/<RUN_ID:fastq_compare/D18_serum_C2>/out/h5ad_refiltered/D18_serum_C2.starsolo.author_cells.h5ad` | 47.3 MB（49,571,052 B） | `Sfv0cQn7fPI=` | — |
-| STARsolo の行列の h5ad（STARsolo の細胞の判定の組。参考） | `healthomics-runs/<RUN_ID:fastq_compare/D18_serum_C2>/out/h5ad_filtered/D18_serum_C2.starsolo.expected_3000.h5ad` | 46.6 MB（48,905,034 B） | `OiyQE3aHylk=` | — |
+| STARsolo の行列の h5ad（著者の細胞セット） | `healthomics-runs/<RUN_ID:fastq_compare/D18_serum_C2>/out/h5ad_refiltered/D18_serum_C2.starsolo.author_cells.h5ad` | 47.3 MB（49,571,052 B） | `Sfv0cQn7fPI=` | — |
+| STARsolo の行列の h5ad（STARsolo の細胞の判定による細胞セット。参考） | `healthomics-runs/<RUN_ID:fastq_compare/D18_serum_C2>/out/h5ad_filtered/D18_serum_C2.starsolo.expected_3000.h5ad` | 46.6 MB（48,905,034 B） | `OiyQE3aHylk=` | — |
 | 集計の品質 | `healthomics-runs/<RUN_ID:fastq_compare/D18_serum_C2>/out/qc_json/D18_serum_C2.qc.json` | 6.8 KB（7,007 B） | `085YmziDXZg=` | — |
 | velocity の h5ad（stochastic・dynamical） | `healthomics-runs/<RUN_ID:velocity_batch/GSE122662_serum_late>/out/velocity_h5ad/0/GSE122662_serum_late.stochastic.h5ad` | 280.6 MB（294,277,091 B） | `gUmR/e0uGCY=` | — |
 | velocity の h5ad（stochastic・dynamical） | `healthomics-runs/<RUN_ID:velocity_batch/GSE122662_serum_late>/out/velocity_h5ad/1/GSE122662_serum_late.dynamical.h5ad` | 707.9 MB（742,263,715 B） | `mk5O3gtosmo=` | — |
@@ -199,30 +199,30 @@
 | 中身 | S3 のパス（s3://<BUCKET>/ の下） | 大きさ | CRC64NVME | sha256（datasets.yaml に記録のあるもの） |
 |---|---|---|---|---|
 | STARsolo の出力（Solo.out の tar.gz） | `healthomics-runs/<RUN_ID:fastq_counts/SoxC_SB34>/out/solo_out_tar/SoxC_SB34.Solo.out.tar.gz` | 33.3 MB（34,947,215 B） | `hcWnkRhs22w=` | — |
-| 入力（ラベル・注釈など） | `inputs/GSE288441/GSE288441_SoxC.annotation.csv` | 508.1 KB（520,262 B） | `pUcCsY1Kn34=` | — |
-| 入力（ラベル・注釈など） | `inputs/GSE288441/GSE288441_SoxC.barcode_to_well.tsv` | 320.9 KB（328,616 B） | `GCc3gnomlo0=` | — |
-| 入力（ラベル・注釈など） | `inputs/GSE288441/GSE288441_SoxC_SB34.author_cells.barcodes.tsv` | 13.2 KB（13,536 B） | `UepjJqmS6Uo=` | — |
-| 入力（ラベル・注釈など） | `inputs/GSE288441/GSE288441_SoxC_SB34.whitelist.txt` | 18.0 KB（18,432 B） | `sQdDgdNAgfs=` | — |
-| 入力（ラベル・注釈など） | `inputs/GSE288441/GSE288441_SoxC_SB40.author_cells.barcodes.tsv` | 16.5 KB（16,872 B） | `OXTG/f7RVgA=` | — |
-| 入力（ラベル・注釈など） | `inputs/GSE288441/GSE288441_SoxC_SB40.whitelist.txt` | 22.5 KB（23,040 B） | `FWUmLwcKIf8=` | — |
-| 入力（ラベル・注釈など） | `inputs/GSE288441/GSE288441_SoxC_SB41.author_cells.barcodes.tsv` | 10.7 KB（11,004 B） | `D9ryqg2LtT8=` | — |
-| 入力（ラベル・注釈など） | `inputs/GSE288441/GSE288441_SoxC_SB41.whitelist.txt` | 13.5 KB（13,824 B） | `H2QI7tlxwHs=` | — |
-| 入力（ラベル・注釈など） | `inputs/GSE288441/GSE288441_SoxC_Seurat.labels.csv` | 851.9 KB（872,375 B） | `I5OegeA3P1g=` | — |
-| 入力（ラベル・注釈など） | `inputs/GSE288441/GSE288441_Zenodo_02_SeuratObj_Subclustering_SoxCKikGRcellsonly_annot_Frozen.RDS.gz` | 847.4 MB（888,575,769 B） | `Kyug7vJMo9Q=` | — |
-| 入力（ラベル・注釈など） | `inputs/GSE288441/GSE288441_cellBarcodeToCellIdentifier_DemultiplexingPoolSB34withResequencedLibraries_forSOLODemultiplexing.txt.gz` | 14.8 KB（15,154 B） | `0t6aaI+NMdM=` | — |
-| 入力（ラベル・注釈など） | `inputs/GSE288441/GSE288441_cellBarcodeToCellIdentifier_DemultiplexingPoolSB40_forSOLODemultiplexing.txt.gz` | 30.2 KB（30,884 B） | `qYVoxp6g+jA=` | — |
-| 入力（ラベル・注釈など） | `inputs/GSE288441/GSE288441_cellBarcodeToCellIdentifier_DemultiplexingPoolSB41_forSOLODemultiplexing.txt.gz` | 11.4 KB（11,627 B） | `CqcH0QdXnKk=` | — |
-| 入力（ラベル・注釈など） | `inputs/GSE288441/GSE288441_cell_metadata_GlobalKikGRclustering.txt.gz` | 81.3 KB（83,300 B） | `rAuO5IySUUs=` | — |
+| 入力（ラベル・アノテーションなど） | `inputs/GSE288441/GSE288441_SoxC.annotation.csv` | 508.1 KB（520,262 B） | `pUcCsY1Kn34=` | — |
+| 入力（ラベル・アノテーションなど） | `inputs/GSE288441/GSE288441_SoxC.barcode_to_well.tsv` | 320.9 KB（328,616 B） | `GCc3gnomlo0=` | — |
+| 入力（ラベル・アノテーションなど） | `inputs/GSE288441/GSE288441_SoxC_SB34.author_cells.barcodes.tsv` | 13.2 KB（13,536 B） | `UepjJqmS6Uo=` | — |
+| 入力（ラベル・アノテーションなど） | `inputs/GSE288441/GSE288441_SoxC_SB34.whitelist.txt` | 18.0 KB（18,432 B） | `sQdDgdNAgfs=` | — |
+| 入力（ラベル・アノテーションなど） | `inputs/GSE288441/GSE288441_SoxC_SB40.author_cells.barcodes.tsv` | 16.5 KB（16,872 B） | `OXTG/f7RVgA=` | — |
+| 入力（ラベル・アノテーションなど） | `inputs/GSE288441/GSE288441_SoxC_SB40.whitelist.txt` | 22.5 KB（23,040 B） | `FWUmLwcKIf8=` | — |
+| 入力（ラベル・アノテーションなど） | `inputs/GSE288441/GSE288441_SoxC_SB41.author_cells.barcodes.tsv` | 10.7 KB（11,004 B） | `D9ryqg2LtT8=` | — |
+| 入力（ラベル・アノテーションなど） | `inputs/GSE288441/GSE288441_SoxC_SB41.whitelist.txt` | 13.5 KB（13,824 B） | `H2QI7tlxwHs=` | — |
+| 入力（ラベル・アノテーションなど） | `inputs/GSE288441/GSE288441_SoxC_Seurat.labels.csv` | 851.9 KB（872,375 B） | `I5OegeA3P1g=` | — |
+| 入力（ラベル・アノテーションなど） | `inputs/GSE288441/GSE288441_Zenodo_02_SeuratObj_Subclustering_SoxCKikGRcellsonly_annot_Frozen.RDS.gz` | 847.4 MB（888,575,769 B） | `Kyug7vJMo9Q=` | — |
+| 入力（ラベル・アノテーションなど） | `inputs/GSE288441/GSE288441_cellBarcodeToCellIdentifier_DemultiplexingPoolSB34withResequencedLibraries_forSOLODemultiplexing.txt.gz` | 14.8 KB（15,154 B） | `0t6aaI+NMdM=` | — |
+| 入力（ラベル・アノテーションなど） | `inputs/GSE288441/GSE288441_cellBarcodeToCellIdentifier_DemultiplexingPoolSB40_forSOLODemultiplexing.txt.gz` | 30.2 KB（30,884 B） | `qYVoxp6g+jA=` | — |
+| 入力（ラベル・アノテーションなど） | `inputs/GSE288441/GSE288441_cellBarcodeToCellIdentifier_DemultiplexingPoolSB41_forSOLODemultiplexing.txt.gz` | 11.4 KB（11,627 B） | `CqcH0QdXnKk=` | — |
+| 入力（ラベル・アノテーションなど） | `inputs/GSE288441/GSE288441_cell_metadata_GlobalKikGRclustering.txt.gz` | 81.3 KB（83,300 B） | `rAuO5IySUUs=` | — |
 | STARsolo の出力（Solo.out の tar.gz） | `healthomics-runs/<RUN_ID:fastq_counts/SoxC_SB40>/out/solo_out_tar/SoxC_SB40.Solo.out.tar.gz` | 28.1 MB（29,412,849 B） | `p5FUl5ZZB/E=` | — |
 | STARsolo の出力（Solo.out の tar.gz） | `healthomics-runs/<RUN_ID:fastq_counts/SoxC_SB41>/out/solo_out_tar/SoxC_SB41.Solo.out.tar.gz` | 22.6 MB（23,699,720 B） | `RzEZmJu5BTQ=` | — |
-| STARsolo の行列の h5ad（著者の細胞の組） | `healthomics-runs/<RUN_ID:fastq_compare/SoxC_SB34>/out/h5ad_refiltered/SoxC_SB34.starsolo.author_cells.h5ad` | 9.6 MB（10,110,593 B） | `l8y/qOp1uQo=` | — |
-| STARsolo の行列の h5ad（STARsolo の細胞の判定の組。参考） | `healthomics-runs/<RUN_ID:fastq_compare/SoxC_SB34>/out/h5ad_filtered/SoxC_SB34.starsolo.expected_3000.h5ad` | 11.1 MB（11,596,778 B） | `A9ZYPaLimQo=` | — |
+| STARsolo の行列の h5ad（著者の細胞セット） | `healthomics-runs/<RUN_ID:fastq_compare/SoxC_SB34>/out/h5ad_refiltered/SoxC_SB34.starsolo.author_cells.h5ad` | 9.6 MB（10,110,593 B） | `l8y/qOp1uQo=` | — |
+| STARsolo の行列の h5ad（STARsolo の細胞の判定による細胞セット。参考） | `healthomics-runs/<RUN_ID:fastq_compare/SoxC_SB34>/out/h5ad_filtered/SoxC_SB34.starsolo.expected_3000.h5ad` | 11.1 MB（11,596,778 B） | `A9ZYPaLimQo=` | — |
 | 集計の品質 | `healthomics-runs/<RUN_ID:fastq_compare/SoxC_SB34>/out/qc_json/SoxC_SB34.qc.json` | 6.8 KB（6,968 B） | `jJOvsW2VCio=` | — |
-| STARsolo の行列の h5ad（著者の細胞の組） | `healthomics-runs/<RUN_ID:fastq_compare/SoxC_SB40>/out/h5ad_refiltered/SoxC_SB40.starsolo.author_cells.h5ad` | 9.8 MB（10,288,183 B） | `YXwUxMM0jqc=` | — |
-| STARsolo の行列の h5ad（STARsolo の細胞の判定の組。参考） | `healthomics-runs/<RUN_ID:fastq_compare/SoxC_SB40>/out/h5ad_filtered/SoxC_SB40.starsolo.expected_3000.h5ad` | 9.0 MB（9,442,747 B） | `SdWTYqyjj8s=` | — |
+| STARsolo の行列の h5ad（著者の細胞セット） | `healthomics-runs/<RUN_ID:fastq_compare/SoxC_SB40>/out/h5ad_refiltered/SoxC_SB40.starsolo.author_cells.h5ad` | 9.8 MB（10,288,183 B） | `YXwUxMM0jqc=` | — |
+| STARsolo の行列の h5ad（STARsolo の細胞の判定による細胞セット。参考） | `healthomics-runs/<RUN_ID:fastq_compare/SoxC_SB40>/out/h5ad_filtered/SoxC_SB40.starsolo.expected_3000.h5ad` | 9.0 MB（9,442,747 B） | `SdWTYqyjj8s=` | — |
 | 集計の品質 | `healthomics-runs/<RUN_ID:fastq_compare/SoxC_SB40>/out/qc_json/SoxC_SB40.qc.json` | 6.8 KB（6,969 B） | `mwKPTQnk0Bo=` | — |
-| STARsolo の行列の h5ad（著者の細胞の組） | `healthomics-runs/<RUN_ID:fastq_compare/SoxC_SB41>/out/h5ad_refiltered/SoxC_SB41.starsolo.author_cells.h5ad` | 7.9 MB（8,241,761 B） | `pq4VGT+erJ4=` | — |
-| STARsolo の行列の h5ad（STARsolo の細胞の判定の組。参考） | `healthomics-runs/<RUN_ID:fastq_compare/SoxC_SB41>/out/h5ad_filtered/SoxC_SB41.starsolo.expected_3000.h5ad` | 8.0 MB（8,417,502 B） | `HWwfegq/eyg=` | — |
+| STARsolo の行列の h5ad（著者の細胞セット） | `healthomics-runs/<RUN_ID:fastq_compare/SoxC_SB41>/out/h5ad_refiltered/SoxC_SB41.starsolo.author_cells.h5ad` | 7.9 MB（8,241,761 B） | `pq4VGT+erJ4=` | — |
+| STARsolo の行列の h5ad（STARsolo の細胞の判定による細胞セット。参考） | `healthomics-runs/<RUN_ID:fastq_compare/SoxC_SB41>/out/h5ad_filtered/SoxC_SB41.starsolo.expected_3000.h5ad` | 8.0 MB（8,417,502 B） | `HWwfegq/eyg=` | — |
 | 集計の品質 | `healthomics-runs/<RUN_ID:fastq_compare/SoxC_SB41>/out/qc_json/SoxC_SB41.qc.json` | 6.8 KB（6,944 B） | `sX9z7XokTkM=` | — |
 | velocity の h5ad（stochastic・dynamical） | `healthomics-runs/<RUN_ID:velocity_batch/GSE288441_SoxC>/out/velocity_h5ad/0/GSE288441_SoxC.stochastic.h5ad` | 42.8 MB（44,894,847 B） | `D88bk1y6Q5Y=` | — |
 | velocity の h5ad（stochastic・dynamical） | `healthomics-runs/<RUN_ID:velocity_batch/GSE288441_SoxC>/out/velocity_h5ad/1/GSE288441_SoxC.dynamical.h5ad` | 73.3 MB（76,842,425 B） | `9E54rs0rFQg=` | — |
@@ -235,11 +235,11 @@
 | 中身 | S3 のパス（s3://<BUCKET>/ の下） | 大きさ | CRC64NVME | sha256（datasets.yaml に記録のあるもの） |
 |---|---|---|---|---|
 | STARsolo の出力（Solo.out の tar.gz） | `healthomics-runs/<RUN_ID:fastq_counts/GSE146736>/out/solo_out_tar/GSM4405006.Solo.out.tar.gz` | 876.2 MB（918,768,451 B） | `F9w0iLQcDlU=` | — |
-| 入力（ラベル・注釈など） | `inputs/GSE146736/GSE146736_Female3.author_cells.barcodes.tsv` | 116.8 KB（119,629 B） | `a20MeankcII=` | — |
-| 入力（ラベル・注釈など） | `inputs/GSE146736/GSE146736_adult.labels.csv` | 7.1 MB（7,485,145 B） | `yv45R6kvMJU=` | — |
-| 入力（ラベル・注釈など） | `inputs/GSE146736/GSE146736_adult_scseq_seurat.rds.gz` | 3.5 GB（3,755,975,058 B） | `3YyJM8veRNo=` | — |
-| STARsolo の行列の h5ad（著者の細胞の組） | `healthomics-runs/<RUN_ID:fastq_compare/GSE146736>/out/h5ad_refiltered/GSM4405006.starsolo.author_cells.h5ad` | 112.6 MB（118,111,949 B） | `8cF+uaPAyog=` | — |
-| STARsolo の行列の h5ad（STARsolo の細胞の判定の組。参考） | `healthomics-runs/<RUN_ID:fastq_compare/GSE146736>/out/h5ad_filtered/GSM4405006.starsolo.expected_3000.h5ad` | 58.0 MB（60,836,598 B） | `Xxatm6/UmdY=` | — |
+| 入力（ラベル・アノテーションなど） | `inputs/GSE146736/GSE146736_Female3.author_cells.barcodes.tsv` | 116.8 KB（119,629 B） | `a20MeankcII=` | — |
+| 入力（ラベル・アノテーションなど） | `inputs/GSE146736/GSE146736_adult.labels.csv` | 7.1 MB（7,485,145 B） | `yv45R6kvMJU=` | — |
+| 入力（ラベル・アノテーションなど） | `inputs/GSE146736/GSE146736_adult_scseq_seurat.rds.gz` | 3.5 GB（3,755,975,058 B） | `3YyJM8veRNo=` | — |
+| STARsolo の行列の h5ad（著者の細胞セット） | `healthomics-runs/<RUN_ID:fastq_compare/GSE146736>/out/h5ad_refiltered/GSM4405006.starsolo.author_cells.h5ad` | 112.6 MB（118,111,949 B） | `8cF+uaPAyog=` | — |
+| STARsolo の行列の h5ad（STARsolo の細胞の判定による細胞セット。参考） | `healthomics-runs/<RUN_ID:fastq_compare/GSE146736>/out/h5ad_filtered/GSM4405006.starsolo.expected_3000.h5ad` | 58.0 MB（60,836,598 B） | `Xxatm6/UmdY=` | — |
 | 集計の品質 | `healthomics-runs/<RUN_ID:fastq_compare/GSE146736>/out/qc_json/GSM4405006.qc.json` | 6.9 KB（7,025 B） | `kn+8fJnJkQU=` | — |
 | velocity の h5ad（stochastic・dynamical） | `healthomics-runs/<RUN_ID:velocity_batch/GSE146736_Female3>/out/velocity_h5ad/0/GSE146736_Female3.stochastic.h5ad` | 169.1 MB（177,331,552 B） | `lS9OiaUzN4M=` | — |
 | velocity の h5ad（stochastic・dynamical） | `healthomics-runs/<RUN_ID:velocity_batch/GSE146736_Female3>/out/velocity_h5ad/1/GSE146736_Female3.dynamical.h5ad` | 439.5 MB（460,819,200 B） | `Wz0JT5iLiLs=` | — |
@@ -252,10 +252,10 @@
 | 中身 | S3 のパス（s3://<BUCKET>/ の下） | 大きさ | CRC64NVME | sha256（datasets.yaml に記録のあるもの） |
 |---|---|---|---|---|
 | STARsolo の出力（Solo.out の tar.gz） | `healthomics-runs/<RUN_ID:fastq_counts/GSE200198>/out/solo_out_tar/GSM6021902.Solo.out.tar.gz` | 278.2 MB（291,750,709 B） | `fAVAf96rotU=` | — |
-| 入力（ラベル・注釈など） | `inputs/GSE200198/GSE200198_planula2d.annotation.csv` | 198.0 KB（202,766 B） | `nzJUZiLCE5Y=` | — |
-| 入力（ラベル・注釈など） | `inputs/GSE200198/GSE200198_planula2d.author_cells.barcodes.tsv` | 38.6 KB（39,491 B） | `CMtsrjQfOtE=` | — |
-| STARsolo の行列の h5ad（著者の細胞の組） | `healthomics-runs/<RUN_ID:fastq_compare/GSE200198>/out/h5ad_refiltered/GSM6021902.starsolo.author_cells.h5ad` | 35.5 MB（37,236,868 B） | `XC7wYs0Gx2w=` | — |
-| STARsolo の行列の h5ad（STARsolo の細胞の判定の組。参考） | `healthomics-runs/<RUN_ID:fastq_compare/GSE200198>/out/h5ad_filtered/GSM6021902.starsolo.expected_3000.h5ad` | 36.5 MB（38,242,921 B） | `X27YViNNM7U=` | — |
+| 入力（ラベル・アノテーションなど） | `inputs/GSE200198/GSE200198_planula2d.annotation.csv` | 198.0 KB（202,766 B） | `nzJUZiLCE5Y=` | — |
+| 入力（ラベル・アノテーションなど） | `inputs/GSE200198/GSE200198_planula2d.author_cells.barcodes.tsv` | 38.6 KB（39,491 B） | `CMtsrjQfOtE=` | — |
+| STARsolo の行列の h5ad（著者の細胞セット） | `healthomics-runs/<RUN_ID:fastq_compare/GSE200198>/out/h5ad_refiltered/GSM6021902.starsolo.author_cells.h5ad` | 35.5 MB（37,236,868 B） | `XC7wYs0Gx2w=` | — |
+| STARsolo の行列の h5ad（STARsolo の細胞の判定による細胞セット。参考） | `healthomics-runs/<RUN_ID:fastq_compare/GSE200198>/out/h5ad_filtered/GSM6021902.starsolo.expected_3000.h5ad` | 36.5 MB（38,242,921 B） | `X27YViNNM7U=` | — |
 | 集計の品質 | `healthomics-runs/<RUN_ID:fastq_compare/GSE200198>/out/qc_json/GSM6021902.qc.json` | 6.8 KB（6,968 B） | `07ZJdr9n7pY=` | — |
 | velocity の h5ad（stochastic・dynamical） | `healthomics-runs/<RUN_ID:velocity_batch/GSE200198_planula2d>/out/velocity_h5ad/0/GSE200198_planula2d.stochastic.h5ad` | 46.3 MB（48,558,467 B） | `qaWWMicyWtg=` | — |
 | velocity の h5ad（stochastic・dynamical） | `healthomics-runs/<RUN_ID:velocity_batch/GSE200198_planula2d>/out/velocity_h5ad/1/GSE200198_planula2d.dynamical.h5ad` | 95.6 MB（100,281,104 B） | `8b4siZL6/pk=` | — |

@@ -59,7 +59,7 @@ class TestCBDir(unittest.TestCase):
         v = np.tile([-1.0, 0.0], (len(self.x), 1))
         r = M.cross_boundary_correctness(self.x, v, self.labels, self.nb, [["A", "B"]])
         self.assertAlmostEqual(r["per_pair"]["A -> B"]["score"], -1.0, places=12)
-        # 組の向きを逆にすると +1（B -> A は -x の向き）
+        # 遷移ペアの向きを逆にすると +1（B -> A は -x の向き）
         r2 = M.cross_boundary_correctness(self.x, v, self.labels, self.nb, [["B", "A"]])
         self.assertAlmostEqual(r2["per_pair"]["B -> A"]["score"], 1.0, places=12)
 
@@ -107,7 +107,7 @@ class TestCBDir(unittest.TestCase):
         r = M.cross_boundary_correctness(self.x, v, labels, self.nb, [["A", "B"], ["B", "C"]])
         self.assertIsNone(r["per_pair"]["B -> C"]["score"])
         self.assertEqual(r["per_pair"]["B -> C"]["n_boundary_cells"], 0)
-        # 全体の平均は、値のある組だけで求める
+        # 全体の平均は、値のある遷移ペアだけで求める
         self.assertAlmostEqual(r["mean"], 1.0, places=12)
 
     def test_zero_velocity_is_zero(self):

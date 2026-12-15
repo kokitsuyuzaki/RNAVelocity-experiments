@@ -46,7 +46,7 @@ workflows/
   fastq_compare/         B（練習）：STARsolo の出力の h5ad 化・集計の品質・公開ファイルとの突き合わせ。to_anndata → qc → compare_published（2026-11-21）
   fastq_velocity_input/  B（練習）：STARsolo の h5ad に公開 h5ad の細胞・ラベル・UMAP を付けた velocity の入力（2026-11-21）
   seurat_labels/         本番：著者の Seurat の rds から細胞名・クラスタ・埋め込みを CSV に出す（2026-11-21）
-  fastq_annotated_input/ 本番：STARsolo の h5ad に注釈 CSV のラベル・埋め込みを細胞のバーコードで付けた velocity の入力（2026-11-21）
+  fastq_annotated_input/ 本番：STARsolo の h5ad に細胞型アノテーションの CSV のラベル・埋め込みを細胞のバーコードで付けた velocity の入力（2026-11-21）
   smoketest/             疎通テスト（手元専用。コミットしない。2026-11-17 に削除済み）
 scripts/
   validate_datasets.py   datasets.yaml と status.tsv の確認（既存）
@@ -76,9 +76,9 @@ local/                   run の記録や一時ファイル（Git管理外にす
 
 | 相対パス | 中身 |
 |---|---|
-| `inputs/<GEO_ID>/` | 解析済みファイル（h5ad、loom、注釈CSV） |
+| `inputs/<GEO_ID>/` | 解析済みファイル（h5ad、loom、細胞型アノテーションの CSV） |
 | `raw/sra/<SRR>/` | SRA 形式のファイル（B・本番） |
-| `references/<参照ID>/` | ゲノム FASTA、GTF、STAR インデックス、細胞バーコードの許可リスト |
+| `references/<参照ID>/` | ゲノム FASTA、GTF、STAR インデックス、細胞バーコードのホワイトリスト（許可リスト） |
 | `healthomics-runs/` | run の出力先（`--output-uri`） |
 | `run-cache/` | run のキャッシュ（8節の9） |
 
@@ -90,10 +90,10 @@ local/                   run の記録や一時ファイル（Git管理外にす
 |---|---|---|---|
 | データ取得 | Mac（run の外） | `scripts/fetch_inputs.sh <GEO_ID>` | `datasets.yaml` の `files` の URL から取得 → sha256 を計算して `datasets.yaml` に記録 → `inputs/<GEO_ID>/` へ置く。数十MB 程度のファイルに限る |
 | データ確認 | HealthOmics | `velocity_downstream.inspect_input` | 細胞数、遺伝子数、layers（spliced/unspliced の有無）、obs の列、unspliced の割合を JSON に出す。spliced/unspliced が無ければここで止める |
-| 整形 | HealthOmics | `velocity_downstream.prepare` | 使用範囲（`scope`）に合わせた絞り込み（`datasets.yaml` の `analysis.subset`。プラナリアは表皮系列の5クラスタ）。loom と注釈CSV の細胞ID の照合。埋め込みの用意（h5ad の obsm、または注釈CSV の列） |
+| 整形 | HealthOmics | `velocity_downstream.prepare` | 使用範囲（`scope`）に合わせた絞り込み（`datasets.yaml` の `analysis.subset`。プラナリアは表皮系列の5クラスタ）。loom と細胞型アノテーションの CSV の細胞ID の照合。埋め込みの用意（h5ad の obsm、または細胞型アノテーションの CSV の列） |
 | 前処理 | HealthOmics | `velocity_downstream.preprocess` | `filter_and_normalize` と `moments` に当たる処理（scVelo 0.3.4 では明示的に書く。docs/methods.md 2.2）。条件は `datasets.yaml` の `analysis.preprocess`（チュートリアル・論文の値） |
 | velocity 推定 | HealthOmics | `velocity_downstream.velocity`（2回） | 定常状態（stochastic、2 vCPU・4 GiB）と動的モデル（`recover_dynamics`、`latent_time`。16 vCPU・32 GiB）の両方 |
-| 可視化・評価 | HealthOmics | `velocity_downstream.summarize`（モデルごと） | 埋め込みごとの流線と矢印の図、`expected_transitions` に対する CBDir（組ごと、境界の細胞の数、注意が要る組の印）と ICVCoh（クラスタごと） |
+| 可視化・評価 | HealthOmics | `velocity_downstream.summarize`（モデルごと） | 埋め込みごとの流線と矢印の図、`expected_transitions` に対する CBDir（遷移ペアごと、境界の細胞の数、注意が要る遷移ペアの印）と ICVCoh（クラスタごと） |
 | まとめ | HealthOmics | `velocity_downstream.finalize` | `<GEO_ID>.metrics.json`（2つのモデルの指標）と `<GEO_ID>.run_info.json`（解析条件、パッケージの版、イメージのダイジェストと revision） |
 | 報告書用の図表 | Mac | `collect_run.py` の後、手作業 | run の出力から図表を `docs/reports/<GEO_ID>/` に取り込み、`status.tsv` の summary を書く |
 
@@ -107,7 +107,7 @@ local/                   run の記録や一時ファイル（Git管理外にす
 |---|---|---|---|
 | データ取得 | run の外（Mac から AWS CLI で指示。データは Mac を通らない） | `scripts/copy_sra.sh <SRR>` | `aws s3 cp s3://sra-pub-run-odp/sra/<SRR>/<SRR> s3://<S3_BUCKET>/raw/sra/<SRR>/<SRR> --source-region us-east-1` |
 | 参照の準備（参照ごとに1回） | Mac → HealthOmics | `star_index` | FASTA・GTF を S3 に置く（run の外）→ STAR の `genomeGenerate`。インデックスを S3 に残して使い回す |
-| SRA → FASTQ | HealthOmics | `sra_to_fastq`（別のワークフロー。2026-11-19） | `fasterq-dump --split-files --include-technical` → pigz。R1（バーコード＋UMI）と R2（cDNA）の fastq.gz と、読みの数・長さの集計を出す。spot 数と先頭の読みの長さが期待と違えば、fasterq-dump の前に止める |
+| SRA → FASTQ | HealthOmics | `sra_to_fastq`（別のワークフロー。2026-11-19） | `fasterq-dump --split-files --include-technical` → pigz。R1（バーコード＋UMI）と R2（cDNA）の fastq.gz と、リードの数・長さの集計を出す。spot 数と先頭のリードの長さが期待と違えば、fasterq-dump の前に止める |
 | spliced/unspliced の集計 | HealthOmics | `fastq_counts.starsolo` | STARsolo（`--soloFeatures Gene GeneFull Velocyto`、`--soloCellFilter CellRanger2.2 3000 0.99 10`、`--outSAMtype None`）。バーコード・UMI の位置は `chemistries.yaml` から渡す。Solo.out を tar.gz で出す |
 | 細胞の判定のやり直し | HealthOmics | `fastq_counts.cell_filter` | Gene の raw の行列から `STAR --runMode soloCellFiltering`（`CellRanger2.2 <想定細胞数> 0.99 10`。GSE132188 は 10,000）。STAR 2.7.11b は raw の最後の列のバーコードを落とす（README） |
 | 共通形式への変換 | HealthOmics | `fastq_compare.to_anndata`（2026-11-21 で fastq_compare に入れた） | Gene の raw を X、Velocyto の raw の spliced/unspliced/ambiguous を layers にした h5ad を、細胞の判定（STARsolo の filtered と cell_filter の判定）ごとに作る。細胞名はバーコードの先頭16文字、遺伝子は ID（名前は var の gene_symbols） |
@@ -115,7 +115,7 @@ local/                   run の記録や一時ファイル（Git管理外にす
 | 公開ファイルとの突き合わせ | HealthOmics | `fastq_compare.compare_published` | 細胞バーコード（16塩基）と遺伝子で照合する（「2.3 突き合わせの指標」） |
 | velocity の入力（練習 B） | HealthOmics | `fastq_velocity_input`（2026-11-21） | `to_anndata` の h5ad から公開 h5ad と同じ細胞・遺伝子を取り出し、公開 h5ad の clusters・X_umap・色を付ける。S3 の `inputs/<name>/` に写して `datasets.yaml` の `practice_b_input` に記録する |
 | ラベルの取り出し（本番） | HealthOmics | `seurat_labels`（2026-11-21） | 著者の Seurat の rds（GEO の補足ファイル）から、細胞名・active.ident・meta.data・埋め込みを CSV に出す。Mac では rds を読まない |
-| velocity の入力（本番） | HealthOmics | `fastq_annotated_input`（2026-11-21） | `to_anndata` の h5ad（公開 h5ad 無しの `fastq_compare` 版3）に、注釈 CSV のラベル・埋め込みを付ける。細胞 ID は正規表現で16文字のバーコードにして対応づける。X = spliced。S3 の `inputs/<name>/` に写して `datasets.yaml` の `main_input` に記録し、`velocity_batch --main` で流す |
+| velocity の入力（本番） | HealthOmics | `fastq_annotated_input`（2026-11-21） | `to_anndata` の h5ad（公開 h5ad 無しの `fastq_compare` 版3）に、細胞型アノテーションの CSV のラベル・埋め込みを付ける。細胞 ID は正規表現で16文字のバーコードにして対応づける。X = spliced。S3 の `inputs/<name>/` に写して `datasets.yaml` の `main_input` に記録し、`velocity_batch --main` で流す |
 | 以降 | HealthOmics | `velocity_batch`（`make_run_inputs.py velocity_batch --practice-b`） | 自分で作ったカウントで A と同じ下流解析を行う（解析条件は A と同じ）。図と指標を A と並べて比べる |
 
 - 公開 h5ad（scVelo 版）には遺伝子 ID が無い（var_names は遺伝子名を `var_names_make_unique` で一意にしたもの。2026-11-21 に確認）。
@@ -150,9 +150,9 @@ local/                   run の記録や一時ファイル（Git管理外にす
   - 1試料が複数の run（レーン）に分かれているデータは、`sra_to_fastq` 版2（run ごとに scatter）と `fastq_counts` 版3（`--readFilesIn` にカンマ区切り）で1試料にまとめる。
   - ヒト・マウス以外の GTF は gene_biotype で絞らない（`star_index` 版3。`references.yaml` の `filter_gene_biotypes: false`）。
 - ケミストリの例
-  - 10x v2：CB 16 / UMI 10、許可リストあり。
+  - 10x v2：CB 16 / UMI 10、ホワイトリストあり。
   - 10x v3：CB 16 / UMI 12。
-  - Drop-seq：CB 12 / UMI 8、許可リストなし（`--soloCBwhitelist None`）。
+  - Drop-seq：CB 12 / UMI 8、ホワイトリストなし（`--soloCBwhitelist None`）。
   - SMART-seq 系：`--soloType SmartSeq`。Velocyto モードとの組み合わせは未確認[22]。
 - 非モデル生物は、ゲノム FASTA と GTF（遺伝子モデル）があることが前提になる。
   - トランスクリプトームしかない場合は、どのツールでもイントロンを定義できない。「情報不足で見送り」の候補として理由を記録する（推測）。
@@ -163,15 +163,15 @@ local/                   run の記録や一時ファイル（Git管理外にす
 | 観点 | Cell Ranger ＋ velocyto run10x（著者と同じ） | STARsolo（Velocyto モード） | kallisto\|bustools（kb-python） | alevin-fry（simpleaf） |
 |---|---|---|---|---|
 | 著者の結果の再現 | 最も近い。ただし Cell Ranger 2.1 の入手可否は未確認[20] | 近い。velocyto に近い数え方で、Cell Ranger に合わせる設定が公式にある[22] | 中くらい。擬似アラインメントで、分類の仕方が違う[24] | 中くらい。splici 索引と USA モード[26] |
-| 本番への使い回し（非モデル生物・Drop-seq） | Drop-seq は不可（dropEst 経由が必要）[21] | ゲノム＋GTF があれば可。Drop-seq は `CB_UMI_Simple` と許可リストなしで公式に対応[22] | ゲノム＋GTF。Drop-seq は組み込みの指定があるという二次情報のみ | ゲノム＋GTF。Drop-seq は独自に配置を指定する必要がある[27] |
+| 本番への使い回し（非モデル生物・Drop-seq） | Drop-seq は不可（dropEst 経由が必要）[21] | ゲノム＋GTF があれば可。Drop-seq は `CB_UMI_Simple` とホワイトリストなしで公式に対応[22] | ゲノム＋GTF。Drop-seq は組み込みの指定があるという二次情報のみ | ゲノム＋GTF。Drop-seq は独自に配置を指定する必要がある[27] |
 | コンテナ化とライセンス | 10x の EULA（再配布・サブライセンス不可、他ソフトとの組み合わせ不可の条項あり）[20]。公開リポジトリにバイナリも取得URLも置けない。velocyto.py は保守終了[21] | GPLv3、bioconda にあり（STAR 2.7.11b）[23] | BSD-2、bioconda にあり[25] | BSD-3、bioconda にあり[26] |
 | 計算資源の目安（マウス、約5.6億リード対）（推測） | 8コア・64GB 以上（推奨 128GB）[20]、十数時間＋velocyto に数時間 | インデックスに約32GB の RAM（sparse 指定で約16GB）。16スレッドで数時間 | 数GB〜十数GB、数時間 | 十数GB 以下、数時間 |
-| ベンチマーク | Soneson 2021 では基準として扱われている[28] | Soneson 2021 で、同じ膵臓 E15.5 のデータを使い、良好な組に入った[28] | 「separate-exclude」の設定が良好[28]。nac には批判的な検証がある[29] | 「separate-gtr」の設定が良好[28] |
+| ベンチマーク | Soneson 2021 では基準として扱われている[28] | Soneson 2021 で、同じ膵臓 E15.5 のデータを使い、良好なグループに入った[28] | 「separate-exclude」の設定が良好[28]。nac には批判的な検証がある[29] | 「separate-gtr」の設定が良好[28] |
 
 **採用：STARsolo（`--soloFeatures Gene GeneFull Velocyto`）**（8節の1）
 - OSS で bioconda から入れられ、イメージを自分たちで作って ECR に置ける。ライセンス上の懸念が少ない。
 - velocyto.py の README が、保守終了とともに STARsolo を勧めている[21]。
-- Soneson 2021 では、今回と同じ膵臓 E15.5 のデータで良好な組に入っている[28]。
+- Soneson 2021 では、今回と同じ膵臓 E15.5 のデータで良好なグループに入っている[28]。
 - Cell Ranger に合わせる設定（`--soloCBmatchWLtype 1MM_multi_Nbase_pseudocounts --soloUMIfiltering MultiGeneUMI_CR --soloUMIdedup 1MM_CR`、`--soloCellFilter EmptyDrops_CR`）が公式にあり、公開 h5ad と比べやすい[22]。
 - 10x v2/v3 と Drop-seq を1つのツールで扱えるので、本番の共通ワークフローにしやすい。
 - 注意点
@@ -376,7 +376,7 @@ local/                   run の記録や一時ファイル（Git管理外にす
 5. **WDL エンジン**：`WDL`（仕様に厳密）を使う。`WDL_LENIENT` は使わない。
 6. **補助スクリプト**（`make_run_inputs.py`、`validate_datasets.py`）：`scvelo` イメージを `docker run` して動かす。Mac には PyYAML などを入れない。
 7. **分化方向の評価**：`datasets.yaml` に `expected_transitions`（既知の分化方向）を書き、数値の指標（CBDir など）で整合を示す。あわせて図（埋め込み上の矢印、流線など）でも確かめる。
-   - CBDir などの指標は、`expected_transitions` の組ごとに出す。解釈に注意が要る組（定常状態モデルで向きが変わる組、出典どうしで食い違う可能性がある組など）は、`datasets.yaml` の notes に理由を書き、報告でも慎重に解釈する（2026-11-11）。
+   - CBDir などの指標は、`expected_transitions` の遷移ペアごとに出す。解釈に注意が要る遷移ペア（定常状態モデルで向きが変わる遷移ペア、出典どうしで食い違う可能性がある遷移ペアなど）は、`datasets.yaml` の notes に理由を書き、報告でも慎重に解釈する（2026-11-11）。
 8. **プラナリア（GSE103633）**
    - 論文結果の再現：まず現行版の velocyto.py で、著者のノートブックのパラメータをなぞる。古い版の環境（古い numpy など）の再構築が必要になったら、そこで止めて理由を記録する。
    - これとは別に scVelo での試行も行う。「論文結果の再現」とは区別して記録し、出力も分ける。
@@ -403,8 +403,8 @@ local/                   run の記録や一時ファイル（Git管理外にす
     - 解析コードは `src/rnavelocity/pipeline.py`。タスクから `python -m rnavelocity.pipeline <段階>` で呼ぶ。
     - velocity は、定常状態モデル（stochastic）と動的モデル（dynamical）の両方を出す（歯状回でモデルによって向きが変わる例があるため）。
     - 前処理の条件（min_shared_counts、n_top_genes、n_pcs、n_neighbors）は `datasets.yaml` の `analysis` に書き、チュートリアル・論文の値を初期値にする。出典も書く。
-    - 埋め込み：膵臓・歯状回は h5ad の UMAP。プラナリアは注釈CSV の著者の tSNE（論文と比べる図と CBDir の主な値）と、表皮系列で作り直した UMAP（参考）。
-    - 評価は組ごとの CBDir（境界の細胞の数も）と、クラスタごとの ICVCoh。`expected_transitions.caution` の組には、出力にも印を付ける。
+    - 埋め込み：膵臓・歯状回は h5ad の UMAP。プラナリアは細胞型アノテーションの CSV の著者の tSNE（論文と比べる図と CBDir の主な値）と、表皮系列で作り直した UMAP（参考）。
+    - 評価は遷移ペアごとの CBDir（境界の細胞の数も）と、クラスタごとの ICVCoh。`expected_transitions.caution` の遷移ペアには、出力にも印を付ける。
     - 解析条件の渡し方（2026-11-12、版4）：データごとのファイル（1行の JSON と改行。版3の `write_lines([文字列])` と同じバイト列）にして、`DatasetSpec` の `File analysis_config` で渡す。
       - 版3は1行の JSON の文字列で渡していたが、start-run のパラメータの値の上限（1024 文字）を超えて開始できなかった（3件とも 1,130〜2,267 バイト。出典を除いてもプラナリアは超える）。
       - 置き場所は `s3://<S3_BUCKET>/run-inputs/<ワークフロー>/<GEO_ID>/<sha256 の先頭12桁>.json`。中身のハッシュで決めるので、同じ条件なら同じ URI になり、run キャッシュが当たる。上書きしない。
@@ -412,9 +412,9 @@ local/                   run の記録や一時ファイル（Git管理外にす
       - 版3と同じ条件になることは、単体テスト（`tests/test_pipeline.py` の `TestConfigFile`）で確かめている。
       - `run-inputs/` は自動では消えない。小さいファイルだけだが、案件の終了時に、消すかどうかを受託者が判断する。
     - 打ち切り時間（`omicsTimeout`）：動的モデルの velocity は 2 時間、その他のタスクは 30 分（2026-11-12 受託者判断）。打ち切られると run 全体が失敗し、scatter の他のデータのタスクも取り消される。`miniwdl check --strict` は独自の属性を警告するので、その行に `# !UnknownRuntimeKey` を付けて抑止している。
-13. **本番の細胞の組**（2026-11-24 受託者判断。GSE146736）
-    - 著者の細胞のラベルがあるデータでは、細胞の組は著者のものを使う（`datasets.yaml` の `fastq_input.cell_set`。著者の細胞のバーコードのファイルを `fastq_compare` 版4の `refiltered_barcodes` に渡し、組の名前を `author_cells` にする）。
-    - STARsolo の判定（`CellRanger2.2`。`fastq_counts` の filtered と `cell_filter`）は参考として残し、著者の細胞が何割入ったかを報告書に記録する（`fastq_compare` の `qc` は組ごとの細胞数・UMI 数を出す。重なりの数は qc では出さない）。
+13. **本番の細胞セット**（2026-11-24 受託者判断。GSE146736）
+    - 著者の細胞のラベルがあるデータでは、細胞セットは著者のものを使う（`datasets.yaml` の `fastq_input.cell_set`。著者の細胞のバーコードのファイルを `fastq_compare` 版4の `refiltered_barcodes` に渡し、細胞セットの名前を `author_cells` にする）。
+    - STARsolo の判定（`CellRanger2.2`。`fastq_counts` の filtered と `cell_filter`）は参考として残し、著者の細胞が何割入ったかを報告書に記録する（`fastq_compare` の `qc` は細胞セットごとの細胞数・UMI 数を出す。重なりの数は qc では出さない）。
     - 例：GSE146736 の Female 3 では、`cell_filter`（想定 14,000）の 4,531 細胞に、著者の 7,037 細胞のうち 3,295（47%）しか入らなかった。
       判定の UMI の下限が 3,787 だったのに対し、著者の細胞の UMI 数は最小 1,501。著者の細胞は全て raw の行列にあり、細胞ごとの UMI 数は著者の nCount_RNA とほぼ同じ（比の中央値 1.01）だったので、
       数え方は合っていて、違うのは細胞の判定だけと判断した。`fastq_annotated_input` の重ならない割合の上限（5%）を上げて進める案は、系列の細胞が半分ほどに減るため採らなかった。
@@ -565,7 +565,7 @@ scripts/collect_run.py <表示された run ID>  # 状態・ログ・出力の�
 | # | 課題 | 見つけた場面 | 直し方の案 | 状態（2026-11-17） |
 |---|---|---|---|---|
 | 1 | 図の題名の全角文字が「□」になる | 全データの図。題名の「（primary）」など。コンテナに日本語フォントが無い | 題名を ASCII にする（例：`GSE95315 stochastic / umap (primary)`）。日本語フォントをイメージに入れる方法もあるが、イメージが大きくなるので ASCII を第一候補にする | **直した**（scvelo0.3.4-4。題名を ASCII にした。`pipeline.figure_titles`） |
-| 2 | 膵臓のクラスタの色がチュートリアルと違う | GSE132188（Beta と Alpha の色が入れ替わったように見える） | h5ad の `uns["clusters_colors"]` を、ラベルの並べ替え（`prepare` で組の順にカテゴリ化）の後もラベル名で対応づけて使う。色が残らない原因は確かめていない（推測：並べ替えで色の対応が外れる） | **直した**（scvelo0.3.4-4。uns の色を並べ替えの前にクラスタ名で控え、並べ替えた後の順に付け直す。原因は推測どおり、並べ替えで位置がずれていた） |
+| 2 | 膵臓のクラスタの色がチュートリアルと違う | GSE132188（Beta と Alpha の色が入れ替わったように見える） | h5ad の `uns["clusters_colors"]` を、ラベルの並べ替え（`prepare` で遷移ペアの順にカテゴリ化）の後もラベル名で対応づけて使う。色が残らない原因は確かめていない（推測：並べ替えで色の対応が外れる） | **直した**（scvelo0.3.4-4。uns の色を並べ替えの前にクラスタ名で控え、並べ替えた後の順に付け直す。原因は推測どおり、並べ替えで位置がずれていた） |
 | 3 | プラナリアのクラスタの色が見分けにくい | GSE103633。著者の `col_hex` が5クラスタとも青の濃淡 | 系列に絞ったときは `label_color_column` を使わず、区別しやすい既定のパレットにする（データごとに `datasets.yaml` で選べるようにする） | **直した**（scvelo0.3.4-4。`analysis.label_palette` を足し、プラナリアは `scanpy`。`label_color_column` は velocyto_repro で使うので残した） |
 | 4 | 動的モデルの velocity の終了時に、一時ディレクトリを消せないトレースバックがログに出る | 全データの `velocity`（dynamical）。`recover_dynamics` の並列処理の後、`OSError: [Errno 16] Device or resource busy: '/tmp/pymp-…'`。タスクは成功し、結果への影響は見られない | タスクの中で `TMPDIR` を作業ディレクトリの下に設定する。ログの誤解を防ぐため | **見送り**（2026-11-17 受託者判断。velocity_batch 版5・6で全タスクに `TMPDIR=$PWD/tmp` を入れたが、版6の run で動的モデルが3件とも `OSError: AF_UNIX path too long` で止まった。版7で全タスクから外し、版4までと同じ /tmp に戻した。理由は下の注） |
 | 5 | タスクの資源の割り当てが実測より大きい | 練習 A の run の manifest。例：`inspect_input`・`prepare` は 16 GiB の予約に対し最大 約4.1 GiB、動的モデルの `velocity` は 16 CPU・32 GiB に対し最大 約12 CPU・約5.7 GiB、`preprocess`・`summarize` は 8 GiB に対し約1 GiB | Run Analyzer（8節の11）で推奨値を出して見直す。本番の大きなデータでは使用量が増えるので、データの規模ごとに入力で上書きできる形を保つ | **直した**（velocity_batch 版5・版6。データ確認・整形は版5で 16→8 GiB にしたが、プラナリアのデータ確認がメモリ不足で止まったので、版6で 16 GiB に戻した。前処理・可視化と評価 8→4 GiB、定常状態モデル 4 CPU・8 GiB→2 CPU・4 GiB。動的モデルは 16 CPU・32 GiB のまま〔Run Analyzer の推奨も同じ〕。打ち切り時間は変えない）。注：run manifest の最大メモリは抜き取りで、実際のピークより低いことがある。データを丸ごと読むタスクは記録の値で減らさない。scatter の1件の失敗で run 全体が止まる |
@@ -577,14 +577,14 @@ scripts/collect_run.py <表示された run ID>  # 状態・ログ・出力の�
 | 11 | to_anndata の資源が大きい | 練習 B の fastq_compare の run（manifest）：4 vCPU・32 GiB の予約に対し、メモリ最大 4.1 GiB、CPU 最大 1.0 | `workflows/fastq_compare/main.wdl` の to_anndata を 4 vCPU・32 GiB → 2 vCPU・16 GiB にする | **直した**（fastq_compare 版2。omics.r.large の見込み。動作の確認は本番の最初の run で兼ねる） |
 | 12 | velocity_batch が velocity の h5ad を出力しない（誤り） | 練習 B の A との比較。細胞ごとの velocity の向きの比較（コサイン類似度）ができないと考えた | velocity_batch の出力に velocity の h5ad を足す | **直す必要なし**（2026-11-21 に確認。velocity_batch は版3から出力 `velocity_h5ad` に `<GEO_ID>.stochastic.h5ad`・`.dynamical.h5ad` を S3 に出している。velocity・velocity_graph・埋め込み上の velocity、動的モデルは fit のパラメータと latent_time も含む〔docs/methods.md〕。collect_run.py は 10 MB 以下のファイルだけを Git 管理外の local/runs/ に取得するので、h5ad は docs/reports/ に入らない。「出力しない」は練習 B のまとめでの誤り） |
 | 13 | FASTQ を残す期間が決まっていない | 練習 B で FASTQ（73 GB、約 1.8 USD/月）を raw/fastq/ に残していた（2026-11-21 に削除） | 解析が終わって判定したら消す決まりにする | **直した**（11節「FASTQ の保持期間」に決まりを書いた） |
-| 14 | 1試料が複数の run（レーン）に分かれたデータを扱えない | 本番の候補の調査（docs/survey/production_candidates.md 4.2節の3。GSE146736 は4レーン） | sra_to_fastq と fastq_counts が1試料の複数の run を受け取れるようにする | **直した**（2026-11-21。sra_to_fastq 版2〔scatter。読みの並び read_lengths・r1_read・r2_read を入力に。I1 を含む3本の読みも扱う〕、fastq_counts 版3〔--readFilesIn にカンマ区切り〕。合成データのテストで WDL のコマンドを通した。動作の確認は GSE146736 の最初の run で兼ねる） |
+| 14 | 1試料が複数の run（レーン）に分かれたデータを扱えない | 本番の候補の調査（docs/survey/production_candidates.md 4.2節の3。GSE146736 は4レーン） | sra_to_fastq と fastq_counts が1試料の複数の run を受け取れるようにする | **直した**（2026-11-21。sra_to_fastq 版2〔scatter。リードの並び read_lengths・r1_read・r2_read を入力に。I1 を含む3本のリードも扱う〕、fastq_counts 版3〔--readFilesIn にカンマ区切り〕。合成データのテストで WDL のコマンドを通した。動作の確認は GSE146736 の最初の run で兼ねる） |
 | 15 | GTF を gene_biotype で絞らない設定が無い | 同じ調査の4.2節の4（ヒト・マウス以外の GTF） | star_index に「絞らない」設定を足し、遺伝子数は絞らない場合の数で照合する | **直した**（2026-11-21。star_index 版3の filter_biotypes。遺伝子数は exon の行の gene_id の種類の数。genomeSAindexNbases は references.yaml の star_genome_sa_index_nbases） |
-| 16 | 公開 h5ad の無い本番の velocity の入力の経路が無い | 同じ調査の4.2節の1 | to_anndata の h5ad と注釈 CSV（細胞 ID・ラベル・埋め込み）から velocity_batch の入力を作る。細胞 ID を STARsolo の CB に合わせる変換を入れる。X は spliced | **直した**（2026-11-21。fastq_compare 版3〔公開 h5ad を省ける〕、fastq_annotated_input 版1、seurat_labels 版1〔rds → 注釈 CSV〕、make_run_inputs.py の velocity_batch --main。scvelo0.3.4-8、seuratobject5.4.0-1。合成データのテストで WDL のコマンドを通した）。2026-11-25：試料を分けて STARsolo を流したデータ〔GSE288441 の pool ごと〕のために fastq_annotated_input 版3〔試料ごとの h5ad を、試料・バーコード → 細胞 ID の表で細胞名を細胞 ID にしてまとめる〕、scvelo0.3.4-9） |
+| 16 | 公開 h5ad の無い本番の velocity の入力の経路が無い | 同じ調査の4.2節の1 | to_anndata の h5ad と細胞型アノテーションの CSV（細胞 ID・ラベル・埋め込み）から velocity_batch の入力を作る。細胞 ID を STARsolo の CB に合わせる変換を入れる。X は spliced | **直した**（2026-11-21。fastq_compare 版3〔公開 h5ad を省ける〕、fastq_annotated_input 版1、seurat_labels 版1〔rds → 細胞型アノテーションの CSV〕、make_run_inputs.py の velocity_batch --main。scvelo0.3.4-8、seuratobject5.4.0-1。合成データのテストで WDL のコマンドを通した）。2026-11-25：試料を分けて STARsolo を流したデータ〔GSE288441 の pool ごと〕のために fastq_annotated_input 版3〔試料ごとの h5ad を、試料・バーコード → 細胞 ID の表で細胞名を細胞 ID にしてまとめる〕、scvelo0.3.4-9） |
 | 17 | FASTQ の経路のタスクの資源が大きい（本番 GSE146736） | GSE146736 の run の Run Analyzer（2026-11-24）：starsolo は 64 GiB の予約に対しメモリ最大 23.6 GiB（推奨 16 vCPU・32 GiB）、cell_filter 1.4 GiB・to_anndata 2.9 GiB・qc 0.7 GiB・annotated_input 0.9 GiB（推奨はどれも 4 GiB） | starsolo のメモリを入力で変えられるようにし、既定は 64 GiB のまま（マウスの練習 B は最大 36.9 GiB）。小さいゲノムでは 32 GiB を指定する。cell_filter・qc 4 GiB、to_anndata・annotated_input 8 GiB（細胞数の多いデータに余裕を残す）。velocity_batch は変えない（5 の経緯） | **直した**（2026-11-24。fastq_counts 版4〔入力 starsolo_memory。値は references.yaml の star_index.starsolo_memory、WBPS19 は 32 GiB〕、fastq_compare 版5、fastq_annotated_input 版2。タスクのコマンドは変えていない。動作の確認は次の run で兼ねる） |
 | 18 | sra_to_fastq の小さい run の資源が大きい（本番 GSE288441） | GSE288441 の run の Run Analyzer（2026-11-25）：0.3〜3 千万 spot の run ごとに 16 vCPU・32 GiB（omics.c.4xlarge）を使い、メモリの最大 3.3 GiB。sra_to_fastq が 11 run の費用の 76%（1.8 USD） | タスクの vCPU を run の spot 数で変える | **直した**（2026-11-25。sra_to_fastq 版3。5 千万 spot 未満 4 vCPU、2 億未満 8、それ以上 16。メモリは 1 vCPU あたり 2 GiB。式は合成テストで miniwdl で評価した。動作の確認は GSE229578 の最初の run で兼ねる） |
 | 19 | 細胞が 8,192 以上だと velocity_batch の preprocess が止まる | 本番 GSE229578（12,190 細胞。2026-11-26）。`sc.pp.neighbors` で `AttributeError: 'csr_array' object has no attribute 'getnnz'`。細胞が 8,192 以上では scanpy 1.11.5 の近傍が sklearn の総当たりから pynndescent に切り替わり、pynndescent 0.7.0（env.yaml で固定していない間接の依存）の返す `csr_array` が scipy 1.16.3 と合わない。これまでのデータは全て 8,192 未満（最大 GSE146736 の 7,037） | `sc.pp.neighbors` に `transformer="sklearn"` を明示し、細胞の数によらず総当たりに固定する。pynndescent の版を変える案は、近似の近傍になり他のデータと条件がそろわないので採らない | **直した**（2026-11-28。scvelo0.3.4-11。8,192 未満では指定が無いときと同じ経路になることを、scanpy のソースと単体テスト〔距離行列が一致〕で確かめた。8,300 細胞の合成データのテストは、直す前のコードで同じエラーになり、直した後は総当たりの kNN と距離が一致する） |
-| 20 | プレート型の全長法（細胞ごとの FASTQ、UMI 無し）で、STARsolo の SmartSeq モードから Velocyto の行列が出ない | 本番 ① GSE98664（RamDA-seq、456 細胞。2026-11-29）の準備の合成データのテスト（`tests/test_starsolo_smartseq_synthetic.py`）。STAR 2.7.11b は `--soloType SmartSeq` と `--soloFeatures Velocyto` の組み合わせで「--soloFeatures Velocyto is presently not compatible with --soloType SmartSeq」と止まる（Gene・GeneFull は動く）。docs/survey/production_candidates.md 4.2節の5 の「未確認」が、使えないと分かった | 案 A：細胞ごとに仮のバーコード（16 塩基）と、読みごとに違う仮の UMI（12 塩基。同じ塩基だけのものは飛ばす）を R1 として作り、10x と同じ CB_UMI_Simple（Unstranded、照合 Exact）で数える（合成データで Velocyto の数が正しいことを確かめた）。案 B：velocyto の run-smartseq2（細胞ごとの BAM。数え方の規則が STARsolo と違う） | **案 A で対応**（2026-11-29 受託者判断。新しいワークフロー sra_cells_to_fastq 版1〔時点ごとに1タスクで細胞の SRA を 10x の形の R1・R2 にまとめる〕と fastq_counts 版6〔solo_strand〕、chemistries.yaml の pseudo10x_smartseq_unstranded。合成データのテスト `tests/test_sra_cells_to_fastq_synthetic.py` で、SRA → 仮の R1・R2 → STARsolo の Velocyto の数が期待どおりであることを確かめた。10x との違い〔鎖の区別無し、分子ではなく読みを数える〕は比べる箇所に書く。docs/reports/GSE98664/summary.md 3節） |
-| 21 | 仮の UMI（読みごとに全部違う）では、STARsolo の集計（Solo counting）が終わらない | 本番 ① GSE98664 の fastq_counts 版6 の run（2026-11-29。5時点・421 細胞・約 20 億読みを1回の STARsolo で。16 vCPU・64 GiB）：位置合わせは 1 時間 22 分で終わったが、集計に入ってから 6 時間を超えても Log.out が進まず、止めた（run 全体 7 時間 43 分、約 10.5 USD。メモリ最大 54.2 GiB、CPU 平均 12.8）。UMI の設定は --soloUMIdedup Exact・--soloUMIfiltering 既定（-）だった。1細胞あたり約 470 万読みの UMI がまとまらずに、そのまま重複除きと Velocyto の集計にかかる | 仮の UMI では重複除きを必ず Exact・絞り込みを - にする（1MM_All では総当たりの比べ合わせで極端に重くなり、1塩基違いの仮の UMI がまとめられて読みの数より少なくなる）。時点ごとに STARsolo を分けて並べて流す。本番の前に少数の細胞で集計の時間を測り、読みの数に対する増え方から全体の見込みを出す | **直した**（2026-11-29 受託者判断。fastq_counts 版7：umi_filtering を明示〔chemistries.yaml の pseudo10x_smartseq_unstranded は Exact・-〕、測定用の read_map_number、starsolo_stats の seconds_mapping・seconds_solo。datasets.yaml の fastq_input.count_by_group で時点ごとに fastq_counts・fastq_compare を流し、fastq_annotated_input で cell_id_map を使ってまとめる。合成データのテスト `tests/test_sra_cells_to_fastq_synthetic.py` で、1MM_All は読みの数より少なく、Exact は読みの数どおりと確かめた。測定の結果は docs/reports/GSE98664/summary.md） |
+| 20 | プレート型の全長法（細胞ごとの FASTQ、UMI 無し）で、STARsolo の SmartSeq モードから Velocyto の行列が出ない | 本番 ① GSE98664（RamDA-seq、456 細胞。2026-11-29）の準備の合成データのテスト（`tests/test_starsolo_smartseq_synthetic.py`）。STAR 2.7.11b は `--soloType SmartSeq` と `--soloFeatures Velocyto` の組み合わせで「--soloFeatures Velocyto is presently not compatible with --soloType SmartSeq」と止まる（Gene・GeneFull は動く）。docs/survey/production_candidates.md 4.2節の5 の「未確認」が、使えないと分かった | 案 A：細胞ごとに仮のバーコード（16 塩基）と、リードごとに違う仮の UMI（12 塩基。同じ塩基だけのものは飛ばす）を R1 として作り、10x と同じ CB_UMI_Simple（Unstranded、照合 Exact）で数える（合成データで Velocyto の数が正しいことを確かめた）。案 B：velocyto の run-smartseq2（細胞ごとの BAM。数え方の規則が STARsolo と違う） | **案 A で対応**（2026-11-29 受託者判断。新しいワークフロー sra_cells_to_fastq 版1〔時点ごとに1タスクで細胞の SRA を 10x の形の R1・R2 にまとめる〕と fastq_counts 版6〔solo_strand〕、chemistries.yaml の pseudo10x_smartseq_unstranded。合成データのテスト `tests/test_sra_cells_to_fastq_synthetic.py` で、SRA → 仮の R1・R2 → STARsolo の Velocyto の数が期待どおりであることを確かめた。10x との違い〔鎖の区別無し、分子ではなくリードを数える〕は比べる箇所に書く。docs/reports/GSE98664/summary.md 3節） |
+| 21 | 仮の UMI（リードごとに全部違う）では、STARsolo の集計（Solo counting）が終わらない | 本番 ① GSE98664 の fastq_counts 版6 の run（2026-11-29。5時点・421 細胞・約 20 億リードを1回の STARsolo で。16 vCPU・64 GiB）：位置合わせは 1 時間 22 分で終わったが、集計に入ってから 6 時間を超えても Log.out が進まず、止めた（run 全体 7 時間 43 分、約 10.5 USD。メモリ最大 54.2 GiB、CPU 平均 12.8）。UMI の設定は --soloUMIdedup Exact・--soloUMIfiltering 既定（-）だった。1細胞あたり約 470 万リードの UMI がまとまらずに、そのまま重複除きと Velocyto の集計にかかる | 仮の UMI では重複除きを必ず Exact・絞り込みを - にする（1MM_All では総当たりの比べ合わせで極端に重くなり、1塩基違いの仮の UMI がまとめられてリードの数より少なくなる）。時点ごとに STARsolo を分けて並べて流す。本番の前に少数の細胞で集計の時間を測り、リードの数に対する増え方から全体の見込みを出す | **直した**（2026-11-29 受託者判断。fastq_counts 版7：umi_filtering を明示〔chemistries.yaml の pseudo10x_smartseq_unstranded は Exact・-〕、測定用の read_map_number、starsolo_stats の seconds_mapping・seconds_solo。datasets.yaml の fastq_input.count_by_group で時点ごとに fastq_counts・fastq_compare を流し、fastq_annotated_input で cell_id_map を使ってまとめる。合成データのテスト `tests/test_sra_cells_to_fastq_synthetic.py` で、1MM_All はリードの数より少なく、Exact はリードの数どおりと確かめた。測定の結果は docs/reports/GSE98664/summary.md） |
 
 - 10〜13 は練習 B の振り返り（docs/reports/GSE132188/practiceB/summary.md の「本番前に直すとよい点」）から足した。直すのは本番の最初の run の前（2026-11-21 受託者判断）。
   2026-11-21（本番の前）に 10・11・13 を直した（fastq_counts 版2、fastq_compare 版2）。12 は誤りで、直す必要が無かった。

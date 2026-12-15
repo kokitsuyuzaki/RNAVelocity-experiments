@@ -27,8 +27,8 @@ PICK = {
                        ("metrics", "指標（CBDir・ICVCoh など）"), ("run_info", "版と条件の記録")],
     "velocyto_repro": [("fit_npz", "velocyto.py の推定の結果（npz）"), ("metrics", "指標"), ("run_info", "版と条件の記録")],
     "fastq_counts": [("solo_out_tar", "STARsolo の出力（Solo.out の tar.gz）")],
-    "fastq_compare": [("h5ad_refiltered", "STARsolo の行列の h5ad（著者の細胞の組）"),
-                      ("h5ad_filtered", "STARsolo の行列の h5ad（STARsolo の細胞の判定の組。参考）"), ("qc_json", "集計の品質")],
+    "fastq_compare": [("h5ad_refiltered", "STARsolo の行列の h5ad（著者の細胞セット）"),
+                      ("h5ad_filtered", "STARsolo の行列の h5ad（STARsolo の細胞の判定による細胞セット。参考）"), ("qc_json", "集計の品質")],
 }
 
 
@@ -131,7 +131,7 @@ def main():
                     if not fname:
                         continue
                     size, crc = head(bucket, key, profile)
-                    desc = "h5ad・loom（velocity の入力、または公開ファイル）" if fname.endswith((".h5ad", ".loom", ".loom.gz")) else "入力（ラベル・注釈など）"
+                    desc = "h5ad・loom（velocity の入力、または公開ファイル）" if fname.endswith((".h5ad", ".loom", ".loom.gz")) else "入力（ラベル・アノテーションなど）"
                     rows[analysis].append((desc, key, size, crc, sha.get(fname, "")))
 
     lines = []

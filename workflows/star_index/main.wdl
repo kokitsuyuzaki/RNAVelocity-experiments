@@ -44,7 +44,7 @@ workflow star_index {
     filter_biotypes: "true（既定）：gene_biotypes で絞る。false：絞らない（全ての行を残す。ヒト・マウス以外の GTF）"
     filter_method: "絞り方。gene_biotype（既定。各行の gene_biotype で判断）か 10x_2020（GENCODE の GTF を 10x の 2020-A と同じく transcript で判断し、ID の版の番号を除く。版4）"
     expected_genes: "遺伝子数の期待値（絞る場合は絞った後の gene の行の数、絞らない場合は exon の行の gene_id の種類の数。比べるだけで止めない）"
-    sjdb_overhang: "STAR の --sjdbOverhang（cDNA の読みの長さ − 1）"
+    sjdb_overhang: "STAR の --sjdbOverhang（cDNA のリードの長さ − 1）"
     genome_sa_index_nbases: "STAR の --genomeSAindexNbases（既定 14。小さいゲノムでは min(14, log2(ゲノム長)/2 − 1) にする）"
     container_fastq: "fastq イメージの URI（ECR、タグ付き）"
   }

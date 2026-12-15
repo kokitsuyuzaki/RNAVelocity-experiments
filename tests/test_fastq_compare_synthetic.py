@@ -3,27 +3,27 @@
 - fastq_counts の合成データ（tests/test_fastq_counts_synthetic.py の run_fastq_counts。3 遺伝子、細胞 40 個、空の液滴 40 個）で、
   インデックス → starsolo → cell_filter（想定細胞数 10,000）を fastq イメージで流し、その出力を使う。
 - 公開 h5ad の代わりに、合成の h5ad を scvelo イメージで作る（細胞名は16文字のバーコード）
-  - 細胞：合成した細胞のうち 29 個 ＋ 許可リストの最後のバーコード（細胞。cell_filter の判定からは落ちる）＋ 空の液滴 2 個
-    ＋ 読みの無いバーコード 1 個（計 33）。
+  - 細胞：合成した細胞のうち 29 個 ＋ ホワイトリストの最後のバーコード（細胞。cell_filter の判定からは落ちる）＋ 空の液滴 2 個
+    ＋ リードの無いバーコード 1 個（計 33）。
   - 遺伝子：GTF の3つ（GTF の順）＋ GTF に無い名前 1 つ（Gfake）。
-  - spliced・unspliced：合成した読みの種類から（spliced = エキソンをまたぐ読み＋エキソンの中の読み、unspliced = イントロンにかかる読み）。
+  - spliced・unspliced：合成したリードの種類から（spliced = エキソンをまたぐリード＋エキソンの中のリード、unspliced = イントロンにかかるリード）。
 - WDL の各タスクの command <<< >>> をそのまま取り出し、~{...} を値に置き換えて、scvelo イメージの bash で実行する
   （ネットワーク無し、200 文字を超える作業ディレクトリ）。
 - 確かめること
-  - to_anndata：2つの組（expected_3000 = STARsolo の filtered、expected_10000 = cell_filter の判定）の h5ad の細胞・遺伝子・
+  - to_anndata：2つの細胞セット（expected_3000 = STARsolo の filtered、expected_10000 = cell_filter の判定）の h5ad の細胞・遺伝子・
     X と layers の合計が、Solo.out の raw の行列をこのテストで読んだ値と一致すること。raw の表と記録。
-  - qc：公開の細胞が組に入った数、raw で UMI が1以上の数、spliced・unspliced・ambiguous の合計。
+  - qc：公開の細胞が細胞セットに入った数、raw で UMI が1以上の数、spliced・unspliced・ambiguous の合計。
   - compare_published：細胞・遺伝子の重なり、公開の unspliced の割合、共通の細胞の合計（このテストで計算した値と一致）、
     図と表ができること、コンテナの URI のレジストリが置き換え記号になること。
-  - 著者の細胞の組（fastq_compare 版4、cell_set_label = author_cells）：cell_filter の判定に無いバーコード・読みの無いバーコードも
+  - 著者の細胞セット（fastq_compare 版4、cell_set_label = author_cells）：cell_filter の判定に無いバーコード・リードの無いバーコードも
     raw の値のまま入ること、raw に無いバーコードで止まること。
   - 本番の経路（fastq_compare 版3・fastq_annotated_input）：qc が公開 h5ad 無しで通り、公開の細胞に関わる値を書かないこと。
-    annotated_input が、Seurat から取り出した形の注釈 CSV（細胞 ID「<試料>_<バーコード>-1」、2試料）から、1試料の細胞を
-    注釈の並びで取り出し、ラベル・色・UMAP を付け、X = spliced にすること。組に無い細胞の割合が上限を超えると止まること、
+    annotated_input が、Seurat から取り出した形の細胞型アノテーションの CSV（細胞 ID「<試料>_<バーコード>-1」、2試料）から、1試料の細胞を
+    アノテーションの並びで取り出し、ラベル・色・UMAP を付け、X = spliced にすること。細胞セットに無い細胞の割合が上限を超えると止まること、
     試料で絞らずに重複が出ると止まること。作った h5ad が velocity_downstream の prepare を通ること。
   - 複数の試料をまとめる経路（fastq_annotated_input 版3。GSE288441 の pool ごとの STARsolo）：同じ h5ad を2つの試料 P1・P2 として渡し
     （pool の間でバーコードが重なる場合と同じ）、試料・バーコード → 細胞 ID の表で細胞名を細胞 ID（Well_ID の形）にしてまとめ、
-    注釈 CSV の細胞 ID とそのまま対応づけること。表に無いバーコード、まとめた後の細胞 ID の重複で止まること。
+    細胞型アノテーションの CSV の細胞 ID とそのまま対応づけること。表に無いバーコード、まとめた後の細胞 ID の重複で止まること。
 - Mac の上で動かす（Docker が要る。python3 の標準ライブラリだけ）。Docker が無い環境では飛ばす。
     python3 -I tests/test_fastq_compare_synthetic.py -v
   イメージは config/containers.yaml の fastq と scvelo（環境変数 FASTQ_IMAGE・SCVELO_IMAGE で変えられる）。
@@ -61,7 +61,7 @@ SAMPLE = fc.SAMPLE
 LONG_WORK = "/data/" + "/".join(["call-fastq_compare-" + "y" * 50] * 3) + "/work"
 EXPECTED = 10000
 L3, L10 = "expected_3000", f"expected_{EXPECTED}"
-LA = "author_cells"   # fastq_compare 版4の cell_set_label（著者の細胞の組）
+LA = "author_cells"   # fastq_compare 版4の cell_set_label（著者の細胞セット）
 FAKE_REGISTRY = "123456789012.dkr.ecr.ap-northeast-1.amazonaws.com"
 
 
@@ -103,7 +103,7 @@ a = ad.AnnData(X=sp.csr_matrix(s), obs=pd.DataFrame(index=spec["cells"]), var=pd
 a.write_h5ad(sys.argv[2])
 """
 
-# 練習 B の velocity の入力の元にする合成の公開 h5ad（cell_filter の組の細胞だけ、遺伝子は GTF と逆の並び、
+# 練習 B の velocity の入力の元にする合成の公開 h5ad（cell_filter の細胞セットの細胞だけ、遺伝子は GTF と逆の並び、
 # clusters・clusters_coarse〔カテゴリ〕と色、X_umap を持つ）
 MAKE_PUBLISHED_B = r"""
 import json, sys
@@ -269,8 +269,8 @@ class TestFastqCompareSynthetic(unittest.TestCase):
 
     @classmethod
     def setup_author_cells(cls, values, others, last, empties, no_reads):
-        """fastq_compare 版4：2つ目の組に著者の細胞のバーコード（cell_set_label = author_cells）を渡す。
-        著者の細胞は、合成した細胞 10 個 ＋ cell_filter の判定から落ちる最後のバーコード ＋ 空の液滴 2 個 ＋ 読みの無い許可リストのバーコード。
+        """fastq_compare 版4：2つ目の細胞セットに著者の細胞のバーコード（cell_set_label = author_cells）を渡す。
+        著者の細胞は、合成した細胞 10 個 ＋ cell_filter の判定から落ちる最後のバーコード ＋ 空の液滴 2 個 ＋ リードの無いホワイトリストのバーコード。
         raw の barcodes.tsv に無いバーコードがあれば止まる。"""
         d = cls.d
         rng = random.Random(1124)
@@ -303,7 +303,7 @@ class TestFastqCompareSynthetic(unittest.TestCase):
 
     @classmethod
     def setup_annotated_input(cls, values):
-        """本番の経路：to_anndata の h5ad（cell_filter の組）と、Seurat から取り出した形の注釈 CSV から velocity の入力を作り、
+        """本番の経路：to_anndata の h5ad（cell_filter の細胞セット）と、Seurat から取り出した形の細胞型アノテーションの CSV から velocity の入力を作り、
         velocity_downstream の prepare に通す。qc を公開 h5ad 無しでも通す。"""
         d = cls.d
         # qc（公開 h5ad 無し。本番の fastq_compare 版3）
@@ -312,7 +312,7 @@ class TestFastqCompareSynthetic(unittest.TestCase):
         cls.work["qc_nopub"] = d / w[len("/data/"):]
         cls.res["qc_nopub"] = scvelo_run(d, w, ["bash", "-c", fc.render(task_command("qc"),
                                                                          {**values["qc"], "published_h5ad": None})])
-        # 注釈 CSV：試料 S2 の細胞（cell_filter の組から 20 個 ＋ 組に無いバーコード 1 個）と、別の試料 S1 の行（sample_filter で除く）。
+        # 細胞型アノテーションの CSV：試料 S2 の細胞（cell_filter の細胞セットから 20 個 ＋ 細胞セットに無いバーコード 1 個）と、別の試料 S1 の行（sample_filter で除く）。
         # 細胞 ID は Seurat で試料を合わせた形（<試料>_<バーコード>-1）
         rng = random.Random(1122)
         f10 = fc.read_tsv_col((d / f"work_cf{EXPECTED}" / f"{SAMPLE}.Gene.refiltered_{EXPECTED}.barcodes.tsv").read_bytes())
@@ -343,7 +343,7 @@ class TestFastqCompareSynthetic(unittest.TestCase):
              "container_scvelo": f"{FAKE_REGISTRY}/rnavelocity/scvelo:test", "container_scvelo_digest": "sha256:" + "0" * 64}
         cls.a_values = v
         cls.run_annotated("annotated_input", v)
-        # 止まる場合：組に無い細胞の割合（1/21）が上限を超える、試料で絞らずに重複が出る（正規表現も S1 に合わない）
+        # 止まる場合：細胞セットに無い細胞の割合（1/21）が上限を超える、試料で絞らずに重複が出る（正規表現も S1 に合わない）
         cls.run_annotated("annotated_input_missing", {**v, "max_missing_fraction": 0.01})
         cls.run_annotated("annotated_input_nofilter", {**v, "sample_filter": [],
                                                        "cell_id_regex": "^S[12]_(?P<barcode>[ACGTN]{16})-1$"})
@@ -372,7 +372,7 @@ class TestFastqCompareSynthetic(unittest.TestCase):
     @classmethod
     def setup_merged(cls, v, f10):
         """版3：同じ h5ad を試料 P1・P2 として渡し、細胞 ID の表（sample_id・cell_barcode・well_id）でまとめる。
-        P1 のバーコード i 番目 → P1_W<i>、P2 → P2_W<i>（同じバーコードが別の細胞になる）。注釈 CSV は P1 の 6 個・P2 の 6 個
+        P1 のバーコード i 番目 → P1_W<i>、P2 → P2_W<i>（同じバーコードが別の細胞になる）。細胞型アノテーションの CSV は P1 の 6 個・P2 の 6 個
         （うち 3 個は P1 と同じバーコード）＋ 表に無い細胞 ID 1 個。"""
         d = cls.d
         bcs = [b[:16] for b in f10]
@@ -434,7 +434,7 @@ class TestFastqCompareSynthetic(unittest.TestCase):
 
     @classmethod
     def setup_velocity_input(cls, values):
-        """fastq_velocity_input の velocity_input を、cell_filter の組の h5ad と合成の公開 h5ad（B 用）で通し、
+        """fastq_velocity_input の velocity_input を、cell_filter の細胞セットの h5ad と合成の公開 h5ad（B 用）で通し、
         その出力を velocity_downstream の prepare に通す。あわせて、公開 h5ad に STARsolo に無い細胞・遺伝子があると止まることを確かめる。"""
         d = cls.d
         rng = random.Random(1121)
@@ -453,7 +453,7 @@ class TestFastqCompareSynthetic(unittest.TestCase):
         (d / "pub" / "spec_b.json").write_text(json.dumps(spec))
         (d / "pub" / "make_b.py").write_text(MAKE_PUBLISHED_B)
         (d / "pub" / "dump_vi.py").write_text(DUMP_VI)
-        # 止まることを確かめる用：STARsolo の組に無いバーコード（許可リストの最後。cell_filter の判定から落ちる）を1つ足したもの
+        # 止まることを確かめる用：STARsolo の細胞セットに無いバーコード（ホワイトリストの最後。cell_filter の判定から落ちる）を1つ足したもの
         bad = copy.deepcopy(spec)
         bad["cells"].append(cls.data["whitelist"][-1][:16])
         for k, v in (("clusters", "Beta"), ("coarse", "B")):
@@ -538,7 +538,7 @@ class TestFastqCompareSynthetic(unittest.TestCase):
         gene_cell, _ = read_raw(self.files, "Gene", "matrix.mtx")
         velo = {k: read_raw(self.files, "Velocyto", f"{k}.mtx")[0] for k in ("spliced", "unspliced", "ambiguous")}
         sets = self.cell_sets()
-        # 組の細胞：filtered は合成した細胞 40 個、cell_filter は UMI のあるバーコード（最後の列を除く）
+        # 細胞セットの細胞：filtered は合成した細胞 40 個、cell_filter は UMI のあるバーコード（最後の列を除く）
         self.assertEqual(sets[L3], sorted(self.data["cells"]))
         self.assertNotIn(self.data["whitelist"][-1], sets[L10])
         for label, bcs in sets.items():
@@ -574,7 +574,7 @@ class TestFastqCompareSynthetic(unittest.TestCase):
                          {k: len(v) for k, v in self.cell_sets().items()})
         self.assertTrue(info["velocyto_filtered"][L3]["same_barcodes"])
         self.assertFalse(info["velocyto_filtered"][L10]["same_barcodes"])
-        # raw の表：数のあるバーコードと組の印
+        # raw の表：数のあるバーコードと細胞セットの印
         with gzip.open(self.work["to_anndata"] / f"{SAMPLE}.raw_barcodes.tsv.gz", "rt") as f:
             rows = list(csv.DictReader(f, delimiter="\t"))
         self.assertEqual(list(rows[0].keys()), ["barcode", "gene_umis", "spliced", "unspliced", "ambiguous",
@@ -594,7 +594,7 @@ class TestFastqCompareSynthetic(unittest.TestCase):
         q = self.json_of("qc", f"{SAMPLE}.qc.json")
         pc = q["published_cells"]
         self.assertEqual(pc["n_cells"], 33)
-        # 読みの無いバーコードだけが raw で 0
+        # リードの無いバーコードだけが raw で 0
         self.assertEqual(pc["n_raw_gene_umi_ge1"], 32)
         self.assertEqual(pc["n_raw_zero_or_absent"], 1)
         self.assertTrue(pc["last_raw_barcode_is_published_cell"])
@@ -664,7 +664,7 @@ class TestFastqCompareSynthetic(unittest.TestCase):
                 self.assertEqual(b["common"]["published"]["counts"]["unspliced"], pu)
                 self.assertEqual(b["common"]["starsolo"]["counts"]["spliced"], sum(velo["spliced"].get(x, 0) for x in common))
                 self.assertEqual(b["common"]["starsolo"]["counts"]["unspliced"], sum(velo["unspliced"].get(x, 0) for x in common))
-                # unspliced はイントロンにかかる読みと一致するので、細胞ごと・遺伝子ごとの unspliced の相関は 1
+                # unspliced はイントロンにかかるリードと一致するので、細胞ごと・遺伝子ごとの unspliced の相関は 1
                 for scope in ("per_cell_total_correlation", "per_gene_total_correlation"):
                     self.assertAlmostEqual(b["common"][scope]["unspliced"]["pearson"], 1.0, places=6)
                     self.assertIsNotNone(b["common"][scope]["spliced"]["spearman"])
@@ -763,7 +763,7 @@ class TestFastqCompareSynthetic(unittest.TestCase):
         self.assertIn("n_cells_below_fence", tab[0])
 
     def test_velocity_input_stops_on_missing(self):
-        # 公開 h5ad に STARsolo の組に無い細胞があると止まる
+        # 公開 h5ad に STARsolo の細胞セットに無い細胞があると止まる
         r = self.res.get("velocity_input_bad")
         self.assertIsNotNone(r)
         self.assertNotEqual(r.returncode, 0)
@@ -781,10 +781,10 @@ class TestFastqCompareSynthetic(unittest.TestCase):
         self.assertEqual(info["embeddings"][0]["status"], "obsm[X_umap] をそのまま使う")
 
 
-    # ---------------------------------------------------------------- 著者の細胞の組（fastq_compare 版4）
+    # ---------------------------------------------------------------- 著者の細胞セット（fastq_compare 版4）
 
     def test_workflow_cell_set_label(self):
-        # 組の名前：cell_set_label を渡せばその名前、省けば版3と同じ expected_<expected_cells>
+        # 細胞セットの名前：cell_set_label を渡せばその名前、省けば版3と同じ expected_<expected_cells>
         wdl = WDL.read_text(encoding="utf-8")
         self.assertIn('String label_refiltered = select_first([cell_set_label, "expected_~{expected_cells}"])', wdl)
         self.assertRegex(re.search(r"workflow fastq_compare \{\s*input \{(.*?)\}", wdl, re.S).group(1),
@@ -801,7 +801,7 @@ class TestFastqCompareSynthetic(unittest.TestCase):
                                              f"{LONG_WORK}/to_anndata_author/{SAMPLE}.starsolo.{LA}.h5ad"])
         self.assertEqual(r.returncode, 0, r.stderr[-2000:])
         h = json.loads(r.stdout.strip().splitlines()[-1])
-        # 著者の細胞が全て入る（cell_filter の判定から落ちるもの・読みの無いものも）。値は raw の行列のまま
+        # 著者の細胞が全て入る（cell_filter の判定から落ちるもの・リードの無いものも）。値は raw の行列のまま
         self.assertEqual(sorted(h["obs_names"]), sorted(self.author_bcs))
         self.assertEqual(h["uns_cell_set"], LA)
         self.assertEqual(h["shape"], [len(self.author_bcs), len(fc.GENES)])
@@ -811,7 +811,7 @@ class TestFastqCompareSynthetic(unittest.TestCase):
                 self.assertEqual(h[k][i], velo[k].get(bc, 0), (k, bc))
         no_reads = self.author_bcs[-1]
         self.assertEqual(h["X"][h["obs_names"].index(no_reads)], 0)
-        # 1つ目の組（STARsolo の filtered）は版3と同じ
+        # 1つ目の細胞セット（STARsolo の filtered）は版3と同じ
         st = self.dump(L3)
         r = scvelo_run(self.d, "/data/pub", ["python", "-I", "/data/pub/dump.py",
                                              f"{LONG_WORK}/to_anndata_author/{SAMPLE}.starsolo.{L3}.h5ad"])
@@ -824,7 +824,7 @@ class TestFastqCompareSynthetic(unittest.TestCase):
         with gzip.open(self.work["to_anndata_author"] / f"{SAMPLE}.raw_barcodes.tsv.gz", "rt") as f:
             rows = list(csv.DictReader(f, delimiter="\t"))
         self.assertEqual(list(rows[0].keys())[-2:], [f"in_{L3}", f"in_{LA}"])
-        # raw の表には組の細胞が全て載る（読みの無いバーコードも、数 0 で）
+        # raw の表には細胞セットの細胞が全て載る（リードの無いバーコードも、数 0 で）
         self.assertEqual(sorted(r["barcode"] for r in rows if r[f"in_{LA}"] == "1"), sorted(self.author_bcs))
         nr = next(r for r in rows if r["barcode"] == self.author_bcs[-1])
         self.assertEqual(float(nr["gene_umis"]), 0)
@@ -863,7 +863,7 @@ class TestFastqCompareSynthetic(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr[-2000:])
         got = json.loads(r.stdout.strip().splitlines()[-1])
         rows = [x for x in self.a_rows if x["orig.ident"] == "S2" and not x["cell"].startswith(f"S2_{self.a_missing}")]
-        # 細胞：注釈 CSV の S2 の行の並び（組に無い1個は除く）。名前はバーコード、元の ID は annotation_cell_id
+        # 細胞：細胞型アノテーションの CSV の S2 の行の並び（細胞セットに無い1個は除く）。名前はバーコード、元の ID は annotation_cell_id
         self.assertEqual(got["obs_names"], self.a_cells)
         self.assertEqual(got["annotation_cell_id"], [x["cell"] for x in rows])
         self.assertEqual(got["cluster"], [x["cluster"] for x in rows])
@@ -915,7 +915,7 @@ class TestFastqCompareSynthetic(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr[-2000:])
         got = json.loads(r.stdout.strip().splitlines()[-1])
         rows = self.m_rows[:-1]
-        # 細胞名は細胞 ID（Well_ID）。注釈 CSV の並び。同じバーコードでも試料が違えば別の細胞
+        # 細胞名は細胞 ID（Well_ID）。細胞型アノテーションの CSV の並び。同じバーコードでも試料が違えば別の細胞
         self.assertEqual(got["obs_names"], [x["Well_ID"] for x in rows])
         self.assertEqual(got["annotation_cell_id"], [x["Well_ID"] for x in rows])
         self.assertEqual(got["broad_cluster"], [x["broad_cluster"] for x in rows])

@@ -4,13 +4,13 @@ version 1.1
 # starsolo（STAR --soloFeatures Gene GeneFull Velocyto）→ cell_filter（raw の行列から、想定細胞数を変えて細胞の判定をやり直す）。
 # 入力
 #   - STAR のインデックス：star_index の出力の tar（圧縮しない。8節の4）。タスクの中で展開する。
-#   - 細胞バーコードの許可リスト（10x v2 は 737K-august-2016.txt。10x の使用許諾で再配布不可。config/references.yaml）。
+#   - 細胞バーコードのホワイトリスト（10x v2 は 737K-august-2016.txt。10x の使用許諾で再配布不可。config/references.yaml）。
 #   - R1（細胞バーコード＋UMI）・R2（cDNA）の fastq.gz の一覧（sra_to_fastq の出力を S3 の raw/fastq/<SRR>/ に写したもの）。
 #     1試料が複数の run（レーン）に分かれているときは、全レーンを同じ順で渡す（STAR の --readFilesIn にカンマ区切りで渡す）。
 # STAR の指定（2026-11-20）
 #   --soloType CB_UMI_Simple、バーコード・UMI の位置と長さは入力（10x v2 は CB 1〜16、UMI 17〜26）。
 #   --soloCellFilter CellRanger2.2 3000 0.99 10（STAR の既定と同じ）。--outSAMtype None（BAM を作らない）。--readFilesCommand zcat。
-#   読みは R2（cDNA）を先、R1（バーコード）を後に渡す。UMI の重複除去・バーコードの照合などは STAR の既定のまま。
+#   リードは R2（cDNA）を先、R1（バーコード）を後に渡す。UMI の重複除去・バーコードの照合などは STAR の既定のまま。
 # 想定細胞数を変えた判定（cell_filter）：Gene の raw の行列から STAR --runMode soloCellFiltering で、
 #   CellRanger2.2 <expected_cells> 0.99 10 をやり直す（GSE132188 は 10,000。STAR を流し直さずに済む）。
 # コンテナ（fastq イメージ）の URI は入力で受け取る。ECR の URI はコミットしない。
@@ -24,22 +24,22 @@ version 1.1
 # 版5（2026-11-24）：細胞バーコードの照合（--soloCBmatchWLtype）と UMI の重複の除き方（--soloUMIdedup）を入力にした。
 #   既定は STAR の既定（1MM_multi・1MM_All）で、版4と同じ結果。MARS-seq（GSE288441）は著者の設定に合わせて 1MM・Exact
 #   （config/chemistries.yaml の cb_match_wl_type・umi_dedup。scripts/make_run_inputs.py が渡す）。
-# 版6（2026-11-29）：読みの鎖（--soloStrand）を入力 solo_strand にした。既定は STAR の既定（Forward。10x の 3'）で、版5と同じ結果。
+# 版6（2026-11-29）：リードの鎖（--soloStrand）を入力 solo_strand にした。既定は STAR の既定（Forward。10x の 3'）で、版5と同じ結果。
 #   鎖の区別の無いライブラリ（GSE98664 の RamDA-seq〔Nextera XT〕を sra_cells_to_fastq で 10x の形にしたもの）は Unstranded
-#   （config/chemistries.yaml の solo_strand）。Unstranded では、逆向きに重なる2つの遺伝子にかかる読みは、どちらか決められず数えない。
+#   （config/chemistries.yaml の solo_strand）。Unstranded では、逆向きに重なる2つの遺伝子にかかるリードは、どちらか決められず数えない。
 # 版7（2026-11-29）：UMI の絞り込み（--soloUMIfiltering）を入力 umi_filtering にし、常に明示して渡す。既定は STAR の既定
-#   （-）で、版6と同じ結果。測定用に、先頭から読む読みの数（--readMapNumber）を入力 read_map_number にした（既定 -1 = 全部。STAR の既定）。
-#   GSE98664 の案 A（仮の UMI が読みごとに全部違う）は、Exact・- にする（1MM_All では1塩基違いの仮の UMI がまとめられ、読みの数より少なくなる。
+#   （-）で、版6と同じ結果。測定用に、先頭から読むリードの数（--readMapNumber）を入力 read_map_number にした（既定 -1 = 全部。STAR の既定）。
+#   GSE98664 の案 A（仮の UMI がリードごとに全部違う）は、Exact・- にする（1MM_All では1塩基違いの仮の UMI がまとめられ、リードの数より少なくなる。
 #   合成データのテスト tests/test_sra_cells_to_fastq_synthetic.py）。版6の5時点まとめての run は、集計（Solo counting）が6時間を超えても
 #   終わらず止めた（docs/architecture.md 12節の21）。starsolo_stats に umi_filtering・read_map_number と、STAR の Log.out から取った
 #   位置合わせ・集計の秒数（seconds_mapping・seconds_solo）を足した。
-# 版8（2026-12-05）：FASTQ の代わりに、Cell Ranger の BAM（読みごとに CR・CY・UR・UY のタグがあるもの）を入力 bam で受け取れるようにした
+# 版8（2026-12-05）：FASTQ の代わりに、Cell Ranger の BAM（リードごとに CR・CY・UR・UY のタグがあるもの）を入力 bam で受け取れるようにした
 #   （本番 ② GSE122662。公開されているのは Cell Ranger の BAM だけで、SRA の FASTQ は細胞バーコードが失われている）。
 #   STAR に --readFilesType SAM SE で BAM を直接読ませ、--soloInputSAMattrBarcodeSeq CR UR・--soloInputSAMattrBarcodeQual CY UY で
 #   補正前のバーコード・UMI（CR・UR）とその品質を渡す（FASTQ の R1 と同じ並び：バーコードの後に UMI）。--readFilesCommand は
-#   samtools view -@ 4 -F 0x900（展開に 4 スレッド。二次・補助の位置合わせを除き、1つの読みを1回だけ渡す。Cell Ranger の BAM は複数の位置に合う読みを
-#   二次の位置合わせとして何度も持つ。位置の合わない読み〔flag 4〕と重複の印〔flag 1024〕の読みは残す）。STAR は BAM の位置合わせを使わず、
-#   読みを位置合わせし直す。r1_fastq_gz・r2_fastq_gz と bam はどちらか一方だけを渡す。FASTQ のときのコマンドは版7と同じ。
+#   samtools view -@ 4 -F 0x900（展開に 4 スレッド。二次・補助の位置合わせを除き、1つのリードを1回だけ渡す。Cell Ranger の BAM は複数の位置に合うリードを
+#   二次の位置合わせとして何度も持つ。位置の合わないリード〔flag 4〕と重複の印〔flag 1024〕のリードは残す）。STAR は BAM の位置合わせを使わず、
+#   リードを位置合わせし直す。r1_fastq_gz・r2_fastq_gz と bam はどちらか一方だけを渡す。FASTQ のときのコマンドは版7と同じ。
 #   合成データのテスト（tests/test_fastq_counts_synthetic.py の TestFastqCountsBam）で、BAM から数えた行列が FASTQ と同じになることを確かめた。
 
 workflow fastq_counts {
@@ -68,7 +68,7 @@ workflow fastq_counts {
   parameter_meta {
     sample_id: "出力のファイル名の先頭に付ける名前（試料。例：SRR9201794、GSM4405006）"
     star_index_tar: "STAR のインデックスの tar（star_index の出力。圧縮しない）"
-    cb_whitelist: "細胞バーコードの許可リスト（1行に1つ。STAR の --soloCBwhitelist）"
+    cb_whitelist: "細胞バーコードのホワイトリスト（1行に1つ。STAR の --soloCBwhitelist）"
     r1_fastq_gz: "R1（細胞バーコード＋UMI）の fastq.gz の一覧（1試料の全レーン。r2_fastq_gz と同じ順）"
     r2_fastq_gz: "R2（cDNA）の fastq.gz の一覧（1試料の全レーン）"
     bam: "Cell Ranger の BAM の一覧（CR・CY・UR・UY のタグがあるもの。r1_fastq_gz・r2_fastq_gz の代わり。版8）"
@@ -81,7 +81,7 @@ workflow fastq_counts {
     umi_dedup: "STARsolo の --soloUMIdedup（既定は STAR の既定 1MM_All。MARS-seq は著者に合わせて Exact）"
     solo_strand: "STARsolo の --soloStrand（既定は STAR の既定 Forward。鎖の区別の無いライブラリは Unstranded。版6）"
     umi_filtering: "STARsolo の --soloUMIfiltering（既定は STAR の既定 -。版7）"
-    read_map_number: "STAR の --readMapNumber（先頭から読む読みの数。既定 -1 = 全部。測定用。版7）"
+    read_map_number: "STAR の --readMapNumber（先頭から読むリードの数。既定 -1 = 全部。測定用。版7）"
     expected_cells: "想定細胞数。cell_filter で CellRanger2.2 <expected_cells> 0.99 10 の判定をやり直す"
     starsolo_memory: "starsolo のメモリ（既定 64 GiB。小さいゲノムでは 32 GiB。config/references.yaml の star_index.starsolo_memory）"
     container_fastq: "fastq イメージの URI（ECR、タグ付き）"
@@ -134,7 +134,7 @@ workflow fastq_counts {
 # STARsolo。インデックスの tar を作業ディレクトリの下に展開して使い、STAR の後に消す。
 # 出力
 #   - <sample_id>.Solo.out.tar.gz：Solo.out の全体（Gene・GeneFull・Velocyto の raw と filtered、Barcodes.stats など）。pigz で圧縮
-#   - <sample_id>.Log.final.out（読みの割り当て率など）、<sample_id>.<Gene|GeneFull|Velocyto>.Summary.csv（細胞数・読みの内訳）
+#   - <sample_id>.Log.final.out（リードの割り当て率など）、<sample_id>.<Gene|GeneFull|Velocyto>.Summary.csv（細胞数・リードの内訳）
 #   - <sample_id>.starsolo_stats.tsv（key と value の2列）：filtered の細胞数、各段階の秒数、作業ディレクトリの使用量の最大
 #     （30 秒ごとに du で測る。入力のファイルは作業ディレクトリの外なので含まない）、インデックスと Solo.out の大きさ
 #   - <sample_id>.Log.out：STAR の Log.out の写し（見やすくするためだけ。無くても止めない）
@@ -184,7 +184,7 @@ task starsolo {
       fi
       n_r1=0
       samtools --version | head -1
-      # BAM の読み：二次・補助の位置合わせを除いて SAM で渡す。バーコード・UMI は CR・UR のタグ（品質は CY・UY）
+      # BAM のリード：二次・補助の位置合わせを除いて SAM で渡す。バーコード・UMI は CR・UR のタグ（品質は CY・UY）
       read_opts=(--readFilesIn "$bam_list" --readFilesType SAM SE
                  --readFilesCommand samtools view -@ 4 -F 0x900
                  --soloInputSAMattrBarcodeSeq CR UR --soloInputSAMattrBarcodeQual CY UY)
@@ -207,7 +207,7 @@ task starsolo {
         exit 1
       fi
       ls -l "~{star_index_tar}" "~{cb_whitelist}" ~{sep(" ", r1_fastq_gz)} ~{sep(" ", r2_fastq_gz)}
-      # 読みは R2（cDNA）を先、R1（バーコード）を後。複数のレーンはカンマ区切り
+      # リードは R2（cDNA）を先、R1（バーコード）を後。複数のレーンはカンマ区切り
       read_opts=(--readFilesIn "$r2_list" "$r1_list" --readFilesCommand zcat)
     fi
     df -h . || true
@@ -239,7 +239,7 @@ task starsolo {
     ls -l star_index
     t1=$(date +%s)
 
-    # 2. STARsolo（読みの指定は read_opts。FASTQ は R2〔cDNA〕を先、R1〔バーコード〕を後。BAM は SAM として読む）
+    # 2. STARsolo（リードの指定は read_opts。FASTQ は R2〔cDNA〕を先、R1〔バーコード〕を後。BAM は SAM として読む）
     STAR --runThreadN ~{cpu} \
       --genomeDir star_index \
       "${read_opts[@]}" \

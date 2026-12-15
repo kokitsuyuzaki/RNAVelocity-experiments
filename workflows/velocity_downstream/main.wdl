@@ -119,7 +119,7 @@ workflow velocity_downstream {
 
 # データ確認：細胞数、遺伝子数、layers（spliced/unspliced の有無）、obs の列、細胞名・遺伝子名の先頭などを JSON に出す。
 # 細胞型ラベルらしき列があれば、その値ごとの細胞数を TSV に出す。
-# 注釈CSV があれば、cell_id_slice で切り出した細胞IDと annotation_cell_id の列を対応づけ、対応できた細胞数を出す。
+# 細胞型アノテーションの CSV があれば、cell_id_slice で切り出した細胞IDと annotation_cell_id の列を対応づけ、対応できた細胞数を出す。
 # 出力のファイル名には GEO ID を付ける（scatter で同じ名前のファイルが並ばないように）。
 # spliced/unspliced が無くてもここでは止めず、summary.json の has_spliced / has_unspliced に記録する
 # （後の Step の整形で、これを見て止める）。
@@ -287,7 +287,7 @@ task inspect_input {
                                                   [("min", 0), ("q25", .25), ("median", .5), ("q75", .75), ("max", 1)]}
         summary["cells_with_zero_counts"] = int((tot == 0).sum())
 
-    # 2. 注釈CSV との対応づけ
+    # 2. 細胞型アノテーションの CSV との対応づけ
     label_frames = {}
     if a.annotation:
         ann = pd.read_csv(a.annotation, index_col=0)
@@ -302,10 +302,10 @@ task inspect_input {
             if a.cell_id_slice:
                 lo, hi = [int(x) for x in a.cell_id_slice.split(",")]
                 ids = [x[lo:hi] for x in raw_ids]
-                method = f"matrix の細胞ID の x[{lo}:{hi}] を注釈CSV の {a.annotation_cell_id} と照合"
+                method = f"matrix の細胞ID の x[{lo}:{hi}] を細胞型アノテーションの CSV の {a.annotation_cell_id} と照合"
             else:
                 ids = raw_ids
-                method = f"matrix の細胞ID をそのまま注釈CSV の {a.annotation_cell_id} と照合"
+                method = f"matrix の細胞ID をそのまま細胞型アノテーションの CSV の {a.annotation_cell_id} と照合"
             ann_ids = ann[a.annotation_cell_id].astype(str)
             ann_set = set(ann_ids)
             matched = np.array([x in ann_set for x in ids])
@@ -371,8 +371,8 @@ task inspect_input {
 }
 
 
-# 整形：注釈CSV との対応づけ、scope の絞り込み（analysis_config の subset）、ラベル列のカテゴリ化、
-# 埋め込み（h5ad の obsm または注釈CSV の列）の用意。spliced/unspliced が無ければ止める（データ確認の summary.json を見る）。
+# 整形：細胞型アノテーションの CSV との対応づけ、scope の絞り込み（analysis_config の subset）、ラベル列のカテゴリ化、
+# 埋め込み（h5ad の obsm または細胞型アノテーションの CSV の列）の用意。spliced/unspliced が無ければ止める（データ確認の summary.json を見る）。
 # プラナリアの loom 全体（19,141 細胞）を読む。16 GiB（版5で 8 GiB にしたが、データ確認と同じく loom 全体を読むので、版6で戻した）。
 task prepare {
   input {
@@ -484,7 +484,7 @@ task velocity {
 }
 
 # 可視化・評価：埋め込みごとの流線（stream）と矢印（arrow）の図、動的モデルなら latent time の図。
-# expected_transitions の組ごとの CBDir（埋め込みごと。境界の細胞の数と、注意が要る組の印を付ける）と、
+# expected_transitions の遷移ペアごとの CBDir（埋め込みごと。境界の細胞の数と、注意が要る遷移ペアの印を付ける）と、
 # クラスタごとの ICVCoh（高次元）を <GEO_ID>.<mode>.metrics.json に出す。
 task summarize {
   input {

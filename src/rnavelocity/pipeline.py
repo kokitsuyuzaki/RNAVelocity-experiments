@@ -93,9 +93,9 @@ def validate_config(cfg: dict) -> None:
     et = cfg["expected_transitions"]
     need(et.get("label_column") == cfg["label_column"], "expected_transitions.label_column が label_column と違います")
     pairs = [tuple(p) for p in et.get("pairs") or []]
-    need(pairs and all(len(p) == 2 for p in pairs), "expected_transitions.pairs は [起点, 終点] の組の並びです")
+    need(pairs and all(len(p) == 2 for p in pairs), "expected_transitions.pairs は [起点, 終点] の遷移ペアの並びです")
     for c in et.get("caution") or []:
-        need(tuple(c.get("pair") or ()) in pairs, f"caution の組が pairs にありません: {c.get('pair')}")
+        need(tuple(c.get("pair") or ()) in pairs, f"caution の遷移ペアが pairs にありません: {c.get('pair')}")
     # 色と latent time の順位相関（analysis.color_check。GSE288441 の光変換の色）。無ければ計算しない
     cc = cfg.get("color_check")
     if cc is not None:
@@ -116,7 +116,7 @@ COLOR_CHECK_KEYS = {"column", "value", "exclude_values", "min_cells", "expected_
 def color_check(adata, cfg: dict, mode: str):
     """analysis.color_check があれば、クラスタごとの色の割合と latent time の順位相関（metrics.color_fraction_vs_time）。
 
-    系列（expected_transitions の組に出てくるクラスタ）と、全クラスタ（参考）の2通り。latent time は dynamical だけにある。
+    系列（expected_transitions の遷移ペアに出てくるクラスタ）と、全クラスタ（参考）の2通り。latent time は dynamical だけにある。
     """
     cc = cfg.get("color_check")
     if not cc:
@@ -183,7 +183,7 @@ def choose_colors(cats: list, palette: str, column_map, uns_map):
     if palette == "scanpy":
         return scanpy_palette(len(cats)), "scanpy の既定のパレット（label_palette: scanpy）"
     if column_map is not None:
-        return [column_map.get(c, "#808080") for c in cats], "注釈CSV の列（label_color_column）"
+        return [column_map.get(c, "#808080") for c in cats], "細胞型アノテーションの CSV の列（label_color_column）"
     if uns_map is not None and all(c in uns_map for c in cats):
         return [uns_map[c] for c in cats], "matrix の uns の色（クラスタ名で対応づけ）"
     return None, "指定なし（scanpy が既定の色を付ける）"
@@ -227,7 +227,7 @@ def prepare(args) -> None:
     if args.annotation:
         adata, ann_info = join_annotation(adata, args.annotation, cfg["annotation_cell_id"], cfg.get("cell_id_slice") or [])
         info["annotation"] = ann_info
-        log("注釈CSV と対応できた細胞:", ann_info["n_matched"])
+        log("細胞型アノテーションの CSV と対応できた細胞:", ann_info["n_matched"])
 
     label = cfg["label_column"]
     if label not in adata.obs.columns:
@@ -251,7 +251,7 @@ def prepare(args) -> None:
         info["subset"] = {"column": sub["column"], "values": values, "n_cells_after": int(adata.n_obs)}
         log("絞り込み後:", adata.n_obs, "細胞")
 
-    # ラベルは文字列のカテゴリにする（図の色分けと評価のため）。順序は組に出てくる順を先にする
+    # ラベルは文字列のカテゴリにする（図の色分けと評価のため）。順序は遷移ペアに出てくる順を先にする
     order = []
     for p in cfg["expected_transitions"]["pairs"]:
         for c in p:
@@ -291,9 +291,9 @@ def prepare(args) -> None:
             cols = e["columns"]
             miss = [c for c in cols if c not in adata.obs.columns]
             if miss:
-                raise SystemExit(f"注釈CSV に埋め込みの列 {miss} がありません")
+                raise SystemExit(f"細胞型アノテーションの CSV に埋め込みの列 {miss} がありません")
             adata.obsm[key] = adata.obs[cols].to_numpy(dtype=float)
-            emb_info.append({**e, "status": f"注釈CSV の {cols} を使う"})
+            emb_info.append({**e, "status": f"細胞型アノテーションの CSV の {cols} を使う"})
         else:
             emb_info.append({**e, "status": "前処理（preprocess）で作り直す"})
     info["embeddings"] = emb_info
@@ -426,7 +426,7 @@ def velocity(args) -> None:
 
 
 def evaluate(adata, cfg: dict) -> dict:
-    """組ごとの CBDir（埋め込みごと）と、クラスタごとの ICVCoh（高次元。埋め込みに依らない）。"""
+    """遷移ペアごとの CBDir（埋め込みごと）と、クラスタごとの ICVCoh（高次元。埋め込みに依らない）。"""
     label = cfg["label_column"]
     pairs = [tuple(p) for p in cfg["expected_transitions"]["pairs"]]
     labels = adata.obs[label].astype(str).to_numpy()

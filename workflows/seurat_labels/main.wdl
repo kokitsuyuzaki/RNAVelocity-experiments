@@ -2,7 +2,7 @@ version 1.1
 
 # 本番：論文の Seurat の rds から、細胞のバーコード（細胞名）・クラスタ（active.ident）・meta.data・埋め込み（UMAP など）を
 # CSV に出す（本番 GSE146736 の GSE146736_adult_scseq_seurat.rds.gz）。出した CSV は workflows/fastq_annotated_input の
-# 注釈 CSV にする。Mac では rds を読まない（解析の計算を Mac で行わない）。
+# 細胞型アノテーションの CSV にする。Mac では rds を読まない（解析の計算を Mac で行わない）。
 # - rds.gz を pigz で展開してから readRDS で読む（rds の中の圧縮は readRDS が見分ける）。
 # - スロットは attr() で読む（Seurat v3〜v5 の「Seurat」クラスの meta.data・active.ident・reductions、v2 の「seurat」クラスの
 #   meta.data・ident・dr）。SeuratObject は読み込んでおくが、Seurat 本体（解析の関数）は使わない。UpdateSeuratObject もしない

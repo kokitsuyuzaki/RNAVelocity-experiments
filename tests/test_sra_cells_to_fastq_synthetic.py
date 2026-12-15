@@ -1,23 +1,23 @@
-"""sra_cells_to_fastq（workflows/sra_cells_to_fastq/main.wdl）のタスクを、小さな合成の SRA（1細胞 = 1 run、片側の読み）で通し、
+"""sra_cells_to_fastq（workflows/sra_cells_to_fastq/main.wdl）のタスクを、小さな合成の SRA（1細胞 = 1 run、片側のリード）で通し、
 その出力を fastq_counts（版6、鎖 Unstranded）に渡して、Velocyto の行列が正しく出ることを確かめるテスト（本番 GSE98664 の案 A）。
 
-- 合成データ：tests/test_starsolo_smartseq_synthetic.py と同じ（合成ゲノム・遺伝子 3 つ、細胞 6 個の細胞ごとの 76 bp の読み。
-  半分は遺伝子と逆向き、エキソンをまたぐ読み・エキソンの中の読み・イントロンにかかる読み、同じ配列の写し）。
+- 合成データ：tests/test_starsolo_smartseq_synthetic.py と同じ（合成ゲノム・遺伝子 3 つ、細胞 6 個の細胞ごとの 76 bp のリード。
+  半分は遺伝子と逆向き、エキソンをまたぐリード・エキソンの中のリード・イントロンにかかるリード、同じ配列の写し）。
   細胞ごとの FASTQ を fastq イメージの latf-load（片側）と kar で1細胞1ファイルの SRA にする（ファイル名は SRR1000001 など）。
-  組は時点（細胞名の 00h・12h など。00h は 2 細胞）。3番目の細胞（12h）だけは、SRA ではなく登録者の FASTQ（gz）で渡す。
+  グループは時点（細胞名の 00h・12h など。00h は 2 細胞）。3番目の細胞（12h）だけは、SRA ではなく登録者の FASTQ（gz）で渡す。
 - 確かめること
-  - 組ごとの R2 が、細胞の順に、元の読みと同じ配列・品質であること。R1 が「仮のバーコード 16 ＋ 仮の UMI 12」（28 bp、品質 I）で、
-    UMI が細胞の中で全て違い、読みの名前が R1・R2 で同じであること。集計（cells.tsv・group_stats.tsv）の読みの数
-  - fastq_counts の starsolo（CB_UMI_Simple、照合 Exact・UMI Exact・鎖 Unstranded）で、Gene がエキソンの中 ＋ エキソンをまたぐ読み
-    （写しも数える）と一致し、Velocyto の unspliced がイントロンにかかる読みと一致し、spliced がエキソンをまたぐ読み以上であること
+  - グループごとの R2 が、細胞の順に、元のリードと同じ配列・品質であること。R1 が「仮のバーコード 16 ＋ 仮の UMI 12」（28 bp、品質 I）で、
+    UMI が細胞の中で全て違い、リードの名前が R1・R2 で同じであること。集計（cells.tsv・group_stats.tsv）のリードの数
+  - fastq_counts の starsolo（CB_UMI_Simple、照合 Exact・UMI Exact・鎖 Unstranded）で、Gene がエキソンの中 ＋ エキソンをまたぐリード
+    （写しも数える）と一致し、Velocyto の unspliced がイントロンにかかるリードと一致し、spliced がエキソンをまたぐリード以上であること
     （tests/test_starsolo_smartseq_synthetic.py の SmartSeq モードの NoDedup と同じ数え方）
-  - 鎖を Forward（既定）にすると、逆向きの読みが Gene に数えられず少なくなること（Unstranded を渡し忘れたときに気づけること）
-  - fastq_counts 版7：UMI の重複除きを 1MM_All（STAR の既定）にすると、1塩基違いの仮の UMI（番号が隣りの読み）がまとめられて
-    読みの数より少なくなること（案 A は Exact・UMI の絞り込み - にする。docs/architecture.md 12節の21）。--soloUMIfiltering - を
+  - 鎖を Forward（既定）にすると、逆向きのリードが Gene に数えられず少なくなること（Unstranded を渡し忘れたときに気づけること）
+  - fastq_counts 版7：UMI の重複除きを 1MM_All（STAR の既定）にすると、1塩基違いの仮の UMI（番号が隣りのリード）がまとめられて
+    リードの数より少なくなること（案 A は Exact・UMI の絞り込み - にする。docs/architecture.md 12節の21）。--soloUMIfiltering - を
     明示して渡し、starsolo_stats に umi_filtering・位置合わせと集計の秒数（seconds_mapping・seconds_solo。STAR の Log.out から）が
-    出ること。read_map_number（--readMapNumber。測定用）で先頭の組の読みだけにすると、その組の細胞だけが読みの数どおりに数えられること
+    出ること。read_map_number（--readMapNumber。測定用）で先頭のグループのリードだけにすると、そのグループの細胞だけがリードの数どおりに数えられること
   - UMI の番号の飛ばし：umi_start_index を 1365 × 4097 − 3 にすると、同じ塩基だけの UMI（CCCCCCCCCCCC）を飛ばすこと。
-    番号が 12 桁を超えると止まること。spot 数の期待値が違う・バーコードの重複・FASTQ（gz）の読みの数が期待値と違うと止まること
+    番号が 12 桁を超えると止まること。spot 数の期待値が違う・バーコードの重複・FASTQ（gz）のリードの数が期待値と違うと止まること
 - 実行の条件：ネットワークを切る（--network none）。Mac の上で動かす（Docker が要る。python3 の標準ライブラリだけ）。
     python3 -I tests/test_sra_cells_to_fastq_synthetic.py -v
   イメージは config/containers.yaml の fastq（環境変数 FASTQ_IMAGE で変えられる）。
@@ -100,7 +100,7 @@ class TestSraCellsToFastqSynthetic(unittest.TestCase):
         d = cls.d = Path(cls.tmp.name)
         _ss.build_index(d)
         cls.expect, cls.dups = _ss.write_cells(d)
-        # 細胞ごとの元の読み（配列・品質）と、片側の SRA
+        # 細胞ごとの元のリード（配列・品質）と、片側の SRA
         cls.src = {}
         (d / "sra").mkdir()
         script = ["set -euo pipefail"]
@@ -126,7 +126,7 @@ class TestSraCellsToFastqSynthetic(unittest.TestCase):
             idx = [i for i, x in enumerate(GROUPS) if x == g]
             (d / f"work_{g}").mkdir()
             cls.tasks[g] = _fc.docker_bash(d, f"/data/work_{g}", _star.render(task_command(), group_values(g, idx, cls.spots)))
-        # fastq_counts の starsolo（鎖 Unstranded と Forward、UMI 1MM_All、先頭の組だけ〔read_map_number〕）
+        # fastq_counts の starsolo（鎖 Unstranded と Forward、UMI 1MM_All、先頭のグループだけ〔read_map_number〕）
         (d / "whitelist.txt").write_text("\n".join(BARCODES) + "\n")
         cls.first_group_reads = sum(cls.spots[i] for i, x in enumerate(GROUPS) if x == GROUP_IDS[0])
         variants = {
@@ -238,7 +238,7 @@ class TestSraCellsToFastqSynthetic(unittest.TestCase):
         return dict(ln.split("\t", 1) for ln in lines)
 
     def test_umi_1mm_all_merges_pseudo_umis(self):
-        # 1MM_All では、番号が隣りの仮の UMI（1塩基違い）が同じ分子とされ、Gene の数が読みの数より少なくなる。Exact は読みの数どおり
+        # 1MM_All では、番号が隣りの仮の UMI（1塩基違い）が同じ分子とされ、Gene の数がリードの数より少なくなる。Exact はリードの数どおり
         exact = self.matrix("Unstranded", "Gene", "matrix.mtx")
         mm = self.matrix("1MM_All", "Gene", "matrix.mtx")
         n_reads = sum(self.n(c, gid, ["junction", "exon"]) for c in CELLS for gid, *_ in _fc.GENES)
@@ -256,7 +256,7 @@ class TestSraCellsToFastqSynthetic(unittest.TestCase):
                 self.assertRegex(s[k], r"^[0-9]+$", "\n".join(ln for ln in log.splitlines() if re.search(r"\.\.\.\.\. |genome", ln))[-1500:])
 
     def test_read_map_number_first_group(self):
-        # 細胞は組の順・組の中の細胞の順に並ぶので、先頭の組の読みの数で切ると、その組の細胞だけが数えられる
+        # 細胞はグループの順・グループの中の細胞の順に並ぶので、先頭のグループのリードの数で切ると、そのグループの細胞だけが数えられる
         gene = self.matrix("first_group", "Gene", "matrix.mtx")
         un = self.matrix("first_group", "Velocyto", "unspliced.mtx")
         self.assertEqual(self.stats("first_group")["read_map_number"], str(self.first_group_reads))

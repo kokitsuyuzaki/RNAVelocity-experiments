@@ -48,11 +48,11 @@
                         - FASTQ：s3://$S3_BUCKET/raw/fastq/<sra_file>/<r1_file|r2_file>。files（mode: fastq）の sha256・size・
                           s3_checksum_crc64nvme が記録済みのもの（S3 に写して照合した印）だけ使う。
                         - インデックス：references.yaml の <reference>.star_index の s3_key（size と S3 のチェックサムが記録済みのもの。s3_deleted があれば止める）。
-                        - バーコードの位置と許可リスト：chemistries.yaml の <chemistry>（whitelist は references.yaml のキー。sha256 が記録済みのもの）。
+                        - バーコードの位置とホワイトリスト：chemistries.yaml の <chemistry>（whitelist は references.yaml のキー。sha256 が記録済みのもの）。
                           cb_len + umi_len が R1 の長さ（read_lengths の1つ目）と違えば止める（STAR の既定では R1 の長さと一致が要る）。
                         solo_cell_filter は WDL の既定（CellRanger2.2 3000 0.99 10）のまま渡さない。
                         ダイジェストの入力は無く、S3 に置く解析条件のファイルも無い（uploads.tsv は空）。
-                        - whitelist: per_sample のケミストリ（MARS-seq）は、許可リストを試料ごとの fastq_input.cb_whitelist
+                        - whitelist: per_sample のケミストリ（MARS-seq）は、ホワイトリストを試料ごとの fastq_input.cb_whitelist
                           （files の mode: labels。s3://$S3_BUCKET/inputs/<GEO_ID>/<name>）から取る。
                         - ケミストリに cb_match_wl_type・umi_dedup があれば渡す（fastq_counts 版5。無ければ STAR の既定）。
                         - starsolo_memory：references.yaml の <reference>.star_index.starsolo_memory があれば渡す（版4）。
@@ -63,20 +63,20 @@
   sra_cells_to_fastq  : {"sample_id", "group_ids", "cell_groups", "cell_ids", "cell_barcodes", "run_accessions", "sras", "expected_spots",
                          "container_fastq"}
                         1細胞 = 1 run の Smart-seq 型（GSE98664。fastq_input.layout: cells_pseudo10x）。細胞は fastq_input.cell_table
-                        （リポジトリの中の TSV。scripts/gse98664_cells.py が作る）の行の順。組は fastq_input.groups の group_id の順。
+                        （リポジトリの中の TSV。scripts/gse98664_cells.py が作る）の行の順。グループは fastq_input.groups の group_id の順。
                         SRA は s3://$S3_BUCKET/raw/sra/<run>/<run>（表の input_format が fastq_gz の run は、登録者の FASTQ
                         raw/fastq_src/<run>/<run>.fastq.gz）。表の sra_size・sra_crc64nvme（copy_sra.sh --record の照合の値）が
-                        全細胞にあるときだけ作る。バーコードは ACGT の 16 塩基で重複が無いこと（許可リスト fastq_input.cb_whitelist は
+                        全細胞にあるときだけ作る。バーコードは ACGT の 16 塩基で重複が無いこと（ホワイトリスト fastq_input.cb_whitelist は
                         同じ表から scripts/gse98664_cells.py が作ったもの。files の mode: labels で sha256 が記録済みのこと）。
-  cells_pseudo10x の fastq_counts・fastq_compare：fastq_input.groups の組ごとの R1・R2（sra_cells_to_fastq の出力を
+  cells_pseudo10x の fastq_counts・fastq_compare：fastq_input.groups のグループごとの R1・R2（sra_cells_to_fastq の出力を
                         s3://$S3_BUCKET/raw/fastq/<sample_id>/ に写したもの。files の mode: fastq）を、1試料の複数のレーンと同じ形で渡す。
                         ケミストリの solo_strand（fastq_counts 版6）・umi_filtering（版7）があれば渡す。
-                        fastq_input.count_by_group: true のとき（GSE98664。2026-11-29 受託者判断）は組ごとに1回ずつ流す：
-                        --sample <sample_id>_<group_id> で組を1つ選び、組の expected_cells・barcodes（許可リストと細胞の組）を使う。
-                        fastq_annotated_input は「<sample_id>_<group_id>=<run ID>」を全組分渡し、main_input.cell_id_map でまとめる。
+                        fastq_input.count_by_group: true のとき（GSE98664。2026-11-29 受託者判断）はグループごとに1回ずつ流す：
+                        --sample <sample_id>_<group_id> でグループを1つ選び、グループの expected_cells・barcodes（ホワイトリストと細胞セット）を使う。
+                        fastq_annotated_input は「<sample_id>_<group_id>=<run ID>」を全グループ分渡し、main_input.cell_id_map でまとめる。
   複数の試料（fastq_input.samples。GSE288441 の MARS-seq の pool）：sra_to_fastq・fastq_counts・fastq_compare は --sample で1つ選ぶ
                         （各試料の項目と共通の項目を合わせて、1試料のときと同じ形にする）。sra_to_fastq は --sample を省くと全試料の run。
-                        run により読みの長さが違うとき（run の read_lengths）は、sra_to_fastq に --read-lengths で長さを指定する。
+                        run によりリードの長さが違うとき（run の read_lengths）は、sra_to_fastq に --read-lengths で長さを指定する。
   fastq_velocity_input: {"geo_id", "sample_id", "name", "starsolo_h5ad", "published_h5ad", "gtf_gz", "gene_biotypes",
                          "label_column", "obsm_keys", "container_scvelo", "container_scvelo_digest"}
                         対象は sra_to_fastq と同じ（1件だけ。--geo-id）で、practice_b_input があるデータ。練習 B の velocity の入力を作る。
@@ -97,9 +97,9 @@
                         - 公開 h5ad：s3://$S3_BUCKET/inputs/<GEO_ID>/<downstream_input.matrix>（files の sha256 が記録済みのもの）。
                         - GTF と gene_biotypes：references.yaml の <fastq_input.reference>（gtf は sha256 が記録済みのもの）。
                         filtered_expected_cells は WDL の既定（3000。fastq_counts の solo_cell_filter の既定と同じ）のまま渡さない。
-                        - fastq_input.cell_set（著者の細胞の組。fastq_compare 版4）があれば、refiltered_barcodes を
+                        - fastq_input.cell_set（著者の細胞セット。fastq_compare 版4）があれば、refiltered_barcodes を
                           s3://$S3_BUCKET/inputs/<GEO_ID>/<cell_set.barcodes>（files の mode: labels、sha256 が記録済みのもの）にし、
-                          cell_set_label に cell_set.label を渡す。fastq_annotated_input の starsolo_h5ad もこの組の名前の h5ad にする。
+                          cell_set_label に cell_set.label を渡す。fastq_annotated_input の starsolo_h5ad もこの細胞セットの名前の h5ad にする。
                         S3 に置く解析条件のファイルは無い（uploads.tsv は空）。
 
 使い方（リポジトリの最上位で。PyYAML を手元に入れないため scvelo イメージで動かす。8節の6）
@@ -357,9 +357,9 @@ def star_index_inputs(references, ref_id, bucket, registry):
 
 
 def group_sample_ids(d):
-    """組ごとに数えるデータ（layout: cells_pseudo10x で count_by_group: true。GSE98664）の試料の名前 <sample_id>_<group_id> の並び。
+    """グループごとに数えるデータ（layout: cells_pseudo10x で count_by_group: true。GSE98664）の試料の名前 <sample_id>_<group_id> の並び。
 
-    組ごとに数えないデータは None。組ごとの fastq_counts・fastq_compare は --sample でこの名前を1つ選ぶ（fastq_input.samples と同じ扱い）。
+    グループごとに数えないデータは None。グループごとの fastq_counts・fastq_compare は --sample でこの名前を1つ選ぶ（fastq_input.samples と同じ扱い）。
     """
     fi = d.get("fastq_input") or {}
     if fi.get("layout") != "cells_pseudo10x" or "count_by_group" not in fi:
@@ -370,7 +370,7 @@ def group_sample_ids(d):
 
 
 def sample_ids(d):
-    """試料が複数のデータの試料の名前の並び（fastq_input.samples か、組ごとに数える cells_pseudo10x）。1試料のデータは None。"""
+    """試料が複数のデータの試料の名前の並び（fastq_input.samples か、グループごとに数える cells_pseudo10x）。1試料のデータは None。"""
     fi = d.get("fastq_input") or {}
     if "samples" in fi:
         return [x.get("sample_id") for x in fi["samples"]]
@@ -378,22 +378,22 @@ def sample_ids(d):
 
 
 def select_group(d, sample_id):
-    """組ごとに数える cells_pseudo10x のデータから、組1つを1試料の fastq_input にする（fastq_counts・fastq_compare 用）。
+    """グループごとに数える cells_pseudo10x のデータから、グループ1つを1試料の fastq_input にする（fastq_counts・fastq_compare 用）。
 
-    組の expected_cells（著者の細胞のうちその組の数）と barcodes（その組の仮のバーコード。files の mode: labels）を、
-    許可リスト（cb_whitelist）と細胞の組（cell_set.barcodes）に使う。R1・R2 の場所は raw/fastq/<元の sample_id>/ のまま（fastq_dir）。
+    グループの expected_cells（著者の細胞のうちそのグループの数）と barcodes（そのグループの仮のバーコード。files の mode: labels）を、
+    ホワイトリスト（cb_whitelist）と細胞セット（cell_set.barcodes）に使う。R1・R2 の場所は raw/fastq/<元の sample_id>/ のまま（fastq_dir）。
     """
     gid = d["geo_id"]
     fi = d["fastq_input"]
     ids = group_sample_ids(d)
     for k in ("cb_whitelist", "expected_cells"):
         if k in fi:
-            die(f"{gid}: fastq_input.count_by_group があるときは、{k} を組ごとに書いてください（expected_cells・barcodes）")
+            die(f"{gid}: fastq_input.count_by_group があるときは、{k} をグループごとに書いてください（expected_cells・barcodes）")
     cs = fi.get("cell_set")
     if not (isinstance(cs, dict) and set(cs) == {"label"}):
-        die(f"{gid}: fastq_input.count_by_group があるときは、cell_set に label だけを書いてください（barcodes は組ごと）: {cs!r}")
+        die(f"{gid}: fastq_input.count_by_group があるときは、cell_set に label だけを書いてください（barcodes はグループごと）: {cs!r}")
     if sample_id not in ids:
-        die(f"{gid}: 組ごとの試料に {sample_id} がありません（あるもの: {', '.join(ids)}）")
+        die(f"{gid}: グループごとの試料に {sample_id} がありません（あるもの: {', '.join(ids)}）")
     g = fi["groups"][ids.index(sample_id)]
     for k in ("expected_cells", "barcodes"):
         if k not in g:
@@ -417,7 +417,7 @@ def select_sample(d, sample_id):
     gid = d["geo_id"]
     fi = d.get("fastq_input")
     if group_sample_ids(d) is not None:
-        # 組ごとに数える cells_pseudo10x（GSE98664）。--sample を省けば全体のまま（sra_cells_to_fastq と同じ形）
+        # グループごとに数える cells_pseudo10x（GSE98664）。--sample を省けば全体のまま（sra_cells_to_fastq と同じ形）
         return d if sample_id is None else select_group(d, sample_id)
     if not isinstance(fi, dict) or "samples" not in fi:
         if sample_id is not None and isinstance(fi, dict) and sample_id not in (fi.get("sample_id"), fi.get("sra_file")):
@@ -443,7 +443,7 @@ def select_sample(d, sample_id):
 
 
 def run_read_lengths(d, run, rl):
-    """run の読みの長さ。run に read_lengths があればそれ（run により mRNA の読みの長さが違うデータ。GSE288441）、無ければ試料の read_lengths。"""
+    """run のリードの長さ。run に read_lengths があればそれ（run により mRNA のリードの長さが違うデータ。GSE288441）、無ければ試料の read_lengths。"""
     x = run.get("read_lengths", rl)
     if not (isinstance(x, list) and len(x) == len(rl) and all(pos_int(v) for v in x)):
         die(f"{d['geo_id']}: {run.get('sra_file')} の read_lengths は {len(rl)} 個の正の整数にしてください: {x}")
@@ -451,12 +451,12 @@ def run_read_lengths(d, run, rl):
 
 
 def fastq_layout(d):
-    """fastq_input から、試料の名前・run の一覧・読みの並びを取り出して確かめる。
+    """fastq_input から、試料の名前・run の一覧・リードの並びを取り出して確かめる。
 
     2つの書き方を受け付ける
-      - 1 run（練習 B の GSE132188）：sra_file・expected_spots・r1_file・r2_file。試料の名前は sra_file、読みは [R1, R2]
+      - 1 run（練習 B の GSE132188）：sra_file・expected_spots・r1_file・r2_file。試料の名前は sra_file、リードは [R1, R2]
       - 複数の run（本番。1試料が複数のレーン）：sample_id と runs（各要素に sra_file・expected_spots・r1_file・r2_file）
-    read_lengths は spot の中の読みの長さ（SRA の並び）。r1_read・r2_read（1 始まり。省略時は 1・2）でどれが R1・R2 かを示す。
+    read_lengths は spot の中のリードの長さ（SRA の並び）。r1_read・r2_read（1 始まり。省略時は 1・2）でどれが R1・R2 かを示す。
     返り値：(sample_id, runs, read_lengths, r1_read, r2_read)。runs の各要素は dict（r1_file・r2_file は無いこともある）。
     """
     gid = d["geo_id"]
@@ -464,13 +464,13 @@ def fastq_layout(d):
     if not isinstance(fi, dict):
         die(f"{gid}: fastq_input がありません")
     if fi.get("layout") == "cells_pseudo10x":
-        # 1細胞 = 1 run を組（時点）ごとに 10x の形にまとめたもの（sra_cells_to_fastq）。組を1試料のレーンと同じに扱う
-        # 組ごとに数えるとき（select_group の後）は、試料の名前が <sample_id>_<group_id>、R1・R2 の場所は fastq_dir（元の sample_id）
+        # 1細胞 = 1 run をグループ（時点）ごとに 10x の形にまとめたもの（sra_cells_to_fastq）。グループを1試料のレーンと同じに扱う
+        # グループごとに数えるとき（select_group の後）は、試料の名前が <sample_id>_<group_id>、R1・R2 の場所は fastq_dir（元の sample_id）
         sample = fi.get("sample_id")
         base = fi.get("fastq_dir", sample)
         groups = fi.get("groups")
         if not (isinstance(groups, list) and groups and all(isinstance(g, dict) and isinstance(g.get("group_id"), str) for g in groups)):
-            die(f"{gid}: fastq_input.groups は group_id を持つ組の並びにしてください")
+            die(f"{gid}: fastq_input.groups は group_id を持つグループの並びにしてください")
         runs = [{"sra_file": f"{base}_{g['group_id']}", "fastq_dir": base,
                  **{k: g[k] for k in ("r1_file", "r2_file") if k in g}} for g in groups]
     elif "layout" in fi:
@@ -497,7 +497,7 @@ def fastq_layout(d):
         die(f"{gid}: fastq_input の run に重複があります: {names}")
     rl = fi.get("read_lengths")
     if not (isinstance(rl, list) and len(rl) >= 2 and all(pos_int(x) for x in rl)):
-        die(f"{gid}: fastq_input.read_lengths は2つ以上の正の整数（spot の中の読みの長さ）にしてください: {rl}")
+        die(f"{gid}: fastq_input.read_lengths は2つ以上の正の整数（spot の中のリードの長さ）にしてください: {rl}")
     r1, r2 = fi.get("r1_read", 1), fi.get("r2_read", 2)
     if not (pos_int(r1) and pos_int(r2) and r1 != r2 and r1 <= len(rl) and r2 <= len(rl)):
         die(f"{gid}: fastq_input.r1_read・r2_read は 1〜{len(rl)} の違う番号にしてください: {r1!r}, {r2!r}")
@@ -507,8 +507,8 @@ def fastq_layout(d):
 def sra_to_fastq_inputs(d, bucket, registry, read_lengths=None):
     """sra_to_fastq の入力（datasets.yaml の1データの fastq_input と files から）。1試料の全 run を並びで渡す。
 
-    run により読みの長さが違うとき（run の read_lengths）は、read_lengths で同じ長さの run だけを選ぶ
-    （sra_to_fastq は1回の run の中で読みの長さが同じであることを確かめるため）。
+    run によりリードの長さが違うとき（run の read_lengths）は、read_lengths で同じ長さの run だけを選ぶ
+    （sra_to_fastq は1回の run の中でリードの長さが同じであることを確かめるため）。
     """
     gid = d["geo_id"]
     sample, runs, rl, r1, r2 = fastq_layout(d)
@@ -517,11 +517,11 @@ def sra_to_fastq_inputs(d, bucket, registry, read_lengths=None):
         groups.setdefault(tuple(run_read_lengths(d, r, rl)), []).append(r)
     if read_lengths is not None:
         if tuple(read_lengths) not in groups:
-            die(f"{gid}: 読みの長さ {read_lengths} の run がありません（あるもの: {sorted(list(k) for k in groups)}）")
+            die(f"{gid}: リードの長さ {read_lengths} の run がありません（あるもの: {sorted(list(k) for k in groups)}）")
         rl = list(read_lengths)
         runs = groups[tuple(read_lengths)]
     elif len(groups) > 1:
-        die(f"{gid}: run により読みの長さが違います（{sorted(list(k) for k in groups)}）。--read-lengths で1つ選んでください")
+        die(f"{gid}: run によりリードの長さが違います（{sorted(list(k) for k in groups)}）。--read-lengths で1つ選んでください")
     else:
         rl = list(next(iter(groups)))
     files = {f["name"]: f for f in d.get("files") or [] if f.get("mode") == "fastq"}
@@ -575,7 +575,7 @@ def read_cell_table(d):
     for r in rows:
         where = f"{gid}: {rel} の {r['cell_id']}"
         if r["group"] not in groups:
-            die(f"{where}: 組 {r['group']!r} が fastq_input.groups {groups} にありません")
+            die(f"{where}: グループ {r['group']!r} が fastq_input.groups {groups} にありません")
         if not re.fullmatch(r"[ACGT]{16}", r["barcode"]):
             die(f"{where}: barcode が ACGT の 16 塩基ではありません: {r['barcode']!r}")
         if not re.fullmatch(r"[SED]RR[0-9]+", r["run_accession"]):
@@ -588,7 +588,7 @@ def read_cell_table(d):
             seen.add(r[k])
     for g in groups:
         if not any(r["group"] == g for r in rows):
-            die(f"{gid}: 組 {g} の細胞が {rel} にありません")
+            die(f"{gid}: グループ {g} の細胞が {rel} にありません")
     return rows
 
 
@@ -617,7 +617,7 @@ def sra_cells_to_fastq_inputs(d, bucket, registry):
             f"scripts/gse98664_cells.py --sra-record で表に書いてください。例: {missing[:3]}）")
     if fi.get("sra_deleted"):
         die(f"{gid}: SRA は東京の S3 から削除済みです（{fi['sra_deleted']}）。scripts/copy_sra.sh で写し直し、fastq_input.sra_deleted を消してください")
-    # 許可リストが記録済みか（fastq_counts で使う。組ごとに数えるデータは組ごとの barcodes）
+    # ホワイトリストが記録済みか（fastq_counts で使う。グループごとに数えるデータはグループごとの barcodes）
     if group_sample_ids(d) is not None:
         for g in fi["groups"]:
             labels_file(d, g.get("barcodes"), f"fastq_input.groups の {g['group_id']} の barcodes")
@@ -724,12 +724,12 @@ def fastq_counts_inputs(d, references, chemistries, bucket, registry):
             die(f"{gid}: {chem_id} の cb_len + umi_len（{chem['cb_len'] + chem['umi_len']}）が {r['sra_file']} の R1 の長さ（{n}）と違います")
     wl_id = chem.get("whitelist")
     if wl_id == "per_sample":
-        # 許可リストは試料ごと（MARS-seq：著者の pool のバーコードの表から作ったもの）。fastq_input.cb_whitelist は files の名前
+        # ホワイトリストは試料ごと（MARS-seq：著者の pool のバーコードの表から作ったもの）。fastq_input.cb_whitelist は files の名前
         # （mode: labels、sha256 記録済み）で、s3://$S3_BUCKET/inputs/<GEO_ID>/<name> に置く
         name = fi.get("cb_whitelist")
         f = next((x for x in d.get("files") or [] if x.get("name") == name and x.get("mode") == "labels"), None)
         if not (isinstance(name, str) and name and "/" not in name) or f is None:
-            die(f"{gid}: {chem_id} は試料ごとの許可リストです。fastq_input.cb_whitelist に files（mode: labels）の名前を書いてください: {name!r}")
+            die(f"{gid}: {chem_id} は試料ごとのホワイトリストです。fastq_input.cb_whitelist に files（mode: labels）の名前を書いてください: {name!r}")
         if not f.get("sha256"):
             die(f"{gid}: {name} の sha256 が未記録です（S3 に置いた後に記録してください）")
         wl_key = f"inputs/{gid}/{name}"
@@ -760,7 +760,7 @@ def fastq_counts_inputs(d, references, chemistries, bucket, registry):
             if chem[k] not in allowed:
                 die(f"{chem_id}: {k} は {', '.join(allowed)} のどれかにしてください: {chem[k]!r}")
             inputs[k] = chem[k]
-    # 読みの鎖（fastq_counts 版6）。ケミストリに書いたときだけ渡す（省けば STAR の既定 Forward）
+    # リードの鎖（fastq_counts 版6）。ケミストリに書いたときだけ渡す（省けば STAR の既定 Forward）
     if "solo_strand" in chem:
         if chem["solo_strand"] not in ("Forward", "Reverse", "Unstranded"):
             die(f"{chem_id}: solo_strand は Forward・Reverse・Unstranded のどれかにしてください: {chem['solo_strand']!r}")
@@ -844,10 +844,10 @@ def fastq_compare_inputs(d, references, bucket, registry, counts_run):
 
 
 def cell_set(d):
-    """fastq_input.cell_set（著者の細胞の組。fastq_compare 版4）を確かめ、(組の名前, S3 の URI の相対部分) を返す。無ければ None。
+    """fastq_input.cell_set（著者の細胞セット。fastq_compare 版4）を確かめ、(細胞セットの名前, S3 の URI の相対部分) を返す。無ければ None。
 
-    著者の細胞のラベルがあるデータでは、細胞の組は著者のもの（16文字のバーコードを1行に1つ書いたファイル。files の mode: labels）を使う
-    （docs/architecture.md 8節の13）。fastq_compare の2つ目の組と、fastq_annotated_input の starsolo_h5ad の名前になる。
+    著者の細胞のラベルがあるデータでは、細胞セットは著者のもの（16文字のバーコードを1行に1つ書いたファイル。files の mode: labels）を使う
+    （docs/architecture.md 8節の13）。fastq_compare の2つ目の細胞セットと、fastq_annotated_input の starsolo_h5ad の名前になる。
     """
     gid = d["geo_id"]
     cs = (d.get("fastq_input") or {}).get("cell_set")
@@ -859,12 +859,12 @@ def cell_set(d):
     if not (isinstance(label, str) and re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", label)):
         die(f"{gid}: fastq_input.cell_set.label は英字で始まる英数字と _ の名前にしてください: {label!r}")
     if re.fullmatch(r"expected_[0-9]+", label):
-        die(f"{gid}: fastq_input.cell_set.label に expected_<数> は使えません（STARsolo の判定の組と紛らわしい）: {label!r}")
+        die(f"{gid}: fastq_input.cell_set.label に expected_<数> は使えません（STARsolo の判定の細胞セットと紛らわしい）: {label!r}")
     return label, labels_file(d, cs.get("barcodes"), "fastq_input.cell_set.barcodes")
 
 
 def cell_set_label(d, n):
-    """fastq_compare の2つ目の組の名前（cell_set があればその label、無ければ expected_<expected_cells>）。"""
+    """fastq_compare の2つ目の細胞セットの名前（cell_set があればその label、無ければ expected_<expected_cells>）。"""
     cs = cell_set(d)
     return cs[0] if cs else f"expected_{n}"
 
@@ -925,7 +925,7 @@ def compare_h5ads(d, bucket, compare_runs):
 
     - 1試料のデータ：compare_runs は run ID 1つ（["<run>"]）。試料の名前は無し（[]）。
     - fastq_input.samples のあるデータ（GSE288441）：compare_runs は試料ごとに「<試料>=<run ID>」を全試料分。
-      h5ad は samples の順に並べる。組ごとに数える cells_pseudo10x（GSE98664）も同じ形（試料は <sample_id>_<group_id>、組の順）。
+      h5ad は samples の順に並べる。グループごとに数える cells_pseudo10x（GSE98664）も同じ形（試料は <sample_id>_<group_id>、グループの順）。
     """
     gid = d["geo_id"]
 
@@ -983,7 +983,7 @@ def fastq_annotated_input_inputs(d, bucket, registry, compare_runs):
     regex = mi.get("cell_id_regex")
     if regex is not None:
         if not (isinstance(regex, str) and "(?P<barcode>" in regex and "'" not in regex):
-            die(f"{gid}: main_input.cell_id_regex は名前付きの組 (?P<barcode>...) を含み、' を含まない正規表現にしてください: {regex!r}")
+            die(f"{gid}: main_input.cell_id_regex は名前付きグループ (?P<barcode>...) を含み、' を含まない正規表現にしてください: {regex!r}")
         try:
             re.compile(regex)
         except re.error as e:
@@ -1031,7 +1031,7 @@ def fastq_annotated_input_inputs(d, bucket, registry, compare_runs):
 def main_dataset(d):
     """velocity_batch --main の対象：本番のデータの設定から、matrix を main_input の h5ad にしたもの（practice_b_dataset と同じ形）。
 
-    geo_id は main_input.name。matrix は s3://$S3_BUCKET/inputs/<name>/<matrix>。注釈CSV は使わない（obs にラベル、obsm に埋め込み）。
+    geo_id は main_input.name。matrix は s3://$S3_BUCKET/inputs/<name>/<matrix>。細胞型アノテーションの CSV は使わない（obs にラベル、obsm に埋め込み）。
     """
     gid = d["geo_id"]
     mi = main_input(d)
@@ -1064,7 +1064,7 @@ def practice_b_dataset(d):
     """velocity_batch --practice-b の対象：A のデータの設定から、matrix を B の h5ad に替えたもの。
 
     geo_id は practice_b_input.name（例：GSE132188_B）。matrix は s3://$S3_BUCKET/inputs/<name>/<matrix>（dataset_spec の規則）。
-    解析条件（analysis・expected_transitions）と label_column は A と同じ。注釈CSV は使わない（obs に clusters がある）。
+    解析条件（analysis・expected_transitions）と label_column は A と同じ。細胞型アノテーションの CSV は使わない（obs に clusters がある）。
     """
     gid = d["geo_id"]
     pb = practice_b(d)
@@ -1166,9 +1166,9 @@ def main():
     p.add_argument("--main", action="store_true",
                    help="velocity_batch だけで使う：main_input（本番の h5ad。selected_main: true のデータ）を対象にする")
     p.add_argument("--sample", help="sra_to_fastq・fastq_counts・fastq_compare で使う：fastq_input.samples のある"
-                                    "データ（GSE288441）の試料か、組ごとに数えるデータ（GSE98664）の <sample_id>_<group_id>。"
+                                    "データ（GSE288441）の試料か、グループごとに数えるデータ（GSE98664）の <sample_id>_<group_id>。"
                                     "sra_to_fastq では省くと全試料の run")
-    p.add_argument("--read-lengths", help="sra_to_fastq だけで使う：run により読みの長さが違うとき、その長さの run だけ"
+    p.add_argument("--read-lengths", help="sra_to_fastq だけで使う：run によりリードの長さが違うとき、その長さの run だけ"
                                           "（例：66,19）")
     p.add_argument("--out", required=True, type=Path, help="出力する JSON（local/ の下に置く）")
     a = p.parse_args()
@@ -1241,7 +1241,7 @@ def main():
             name = "・".join(inputs["run_accessions"])
         elif a.workflow == "sra_cells_to_fastq":
             inputs = sra_cells_to_fastq_inputs(d, bucket, registry)
-            name = f"{inputs['sample_id']}（{len(inputs['cell_ids'])} 細胞・組 {len(inputs['group_ids'])}）"
+            name = f"{inputs['sample_id']}（{len(inputs['cell_ids'])} 細胞・グループ {len(inputs['group_ids'])}）"
         elif a.workflow == "seurat_labels":
             inputs = seurat_labels_inputs(d, bucket, registry)
             name = inputs["prefix"]
@@ -1304,7 +1304,7 @@ def main():
             die("velocyto_repro は1件だけ指定してください（--geo-id）")
         s = specs[0]
         if len(s["annotation"]) != 1:
-            die(f"{s['geo_id']}: velocyto_repro には注釈CSV が必要です")
+            die(f"{s['geo_id']}: velocyto_repro には細胞型アノテーションの CSV が必要です")
         inputs = {
             "geo_id": s["geo_id"],
             "analysis_config": s["analysis_config"],

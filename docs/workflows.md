@@ -235,7 +235,7 @@ SRA 形式のファイルを AWS の公開データから東京の S3 に写し�
 1試料につき1回（版2。1試料の複数の run〔レーン〕を scatter で1つずつ処理する）。対象は `config/datasets.yaml` の `fastq_input` があるデータ
 （練習 B の GSE132188 の SRR9201794、本番の GSE146736 の SRR11281996〜SRR11281999）。
 `fastq_input` は1 run の形（`sra_file`・`expected_spots`・`r1_file`・`r2_file`）か、複数の run の形（`sample_id` と `runs`）で書く。
-spot の中の読みの並びは `read_lengths`、R1・R2 が何本目かは `r1_read`・`r2_read`（省略時は 1・2）。
+spot の中のリードの並びは `read_lengths`、R1・R2 が何本目かは `r1_read`・`r2_read`（省略時は 1・2）。
 版3から、タスクの vCPU を run の spot 数で変える（5 千万未満 4 vCPU・8 GiB、2 億未満 8 vCPU・16 GiB、それ以上 16 vCPU・32 GiB。
 入力 `small_max_spots`・`medium_max_spots`・`cpu_small`・`cpu_medium`・`cpu_large` で変えられる）。`scripts/start_run.sh` の資源の表示は
 式を読まないので、タスクの既定（16 vCPU・32 GiB）になる。テスト `tests/test_sra_to_fastq_synthetic.py` の `TestCpuBySpots` で式を miniwdl で評価する。
@@ -262,35 +262,35 @@ python3 scripts/collect_run.py <run ID>
 ```
 
 - 処理（1タスク `fasterq_dump`。16 vCPU・32 GiB〔omics.c.4xlarge〕・打ち切り 10 時間）
-  1. SRA の spot 数（`vdb-dump --info`）と先頭の spot の読みの長さを、期待値（`fastq_input` の `expected_spots`・`read_lengths`）と比べる。違えば止める。
-  2. `fasterq-dump --split-files --include-technical`（一時ファイルは作業ディレクトリの下）。出力の数が読みの本数と違えば止める。
-     R1・R2 以外の読み（GSE146736 の I1）は大きさを記録して消す。
+  1. SRA の spot 数（`vdb-dump --info`）と先頭の spot のリードの長さを、期待値（`fastq_input` の `expected_spots`・`read_lengths`）と比べる。違えば止める。
+  2. `fasterq-dump --split-files --include-technical`（一時ファイルは作業ディレクトリの下）。出力の数がリードの本数と違えば止める。
+     R1・R2 以外のリード（GSE146736 の I1）は大きさを記録して消す。
   3. pigz で圧縮（R2 から。圧縮した後に展開したものを消す）。
-  4. 圧縮したものを読み直して、読みの数・塩基数・長さごとの数と sha256 を集計する。R1・R2・spot 数の読みの数が違えば止める（長さの違いは記録だけ）。
+  4. 圧縮したものを読み直して、リードの数・塩基数・長さごとの数と sha256 を集計する。R1・R2・spot 数のリードの数が違えば止める（長さの違いは記録だけ）。
 - 出力（run ごと）：`<SRR>_<r1_read>.fastq.gz`（R1：バーコード＋UMI）、`<SRR>_<r2_read>.fastq.gz`（R2：cDNA）、`<SRR>.read_stats.tsv`
-  （集計。各段階の秒数と作業ディレクトリの使用量の最大も入る）。GSE132188 は `_1`・`_2`、GSE146736 は `_2`・`_3`（fasterq-dump の読みの番号のまま）。
-- 読みの構成は、SRR9201794 の先頭 5,000 spot で確かめた（2026-11-19。`vdb-dump -R 1-3 -C READ_TYPE,READ_LEN` と `fastq-dump -X 5000 --split-files`）：
+  （集計。各段階の秒数と作業ディレクトリの使用量の最大も入る）。GSE132188 は `_1`・`_2`、GSE146736 は `_2`・`_3`（fasterq-dump のリードの番号のまま）。
+- リードの構成は、SRR9201794 の先頭 5,000 spot で確かめた（2026-11-19。`vdb-dump -R 1-3 -C READ_TYPE,READ_LEN` と `fastq-dump -X 5000 --split-files`）：
   R1 26 bp・R2 151 bp、READ_TYPE は2本とも BIOLOGICAL（`--skip-technical` を付けても同じ出力）。`--include-technical` は念のため付けている。
 - テスト：`tests/test_make_run_inputs.py`（scvelo イメージで `python -m unittest tests.test_make_run_inputs`）。
-- GSE146736 の読みの構成は、4 run の先頭 5,000 spot で確かめた（2026-11-21）：I1 8 bp・R1 26 bp が technical、R2 58 bp が biological。
+- GSE146736 のリードの構成は、4 run の先頭 5,000 spot で確かめた（2026-11-21）：I1 8 bp・R1 26 bp が technical、R2 58 bp が biological。
   ENA の FASTQ には R2 しか無いので、SRA から `--include-technical` で取る。
 - テスト（合成の SRA）：`python3 -I tests/test_sra_to_fastq_synthetic.py -v`（Mac で。fastq イメージの latf-load・kar で 2,000 spot の SRA を作り、
-  WDL のコマンドをそのまま、ネットワーク無し・200 文字を超える作業ディレクトリで通す。GSE146736 と同じ3本の読み〔I1・R1 が technical〕の SRA も
+  WDL のコマンドをそのまま、ネットワーク無し・200 文字を超える作業ディレクトリで通す。GSE146736 と同じ3本のリード〔I1・R1 が technical〕の SRA も
   fastq-load で作って通す。数十秒）。
 
 ## 1細胞 = 1 run の SRA → 10x の形の FASTQ（sra_cells_to_fastq、HealthOmics。本番 GSE98664）
 
-Smart-seq 型（RamDA-seq の GSE98664。1細胞 = 1 run、片側の読み、UMI 無し、鎖の区別無し）は、STAR 2.7.11b の SmartSeq モード
+Smart-seq 型（RamDA-seq の GSE98664。1細胞 = 1 run、片側のリード、UMI 無し、鎖の区別無し）は、STAR 2.7.11b の SmartSeq モード
 （`--soloType SmartSeq`）では Velocyto を数えられない（docs/architecture.md 12節の20）。そこで、細胞ごとの仮の細胞バーコード（16 塩基）と
-読みごとに違う仮の UMI（12 塩基）を R1 として作り、10x と同じ形で fastq_counts（版6、`solo_strand: Unstranded`）に渡す（案 A）。
-UMI が読みごとに違うので、重複は除かれず読みの数を数える（PCR の重複も数える）。10x（鎖を区別し、UMI で分子を数える）とはこの2点が違う。
+リードごとに違う仮の UMI（12 塩基）を R1 として作り、10x と同じ形で fastq_counts（版6、`solo_strand: Unstranded`）に渡す（案 A）。
+UMI がリードごとに違うので、重複は除かれずリードの数を数える（PCR の重複も数える）。10x（鎖を区別し、UMI で分子を数える）とはこの2点が違う。
 UMI の重複除きは必ず `Exact`・絞り込みは `-`（fastq_counts 版7。chemistries.yaml の pseudo10x_smartseq_unstranded）。STAR の既定の `1MM_All` では
-1塩基違いの仮の UMI がまとめられて読みの数より少なくなる。5時点まとめて1回の STARsolo では集計が6時間を超えても終わらなかったので、
+1塩基違いの仮の UMI がまとめられてリードの数より少なくなる。5時点まとめて1回の STARsolo では集計が6時間を超えても終わらなかったので、
 fastq_counts・fastq_compare は時点ごとに5つの run を並べて流す（`fastq_input.count_by_group: true`、`--sample GSE98664_TC_<時点>`。
 docs/architecture.md 12節の21）。
 
 ```sh
-# 0. 細胞の表（config/cells/GSE98664_TC.cells.tsv、421 細胞）・許可リスト・注釈 CSV（local/inputs/GSE98664/）を作る
+# 0. 細胞の表（config/cells/GSE98664_TC.cells.tsv、421 細胞）・ホワイトリスト（許可リスト）・細胞型アノテーションの CSV（local/inputs/GSE98664/）を作る
 python3 -I scripts/gse98664_cells.py docs/reports/GSE98664/GSE98664_timecourse_runs.tsv local/inputs/GSE98664
 # 1. SRA のコピー（421 run、約 47 GB）。照合した大きさと CRC64NVME を TSV に足す（8 本に分けて並行に流してよい）
 awk -F '\t' 'NR > 1 { print $4 }' config/cells/GSE98664_TC.cells.tsv > local/inputs/GSE98664/runs421.txt
@@ -309,7 +309,7 @@ docker run --rm --platform linux/amd64 --env-file config/aws.env \
 scripts/start_run.sh sra_cells_to_fastq local/run_inputs/sra_cells_to_fastq-GSE98664.json --cache --cache-behavior CACHE_ON_FAILURE --label GSE98664
 # 4. 出力の R1・R2 を s3://$S3_BUCKET/raw/fastq/GSE98664_TC/ に写し、datasets.yaml の files（mode: fastq）に sha256・size・CRC64NVME を書く。
 #    その後は fastq_counts → fastq_compare（時点ごと）→ fastq_annotated_input（5時点をまとめる）→ velocity_batch --main
-#    時点ごとの許可リスト（GSE98664_TC_<時点>.barcodes.tsv）と試料・バーコード → 細胞 ID の表（GSE98664_TC.cell_id_map.tsv）は、
+#    時点ごとのホワイトリスト（GSE98664_TC_<時点>.barcodes.tsv）と試料・バーコード → 細胞 ID の表（GSE98664_TC.cell_id_map.tsv）は、
 #    手順 0 で作ったものを s3://$S3_BUCKET/inputs/GSE98664/ に置き、datasets.yaml の files に sha256・size を書く
 for g in 00h 12h 24h 48h 72h; do
   docker run --rm --platform linux/amd64 --env-file config/aws.env \
@@ -321,23 +321,23 @@ done
 #    --fastq-compare-run GSE98664_TC_<時点>=<run ID> を5時点分
 ```
 
-- 処理（組〔時点〕ごとに1タスク `cells_to_pseudo10x`。16 vCPU・32 GiB〔omics.c.4xlarge〕・打ち切り 6 時間。細胞を 8 個ずつ並行に）
+- 処理（グループ〔時点〕ごとに1タスク `cells_to_pseudo10x`。16 vCPU・32 GiB〔omics.c.4xlarge〕・打ち切り 6 時間。細胞を 8 個ずつ並行に）
   1. 細胞ごとに、SRA の spot 数を期待値（ENA の read_count）と比べ、`fasterq-dump --split-files` で片側の FASTQ にする（出力が1つでなければ止める）。
-  2. 仮の R1（バーコード ＋ UMI〔細胞の中の読みの番号を 4 進の 12 桁。同じ塩基だけになる番号は飛ばす〕、品質は全て I）と R2（元の読み）を作り、
-     読みの数が spot 数と違えば止める。
-  3. 細胞の順に gz をつなげ、読み直して読みの数を確かめる（sha256 も取る）。
-- 出力（組ごと）：`<sample_id>_<組>_R1.fastq.gz`・`_R2.fastq.gz`、`<sample_id>_<組>.cells.tsv`（細胞ごとの読みの数など）、`.group_stats.tsv`。
+  2. 仮の R1（バーコード ＋ UMI〔細胞の中のリードの番号を 4 進の 12 桁。同じ塩基だけになる番号は飛ばす〕、品質は全て I）と R2（元のリード）を作り、
+     リードの数が spot 数と違えば止める。
+  3. 細胞の順に gz をつなげ、読み直してリードの数を確かめる（sha256 も取る）。
+- 出力（グループごと）：`<sample_id>_<グループ>_R1.fastq.gz`・`_R2.fastq.gz`、`<sample_id>_<グループ>.cells.tsv`（細胞ごとのリードの数など）、`.group_stats.tsv`。
 - テスト（合成の SRA）：`python3 -I tests/test_sra_cells_to_fastq_synthetic.py -v`（Mac で。6 細胞の片側の SRA を作り、このタスクと
   fastq_counts の starsolo を通して、Gene・Velocyto の数が期待どおりであること、Forward では少なく数えられること、UMI の番号の飛ばしと桁あふれを確かめる）。
 
 ## B の FASTQ → spliced/unspliced（fastq_counts、HealthOmics）
 
 STARsolo（STAR 2.7.11b）で、Gene・GeneFull・Velocyto（spliced/unspliced/ambiguous）の行列を作る（docs/architecture.md 2.2節、8節の1）。
-1試料につき1回。入力は、`star_index` のインデックスの tar、許可リスト、`sra_to_fastq` の fastq.gz を S3 に写したもの。
+1試料につき1回。入力は、`star_index` のインデックスの tar、ホワイトリスト、`sra_to_fastq` の fastq.gz を S3 に写したもの。
 版3：R1・R2 は1試料の全レーンの並びで渡し、STAR の `--readFilesIn` にカンマ区切りで渡す（GSE146736 は4レーン）。出力の名前の先頭は試料の名前
 （`fastq_input.sample_id`。1 run の形では `sra_file`）。
 
-- 許可リスト（10x v2 の `737K-august-2016.txt`、10x v3 の `3M-february-2018_TRU.txt`）は 10x の使用許諾により再配布できない。
+- ホワイトリスト（10x v2 の `737K-august-2016.txt`、10x v3 の `3M-february-2018_TRU.txt`）は 10x の使用許諾により再配布できない。
   各自で Cell Ranger を取得して取り出し（v3 は gzip を展開する）、`config/references.yaml` の `10x_v2_whitelist`・`10x_v3_whitelist` の
   `s3_key` に置く（sha256 を照合する）。どちらを使うかは `config/chemistries.yaml`（GSE146736 は v3 の R1 を 26 bp に切った `10x_v3_r1_26`）。
 - FASTQ は `sra_to_fastq` の run の出力から `s3://$S3_BUCKET/raw/fastq/<SRR>/` に S3→S3 で写し、大きさ・sha256（run の集計）・
@@ -361,12 +361,12 @@ python3 scripts/collect_run.py <run ID>
 
 - 処理
   1. `starsolo`（16 vCPU・64 GiB〔omics.m.4xlarge〕・打ち切り 12 時間。版2。版1は 128 GiB。版4からメモリは入力 `starsolo_memory` で変えられ、小さいゲノムは `config/references.yaml` の `star_index.starsolo_memory` で 32 GiB〔omics.c.4xlarge〕にする）：インデックスの tar を作業ディレクトリに展開 →
-     `STAR --soloType CB_UMI_Simple --soloCBstart 1 --soloCBlen 16 --soloUMIstart 17 --soloUMIlen 10 --soloCBwhitelist <許可リスト>
+     `STAR --soloType CB_UMI_Simple --soloCBstart 1 --soloCBlen 16 --soloUMIstart 17 --soloUMIlen 10 --soloCBwhitelist <ホワイトリスト>
      --soloFeatures Gene GeneFull Velocyto --soloCellFilter CellRanger2.2 3000 0.99 10 --outSAMtype None --readFilesCommand zcat`
-     （読みは R2 を先、R1 を後。UMI の重複除去・バーコードの照合などは STAR の既定）→ 展開したインデックスを消す → Solo.out を tar.gz に。
+     （リードは R2 を先、R1 を後。UMI の重複除去・バーコードの照合などは STAR の既定）→ 展開したインデックスを消す → Solo.out を tar.gz に。
      バーコード・UMI の位置は `config/chemistries.yaml`（`fastq_input.chemistry`）から渡す。
      版5から、バーコードの照合（`--soloCBmatchWLtype`）と UMI の重複の除き方（`--soloUMIdedup`）も渡せる（既定は STAR の既定。
-     MARS-seq の `mars_seq_reformatted` は著者に合わせて `1MM`・`Exact`、許可リストは試料ごと〔`fastq_input.samples[].cb_whitelist`〕）。
+     MARS-seq の `mars_seq_reformatted` は著者に合わせて `1MM`・`Exact`、ホワイトリストは試料ごと〔`fastq_input.samples[].cb_whitelist`〕）。
   2. `cell_filter`（2 vCPU・4 GiB・1 時間。版3までは 16 GiB）：Gene の raw の行列から `STAR --runMode soloCellFiltering` で
      `CellRanger2.2 <expected_cells> 0.99 10` の判定をやり直す（`fastq_input.expected_cells`。GSE132188 は 10,000）。
 - 出力：`<SRR>.Solo.out.tar.gz`（Gene・GeneFull・Velocyto の raw と filtered）、`<SRR>.Log.final.out`、
@@ -375,13 +375,13 @@ python3 scripts/collect_run.py <run ID>
 - 注意：STAR 2.7.11b の `soloCellFiltering` は、raw の行列の最後の列（`barcodes.tsv` の最後の行）のバーコードを判定から落とす
   （合成データで確認。STARsolo の本体の判定〔filtered〕は落とさない）。`cell_filter_stats.tsv` の `last_raw_barcode_umis` で影響を確かめる。
 - 1データに試料が複数あるとき（`fastq_input.samples`。GSE288441 の MARS-seq の pool）は、`--sample <sample_id>` で1つ選ぶ
-  （sra_to_fastq・fastq_counts・fastq_compare）。run により読みの長さが違うとき（run の `read_lengths`）は、sra_to_fastq を
+  （sra_to_fastq・fastq_counts・fastq_compare）。run によりリードの長さが違うとき（run の `read_lengths`）は、sra_to_fastq を
   `--read-lengths 66,19` のように長さごとに作る（`--sample` を省くと全試料の run）。GSE288441 の準備は docs/reports/GSE288441/summary.md。
 - テスト：`tests/test_make_run_inputs.py`（scvelo イメージで `python -m unittest tests.test_make_run_inputs`）。
 - テスト（合成データ）：`python3 -I tests/test_fastq_counts_synthetic.py -v`（Mac で。合成ゲノム〔28 kb・3 遺伝子〕のインデックスを
-  star_index のコマンドで作り、合成の許可リストの一部のバーコードを持つ読みで、starsolo・cell_filter の WDL のコマンドをそのまま、
-  ネットワーク無し・200 文字を超える作業ディレクトリで通す。Gene・GeneFull・Velocyto の数を、合成した読みの種類と突き合わせる。数秒）。
-  MARS-seq の形（CB 11・UMI 8、`1MM`・`Exact`。UMI が1塩基違いの読みを別の分子と数えること）も同じ確認をする。
+  star_index のコマンドで作り、合成のホワイトリストの一部のバーコードを持つリードで、starsolo・cell_filter の WDL のコマンドをそのまま、
+  ネットワーク無し・200 文字を超える作業ディレクトリで通す。Gene・GeneFull・Velocyto の数を、合成したリードの種類と突き合わせる。数秒）。
+  MARS-seq の形（CB 11・UMI 8、`1MM`・`Exact`。UMI が1塩基違いのリードを別の分子と数えること）も同じ確認をする。
 
 ## B の STARsolo の出力 → h5ad と公開 h5ad との突き合わせ（fastq_compare、HealthOmics）
 
@@ -413,18 +413,18 @@ python3 scripts/collect_run.py <run ID>
 
 - 処理
   1. `to_anndata`（2 vCPU・8 GiB・1 時間。版5。版2〜4は 16 GiB、版1は 4 vCPU・32 GiB）：tar.gz から Gene の raw と Velocyto の raw（と filtered のバーコード）を取り出し、
-     細胞の組ごとに h5ad を作る。X = Gene の raw の行列、layers = Velocyto の spliced・unspliced・ambiguous（どちらも raw から同じ方法で切り出す。float32）。
-     組は `expected_3000`（STARsolo の filtered。`CellRanger2.2 3000 0.99 10`）と `expected_<expected_cells>`（cell_filter の判定）。
+     細胞セットごとに h5ad を作る。X = Gene の raw の行列、layers = Velocyto の spliced・unspliced・ambiguous（どちらも raw から同じ方法で切り出す。float32）。
+     細胞セットは `expected_3000`（STARsolo の filtered。`CellRanger2.2 3000 0.99 10`）と `expected_<expected_cells>`（cell_filter の判定）。
      細胞名（obs_names）はバーコードの先頭16文字、遺伝子（var_names）は遺伝子 ID、遺伝子名は var の `gene_symbols`。
-  2. `qc`（2 vCPU・4 GiB・30 分。版4までは 8 GiB）：公開 h5ad の細胞が各組の判定に入った数、raw で Gene の UMI が1以上の数、
-     spliced・unspliced・ambiguous の合計と割合（raw の全バーコード、各組、公開の細胞）、STAR の Log.final.out と Summary.csv の値。
+  2. `qc`（2 vCPU・4 GiB・30 分。版4までは 8 GiB）：公開 h5ad の細胞が各細胞セットの判定に入った数、raw で Gene の UMI が1以上の数、
+     spliced・unspliced・ambiguous の合計と割合（raw の全バーコード、各細胞セット、公開の細胞）、STAR の Log.final.out と Summary.csv の値。
   3. `compare_published`（2 vCPU・16 GiB・30 分）：細胞の重なり（16文字のバーコード）、遺伝子の重なり（遺伝子 ID）、
      unspliced の割合（u / (s + u)。全体と細胞ごとの中央値）、細胞ごと・遺伝子ごとの spliced・unspliced の合計の相関（Pearson・Spearman。参考に log1p の Pearson）、散布図。
      公開 h5ad には遺伝子 ID が無いので、GTF を gene_biotypes で絞った遺伝子の並び（GTF に現れる順）で遺伝子名を `var_names_make_unique` と同じ方法で一意にし、
      公開 h5ad の名前と照らして ID を付ける。
-- 出力：`<SRR>.starsolo.<組>.h5ad`（2つ。S3 に置いたまま）、`<SRR>.raw_barcodes.tsv.gz`、`<SRR>.to_anndata.json`、`<SRR>.qc.json`、
-  `<SRR>.compare.json`（指標）、`<SRR>.compare.tsv`（比較の表）、`<SRR>.compare.genes_only.tsv`、組ごとの散布図と unspliced の割合の図（PNG）、
-  組ごとの細胞ごと・遺伝子ごとの合計の表（tsv.gz）。報告書用の小さいものは `docs/reports/GSE132188/practiceB/` に取り込む。
+- 出力：`<SRR>.starsolo.<細胞セット>.h5ad`（2つ。S3 に置いたまま）、`<SRR>.raw_barcodes.tsv.gz`、`<SRR>.to_anndata.json`、`<SRR>.qc.json`、
+  `<SRR>.compare.json`（指標）、`<SRR>.compare.tsv`（比較の表）、`<SRR>.compare.genes_only.tsv`、細胞セットごとの散布図と unspliced の割合の図（PNG）、
+  細胞セットごとの細胞ごと・遺伝子ごとの合計の表（tsv.gz）。報告書用の小さいものは `docs/reports/GSE132188/practiceB/` に取り込む。
 - テスト：`tests/test_starsolo.py`、`tests/test_make_run_inputs.py`（scvelo イメージで `python -m unittest`）。
 - テスト（合成データ）：`python3 -I tests/test_fastq_compare_synthetic.py -v`（Mac で。fastq_counts の合成テストと同じデータで
   インデックス → starsolo → cell_filter を fastq イメージで流し、合成の公開 h5ad を作って、fastq_compare の3つのタスクの WDL のコマンドを
@@ -433,7 +433,7 @@ python3 scripts/collect_run.py <run ID>
 
 ## B の velocity：自分のカウントで A と同じ下流解析（fastq_velocity_input → velocity_batch、HealthOmics）
 
-練習 B（GSE132188）で、`fastq_compare` の h5ad（想定 `expected_cells` の組）から公開 h5ad と同じ細胞・遺伝子を取り出し、
+練習 B（GSE132188）で、`fastq_compare` の h5ad（想定 `expected_cells` の細胞セット）から公開 h5ad と同じ細胞・遺伝子を取り出し、
 公開 h5ad の `clusters`・`X_umap`・色を付けた入力を作って、A と同じ条件（`datasets.yaml` の `analysis`・`expected_transitions`）で
 `velocity_batch` を流す（docs/architecture.md 2.2節）。A（公開 h5ad）の結果と並べて比べる。
 
@@ -479,7 +479,7 @@ scripts/start_run.sh velocity_batch local/run_inputs/velocity_batch-GSE132188_B.
 
 本番のデータ（`config/datasets.yaml` の `selected_main: true`。今は GSE146736）には公開 h5ad が無いので、STARsolo の自分のカウントに、
 著者の解析のラベル・埋め込みを細胞のバーコードで付けて velocity の入力を作る（docs/architecture.md 2.3節、docs/survey/production_candidates.md 4.2節）。
-流れ：`seurat_labels`（rds → 注釈 CSV）、`copy_sra.sh` → `sra_to_fastq` → `fastq_counts` → `fastq_compare`（公開 h5ad 無し）
+流れ：`seurat_labels`（rds → 細胞型アノテーションの CSV）、`copy_sra.sh` → `sra_to_fastq` → `fastq_counts` → `fastq_compare`（公開 h5ad 無し）
 → `fastq_annotated_input` → S3 の `inputs/<name>/` → `velocity_batch --main`。
 
 ```sh
@@ -512,17 +512,17 @@ scripts/start_run.sh velocity_batch local/run_inputs/velocity_batch-GSE146736_Fe
   meta.data の全列・各 reduction の先頭2次元〔`umap_1`・`umap_2` など〕）、`<prefix>.idents.tsv`、`<prefix>.ident_by_sample.tsv`、
   `<prefix>.seurat_summary.txt`。
 - `fastq_annotated_input` の `annotated_input`（版3。2 vCPU・8 GiB・30 分。版1は 16 GiB。scvelo イメージ）：
-  - 注釈 CSV を `sample_filter`（「列=値」）で1試料に絞り、細胞 ID から `cell_id_regex`（名前付きの組 `barcode`）で16文字のバーコードを取り出して、
+  - 細胞型アノテーションの CSV を `sample_filter`（「列=値」）で1試料に絞り、細胞 ID から `cell_id_regex`（名前付きグループ `barcode`）で16文字のバーコードを取り出して、
     to_anndata の h5ad（細胞名はバーコードの先頭16文字）と対応づける。合わない ID・重複があれば止まる。
-  - STARsolo の組に無い細胞は除いて数を記録し、その割合が `max_missing_fraction`（既定 0.05）を超えたら止まる。
-  - 細胞の組は著者の細胞にする（docs/architecture.md 8節の13）。`fastq_input.cell_set` に著者の細胞のバーコードのファイル（files の mode: labels）を書くと、
+  - STARsolo の細胞セットに無い細胞は除いて数を記録し、その割合が `max_missing_fraction`（既定 0.05）を超えたら止まる。
+  - 細胞セットは著者の細胞にする（docs/architecture.md 8節の13）。`fastq_input.cell_set` に著者の細胞のバーコードのファイル（files の mode: labels）を書くと、
     `make_run_inputs.py fastq_compare` がそれを `refiltered_barcodes` に、`cell_set.label`（例：author_cells）を `cell_set_label` に渡し（fastq_compare 版4）、
-    `fastq_annotated_input` はその組の h5ad を読む。STARsolo の判定（CellRanger2.2）は参考で、GSE146736 では著者の細胞の 47% しか入らなかった。
+    `fastq_annotated_input` はその細胞セットの h5ad を読む。STARsolo の判定（CellRanger2.2）は参考で、GSE146736 では著者の細胞の 47% しか入らなかった。
   - X = STARsolo の spliced（練習 B と同じ）。layers = spliced・unspliced・ambiguous・gene。遺伝子は STARsolo の全遺伝子。
-    obs = 注釈 CSV の列（ラベルの列はカテゴリ）、obsm の `X_umap` = 埋め込みの2列。
+    obs = 細胞型アノテーションの CSV の列（ラベルの列はカテゴリ）、obsm の `X_umap` = 埋め込みの2列。
   - 試料を分けて STARsolo を流したデータ（`fastq_input.samples`。GSE288441 の pool ごとの3試料）は、試料ごとの h5ad（`starsolo_h5ads`・
     `starsolo_samples`）と、試料・バーコード → 細胞 ID の表（`main_input.cell_id_map`・`cell_id_map_column`）を渡す。試料ごとに細胞名を細胞 ID
-    （Well_ID）にしてから縦にまとめ、注釈 CSV の細胞 ID とそのまま対応づける（`cell_id_regex` は使わない）。pool の間で同じバーコードが別の細胞になる。
+    （Well_ID）にしてから縦にまとめ、細胞型アノテーションの CSV の細胞 ID とそのまま対応づける（`cell_id_regex` は使わない）。pool の間で同じバーコードが別の細胞になる。
     表に無いバーコードや、まとめた後の細胞 ID の重複があれば止まる。`make_run_inputs.py fastq_annotated_input` には
     `--fastq-compare-run <試料>=<run ID>` を全試料分渡す（例：`--fastq-compare-run SoxC_SB34=<ID> --fastq-compare-run SoxC_SB40=<ID> ...`）。
   - 著者の埋め込みが公開されていないデータ（GSE229578）は、`main_input.embedding_columns` を書かない（`analysis.embeddings` が全て
@@ -533,7 +533,7 @@ scripts/start_run.sh velocity_batch local/run_inputs/velocity_batch-GSE146736_Fe
   全クラスタで出す（`<name>.metrics.json` の models.dynamical.color_check。stochastic は latent time が無いので飛ばす）。
   GSE288441 では光変換の色（green = 印を付けた後に発現を始めた新しい細胞）で、負になるはず。
 - テスト（合成）：`tests/test_seurat_labels_synthetic.py`（seuratobject イメージ）、`tests/test_fastq_compare_synthetic.py`
-  （qc を公開 h5ad 無しで、annotated_input を Seurat の形の注釈 CSV で通し、その出力を velocity_downstream の prepare に通す。
+  （qc を公開 h5ad 無しで、annotated_input を Seurat の形の細胞型アノテーションの CSV で通し、その出力を velocity_downstream の prepare に通す。
   版3の複数の試料をまとめる経路も、同じ h5ad を2つの pool として渡して通す）、`tests/test_metrics.py`・`tests/test_pipeline.py`（color_check）、
   `tests/test_make_run_inputs.py` の `TestMainGse146736`。
 

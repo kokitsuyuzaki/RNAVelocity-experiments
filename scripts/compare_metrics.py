@@ -5,7 +5,7 @@
 
 比べるもの（stochastic・dynamical のそれぞれ）：
 - velocity 遺伝子の数（n_velocity_genes_used）と細胞の数
-- 埋め込みごと・組ごとの CBDir（score）と境界の細胞の数（n_boundary_cells）
+- 埋め込みごと・遷移ペアごとの CBDir（score）と境界の細胞の数（n_boundary_cells）
 - クラスタごとの ICVCoh（score）と、その単純な平均
 差の絶対値が --tol を超えたものに「違う」と印を付け、最後に件数を出す。違いが1つでもあれば終了コード 1。
 """

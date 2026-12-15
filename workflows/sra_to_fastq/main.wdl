@@ -2,22 +2,22 @@ version 1.1
 
 # B・本番：SRA 形式のファイルを FASTQ（gz）にする（docs/architecture.md 1節・2節）。1試料の run（SRR）を scatter で1つずつ処理する。
 # 入力の SRA は、run の外で scripts/copy_sra.sh が東京の S3 に写したもの（run はインターネットに出られない。8節の10）。
-# 1つのタスク（fasterq_dump）で、spot 数の確認 → fasterq-dump → pigz で圧縮 → 圧縮したものを読み直して読みの数と長さを集計。
+# 1つのタスク（fasterq_dump）で、spot 数の確認 → fasterq-dump → pigz で圧縮 → 圧縮したものを読み直してリードの数と長さを集計。
 #   展開した FASTQ（SRR9201794 で約 270 GB の見込み）をタスクの間で受け渡さないため、1つのタスクにまとめた。
-# 10x Chromium 3'（R1 = 細胞バーコード＋UMI、R2 = cDNA）を前提にする。SRA の spot の中の読みの並び（read_lengths）と、
-#   そのうちどれが R1・R2 か（r1_read・r2_read。1 始まり）を入力で受け取る。R1・R2 以外の読み（I1 など）は圧縮せずに消す。
-#   - GSE132188（SRR9201794）：読みは2本（26 + 151）。r1_read = 1、r2_read = 2（版1と同じ）
-#   - GSE146736：読みは3本（I1 8 + R1 26 + R2 58。I1・R1 は technical）。r1_read = 2、r2_read = 3
-#   出力のファイル名は fasterq-dump の読みの番号のまま（<run>_<r1_read>.fastq.gz・<run>_<r2_read>.fastq.gz）。
+# 10x Chromium 3'（R1 = 細胞バーコード＋UMI、R2 = cDNA）を前提にする。SRA の spot の中のリードの並び（read_lengths）と、
+#   そのうちどれが R1・R2 か（r1_read・r2_read。1 始まり）を入力で受け取る。R1・R2 以外のリード（I1 など）は圧縮せずに消す。
+#   - GSE132188（SRR9201794）：リードは2本（26 + 151）。r1_read = 1、r2_read = 2（版1と同じ）
+#   - GSE146736：リードは3本（I1 8 + R1 26 + R2 58。I1・R1 は technical）。r1_read = 2、r2_read = 3
+#   出力のファイル名は fasterq-dump のリードの番号のまま（<run>_<r1_read>.fastq.gz・<run>_<r2_read>.fastq.gz）。
 # fasterq-dump の指定（2026-11-19 で SRR9201794 の先頭 5,000 spot を vdb-dump・fastq-dump で確かめた）
-#   - --split-files：読みごとに別のファイルに。長さ0の読みで読みの対応がずれないことは、集計で R1・R2・spot 数の一致を確かめ、違えば止める。
-#   - --include-technical：technical と登録された読み（GSE146736 の I1・R1）も出す。無いとバーコードの読みが消える。
+#   - --split-files：リードごとに別のファイルに。長さ0のリードでリードの対応がずれないことは、集計で R1・R2・spot 数の一致を確かめ、違えば止める。
+#   - --include-technical：technical と登録されたリード（GSE146736 の I1・R1）も出す。無いとバーコードのリードが消える。
 #   - -t（一時ファイル）：作業ディレクトリの下の fasterq_tmp。ソケットは使わないので、パスの長さの上限（AF_UNIX の 107 文字）は関係しない
 #     （tests/test_sra_to_fastq_synthetic.py で、200 文字を超える作業ディレクトリで通ることを確かめる）。
 #   - --size-check off：DYNAMIC ストレージは使った分だけ増えるので、開始時の空き容量で止めない（df は記録する）。
 # コンテナ（fastq イメージ）の URI は入力で受け取る。ECR の URI はコミットしない。
 # 資源（2026-11-19）：16 vCPU・32 GiB（omics.c.4xlarge）・打ち切り 10 時間（run ごと）。
-# 版2（2026-11-21）：1試料の複数の run（レーン）を受け取る形（Array と scatter）にし、読みの並びを入力にした。
+# 版2（2026-11-21）：1試料の複数の run（レーン）を受け取る形（Array と scatter）にし、リードの並びを入力にした。
 # 版3（2026-11-25）：タスクの vCPU を run の spot 数（expected_spots）で変える。GSE288441 の小さい run（0.3〜3 千万 spot）でも
 #   16 vCPU のインスタンスを1つずつ使い、費用の 76% を占めた（メモリの最大は 3.3 GiB）。
 #   spot 数 < small_max_spots（既定 5 千万）→ cpu_small（既定 4）、< medium_max_spots（既定 2 億）→ cpu_medium（既定 8）、それ以上 → cpu_large（既定 16）。
@@ -44,9 +44,9 @@ workflow sra_to_fastq {
     run_accessions: "SRA の run（例：[\"SRR9201794\"]）。1試料の全レーン。出力のファイル名の先頭に付ける"
     sras: "SRA 形式のファイル（run_accessions と同じ順。scripts/copy_sra.sh が s3://<S3_BUCKET>/raw/sra/<SRR>/<SRR> に写したもの）"
     expected_spots: "run ごとの spot 数の期待値（ENA の read_count。run_accessions と同じ順）。SRA の spot 数と違えば、fasterq-dump の前に止める"
-    read_lengths: "spot の中の読みの長さ（SRA の並び。例：10x v2 は [26, 151]、I1 を含む GSE146736 は [8, 26, 58]）。先頭の spot で違えば止め、全体の集計では記録だけする"
-    r1_read: "R1（細胞バーコード＋UMI）が何本目の読みか（1 始まり）"
-    r2_read: "R2（cDNA）が何本目の読みか（1 始まり）"
+    read_lengths: "spot の中のリードの長さ（SRA の並び。例：10x v2 は [26, 151]、I1 を含む GSE146736 は [8, 26, 58]）。先頭の spot で違えば止め、全体の集計では記録だけする"
+    r1_read: "R1（細胞バーコード＋UMI）が何本目のリードか（1 始まり）"
+    r2_read: "R2（cDNA）が何本目のリードか（1 始まり）"
     container_fastq: "fastq イメージの URI（ECR、タグ付き）"
     small_max_spots: "spot 数がこれ未満の run は cpu_small の vCPU（版3）"
     medium_max_spots: "spot 数がこれ未満の run は cpu_medium の vCPU。それ以上は cpu_large（版3）"
@@ -55,7 +55,7 @@ workflow sra_to_fastq {
     cpu_large: "大きい run の vCPU"
   }
 
-  # 読みの長さを文字列の並びにする（コマンドの中で「8,26,58」の形に並べるため。sep() は文字列の並びを取る）
+  # リードの長さを文字列の並びにする（コマンドの中で「8,26,58」の形に並べるため。sep() は文字列の並びを取る）
   scatter (n in read_lengths) {
     String read_length_text = "~{n}"
   }
@@ -87,9 +87,9 @@ workflow sra_to_fastq {
 }
 
 # 出力：<run_accession>_<r1_read>.fastq.gz（R1）、<run_accession>_<r2_read>.fastq.gz（R2）、<run_accession>.read_stats.tsv（集計）。
-# 集計（key と value の2列）：spot 数（SRA と期待値）、R1・R2 の読みの数・塩基数・最短・最長・長さごとの数、
+# 集計（key と value の2列）：spot 数（SRA と期待値）、R1・R2 のリードの数・塩基数・最短・最長・長さごとの数、
 #   期待した長さと一致したか、gz の大きさと sha256、各段階の秒数、作業ディレクトリの使用量の最大（30 秒ごとに du で測る）。
-# 読みの数が R1・R2・spot 数で一致しなければ、集計をログに出してから止める（STARsolo は R1・R2 の対応を前提にするため）。
+# リードの数が R1・R2・spot 数で一致しなければ、集計をログに出してから止める（STARsolo は R1・R2 の対応を前提にするため）。
 task fasterq_dump {
   input {
     String run_accession
@@ -143,16 +143,16 @@ task fasterq_dump {
     monitor_pid=$!
     trap 'kill "$monitor_pid" 2>/dev/null || true' EXIT
 
-    # 1. spot 数と先頭の spot の読みの長さを確かめる（違えば、時間のかかる fasterq-dump の前に止める）
+    # 1. spot 数と先頭の spot のリードの長さを確かめる（違えば、時間のかかる fasterq-dump の前に止める）
     n_spots_sra=$(vdb-dump --info "$sra_path" | awk -F ':' '$1 ~ /^SEQ[[:space:]]*$/ { gsub(/[^0-9]/, "", $2); print $2 }')
     first_len=$(vdb-dump -R 1 -C READ_LEN "$sra_path" | awk -F ':' '/READ_LEN/ { gsub(/[[:space:]]/, "", $2); print $2 }')
-    echo "SRA の spot 数: ${n_spots_sra:-不明}（期待値 ~{expected_spots}）、先頭の spot の読みの長さ: ${first_len:-不明}"
+    echo "SRA の spot 数: ${n_spots_sra:-不明}（期待値 ~{expected_spots}）、先頭の spot のリードの長さ: ${first_len:-不明}"
     if [ "${n_spots_sra:-}" != "~{expected_spots}" ]; then
       echo "エラー: SRA の spot 数（${n_spots_sra:-不明}）が期待値（~{expected_spots}）と違います" >&2
       exit 1
     fi
     if [ "${first_len:-}" != "~{sep(",", read_lengths)}" ]; then
-      echo "エラー: 先頭の spot の読みの長さ（${first_len:-不明}）が期待（~{sep(",", read_lengths)}）と違います" >&2
+      echo "エラー: 先頭の spot のリードの長さ（${first_len:-不明}）が期待（~{sep(",", read_lengths)}）と違います" >&2
       exit 1
     fi
 
@@ -165,16 +165,16 @@ task fasterq_dump {
     ls -l fq
     du -sb fq fasterq_tmp || true
     rm -rf fasterq_tmp || echo "警告: fasterq_tmp を消せませんでした" >&2
-    # 出力は読みの本数（~{n_reads}）と同じ数のファイルのはず（対にならない読みのファイルなどがあれば止める）
+    # 出力はリードの本数（~{n_reads}）と同じ数のファイルのはず（対にならないリードのファイルなどがあれば止める）
     found=$(cd fq && ls | LC_ALL=C sort | tr '\n' ' ')
     expected_files=$(for i in $(seq 1 ~{n_reads}); do echo "${acc}_${i}.fastq"; done | LC_ALL=C sort | tr '\n' ' ')
     if [ "$found" != "$expected_files" ]; then
-      echo "エラー: fasterq-dump の出力が読みの本数（~{n_reads}）と合いません: ${found}（期待: ${expected_files}）" >&2
+      echo "エラー: fasterq-dump の出力がリードの本数（~{n_reads}）と合いません: ${found}（期待: ${expected_files}）" >&2
       exit 1
     fi
     fq_bytes_1=$(stat -c %s "fq/${acc}_${r1i}.fastq")
     fq_bytes_2=$(stat -c %s "fq/${acc}_${r2i}.fastq")
-    # R1・R2 以外の読み（I1 など）は使わないので、大きさだけ記録して消す
+    # R1・R2 以外のリード（I1 など）は使わないので、大きさだけ記録して消す
     other_reads=""
     for i in $(seq 1 ~{n_reads}); do
       if [ "$i" != "$r1i" ] && [ "$i" != "$r2i" ]; then
@@ -247,7 +247,7 @@ task fasterq_dump {
     cat "$stats"
     rm -rf fq stats_r1.tsv stats_r2.tsv sha256_r1.txt sha256_r2.txt peak_work_bytes.txt home || true
     if [ "$reads_ok" != yes ]; then
-      echo "エラー: 読みの数が R1（${r1_reads}）・R2（${r2_reads}）・spot 数（${n_spots_sra}）で一致しません" >&2
+      echo "エラー: リードの数が R1（${r1_reads}）・R2（${r2_reads}）・spot 数（${n_spots_sra}）で一致しません" >&2
       exit 1
     fi
   >>>

@@ -1,7 +1,7 @@
-"""GSE122662（マウス線維芽細胞の初期化、Schiebinger 2019）の注釈 CSV・試料とバーコード → 細胞 ID の表・著者の細胞のバーコードを、
+"""GSE122662（マウス線維芽細胞の初期化、Schiebinger 2019）の細胞型アノテーションの CSV・試料とバーコード → 細胞 ID の表・著者の細胞のバーコードを、
 Waddington-OT（wot）のチュートリアルの公開データ（data.zip の中の小さいファイル）から作る。
 
-対象は、選んだライブラリ（既定：serum の D14・D16.5・D18 の C1・C2）の、wot の細胞（著者の細胞の組。cell_days.txt にある細胞）。
+対象は、選んだライブラリ（既定：serum の D14・D16.5・D18 の C1・C2）の、wot の細胞（著者の細胞セット。cell_days.txt にある細胞）。
 
 入力（https://broadinstitute.github.io/wot/tutorial/ の「Download tutorial input data」の data.zip から取り出したもの。
 docs/reports/GSE122662/summary.md 4節）
@@ -16,7 +16,7 @@ docs/reports/GSE122662/summary.md 4節）
   - 大きい集合に2つ以上属す細胞：Multiple。どれにも属さない細胞：MET に属せば MET、属さなければ Unassigned。
   - 細かい集合に属すのに、その大きい集合（神経は Neural、栄養膜は Trophoblast）に属さない細胞があれば止める。
 出力（<出力のディレクトリ>/ に）
-  - GSE122662_<名前>.annotation.csv：1行 = 1細胞（fastq_annotated_input の注釈 CSV）。列は cell（wot の id）、sample（ライブラリ）、day、
+  - GSE122662_<名前>.annotation.csv：1行 = 1細胞（fastq_annotated_input の細胞型アノテーションの CSV）。列は cell（wot の id）、sample（ライブラリ）、day、
     cell_set（ラベル）、major_set（大きい集合。Multiple・MET・Unassigned を含む）、subsets（属す細かい集合を ; でつないだもの）、fle_1、fle_2。
     行の並びはライブラリの順、その中は cell_days.txt の順。
   - GSE122662_<名前>.barcode_to_cell.tsv：sample_id・cell_barcode・cell_id（fastq_annotated_input の cell_id_map）。
@@ -70,7 +70,7 @@ def label_of(cell, major_sets, all_sets):
 
 
 def make_annotation(wot_dir, libraries):
-    """注釈の表（DataFrame）、バーコード → 細胞 ID の表、ライブラリごとのバーコードを返す。合わないところがあれば SystemExit。"""
+    """アノテーションの表（DataFrame）、バーコード → 細胞 ID の表、ライブラリごとのバーコードを返す。合わないところがあれば SystemExit。"""
     w = Path(wot_dir)
     days = pd.read_csv(w / "cell_days.txt", sep="\t", dtype={"id": str, "day": str})
     if list(days.columns) != ["id", "day"]:

@@ -1,22 +1,22 @@
 version 1.1
 
-# 本番：1細胞 = 1 run の SRA（Smart-seq 型。RamDA-seq の GSE98664）を、細胞の組（時点）ごとに、10x と同じ形の R1・R2 の fastq.gz にまとめる
+# 本番：1細胞 = 1 run の SRA（Smart-seq 型。RamDA-seq の GSE98664）を、細胞のグループ（時点）ごとに、10x と同じ形の R1・R2 の fastq.gz にまとめる
 # （docs/architecture.md 12節の20、docs/reports/GSE98664/summary.md 3節・7節）。
 # STAR 2.7.11b は --soloType SmartSeq と --soloFeatures Velocyto を同時に使えない。そこで、細胞ごとに仮の細胞バーコード（16 塩基）、
-#   読みごとに違う仮の UMI（12 塩基）を R1 として作り、fastq_counts（CB_UMI_Simple、照合 Exact・UMI Exact・鎖 Unstranded）で数える（案 A）。
-#   UMI が読みごとに違うので、重複の除去は起きず、読みの数を数える（PCR の重複も数える。2026-11-29 受託者判断）。
+#   リードごとに違う仮の UMI（12 塩基）を R1 として作り、fastq_counts（CB_UMI_Simple、照合 Exact・UMI Exact・鎖 Unstranded）で数える（案 A）。
+#   UMI がリードごとに違うので、重複の除去は起きず、リードの数を数える（PCR の重複も数える。2026-11-29 受託者判断）。
 # 入力の SRA は、run の外で scripts/copy_sra.sh が東京の S3 に写したもの（run はインターネットに出られない。8節の10）。
-# 細胞の情報（細胞 ID・組・仮のバーコード・run・spot 数）は同じ長さの並びで受け取る。組ごとに1タスク（scatter）で、
-#   その組の細胞だけを選んで渡す（入れ子の並び Array[Array[File]] は使わない）。
+# 細胞の情報（細胞 ID・グループ・仮のバーコード・run・spot 数）は同じ長さの並びで受け取る。グループごとに1タスク（scatter）で、
+#   そのグループの細胞だけを選んで渡す（入れ子の並び Array[Array[File]] は使わない）。
 # 1つのタスク（cells_to_pseudo10x）で、細胞ごとに（並行に）spot 数の確認 → fasterq-dump → 仮の R1・R2 を作って圧縮 → 集計し、
 #   細胞の順に gz をつなげる（gzip は複数のメンバーをつなげたものも1つのファイルとして読める。STAR の --readFilesCommand zcat も同じ）。
-# 仮の UMI：細胞の中の読みの番号 k（1 から）を 4 進の 12 桁（A=0・C=1・G=2・T=3）にしたもの。前半 6 桁と後半 6 桁が同じ塩基だけ
+# 仮の UMI：細胞の中のリードの番号 k（1 から）を 4 進の 12 桁（A=0・C=1・G=2・T=3）にしたもの。前半 6 桁と後半 6 桁が同じ塩基だけ
 #   （AAAAAA AAAAAA など）になる番号は飛ばす（STARsolo は同じ塩基だけの UMI を数えない。tests/test_starsolo_smartseq_synthetic.py）。
-#   12 桁で 16,777,215 読みまで（GSE98664 の最大は約 770 万）。超えたら止める。
+#   12 桁で 16,777,215 リードまで（GSE98664 の最大は約 770 万）。超えたら止める。
 #   タスクの入力 umi_start_index（既定 0）は番号の始まりで、テスト（飛ばす番号・桁あふれの確かめ）のためだけに変える。
-# 仮の R1 の品質は全て I（Phred 40）。読みの名前は <バーコード>_<k>（R1・R2 で同じ）。R2 は SRA の読みのまま（長さはそのまま。著者が切った後）。
+# 仮の R1 の品質は全て I（Phred 40）。リードの名前は <バーコード>_<k>（R1・R2 で同じ）。R2 は SRA のリードのまま（長さはそのまま。著者が切った後）。
 # コンテナ（fastq イメージ）の URI は入力で受け取る。ECR の URI はコミットしない。
-# 資源：16 vCPU・32 GiB（omics.c.4xlarge）・打ち切り 6 時間（組ごと）。細胞を parallel_cells 個ずつ並行に処理する（各 fasterq-dump は 2 スレッド）。
+# 資源：16 vCPU・32 GiB（omics.c.4xlarge）・打ち切り 6 時間（グループごと）。細胞を parallel_cells 個ずつ並行に処理する（各 fasterq-dump は 2 スレッド）。
 
 workflow sra_cells_to_fastq {
   input {
@@ -34,10 +34,10 @@ workflow sra_cells_to_fastq {
 
   parameter_meta {
     sample_id: "出力のファイル名の先頭に付ける名前（例：GSE98664_TC）。fastq_counts の sample_id と同じ"
-    group_ids: "細胞の組（時点。例：[\"00h\", \"12h\", ...]）。組ごとに1タスクで、出力は組ごとの R1・R2"
-    cell_groups: "細胞ごとの組（group_ids のどれか。以下の cell_* と同じ長さ・同じ順）"
+    group_ids: "細胞のグループ（時点。例：[\"00h\", \"12h\", ...]）。グループごとに1タスクで、出力はグループごとの R1・R2"
+    cell_groups: "細胞ごとのグループ（group_ids のどれか。以下の cell_* と同じ長さ・同じ順）"
     cell_ids: "細胞 ID（例：RamDA_mESC_00h_A04）"
-    cell_barcodes: "細胞ごとの仮の細胞バーコード（ACGT の 16 塩基。fastq_counts の許可リストと同じ）"
+    cell_barcodes: "細胞ごとの仮の細胞バーコード（ACGT の 16 塩基。fastq_counts のホワイトリストと同じ）"
     run_accessions: "細胞ごとの SRA の run（1細胞 = 1 run）"
     sras: "SRA 形式のファイル（run_accessions と同じ順。s3://<S3_BUCKET>/raw/sra/<SRR>/<SRR>）か、登録者の FASTQ（gz。raw/fastq_src/<SRR>/<SRR>.fastq.gz）"
     expected_spots: "run ごとの spot 数の期待値（ENA の read_count）。違えば止める"
@@ -46,7 +46,7 @@ workflow sra_cells_to_fastq {
   }
 
   scatter (g in group_ids) {
-    # 組 g の細胞だけを選ぶ
+    # グループ g の細胞だけを選ぶ
     scatter (i in range(length(cell_ids))) {
       if (cell_groups[i] == g) {
         String sel_cell = cell_ids[i]
@@ -79,14 +79,14 @@ workflow sra_cells_to_fastq {
 }
 
 # 出力：<sample_id>_<group_id>_R1.fastq.gz（仮のバーコード 16 ＋ 仮の UMI 12 = 28 bp）、<sample_id>_<group_id>_R2.fastq.gz（cDNA）、
-#   <sample_id>_<group_id>.cells.tsv（細胞ごと：細胞 ID・バーコード・run・入力の形〔sra か fastq_gz〕・spot 数の期待値・読みの数・塩基数・最短・最長・最後の UMI の番号）、
-#   <sample_id>_<group_id>.group_stats.tsv（key と value：細胞数・読みの数・gz の大きさと sha256・読み直した読みの数・秒数・作業ディレクトリの最大）。
+#   <sample_id>_<group_id>.cells.tsv（細胞ごと：細胞 ID・バーコード・run・入力の形〔sra か fastq_gz〕・spot 数の期待値・リードの数・塩基数・最短・最長・最後の UMI の番号）、
+#   <sample_id>_<group_id>.group_stats.tsv（key と value：細胞数・リードの数・gz の大きさと sha256・読み直したリードの数・秒数・作業ディレクトリの最大）。
 # 入力は SRA 形式のほか、登録者の FASTQ（gz。先頭の2バイトで見分ける）も受け付ける（版2。GSE98664 の SRR5516740・SRR5517136 は
 #   公開の S3〔sra-pub-run-odp〕に SRA の正規化したファイルが無く、登録者の FASTQ〔sra-pub-src-1〕だけがある）。FASTQ のときは spot 数の確認の代わりに、
-#   読みの数を期待値（ENA の read_count）と比べる。
-# 次のときは止める：組に細胞が無い、並びの長さが違う、バーコードが ACGT の 16 塩基でない・重複、SRA の spot 数が期待値と違う、
-#   fasterq-dump の出力のファイルが1つでない（片側の読みのはず）、読みの数が spot 数と違う、UMI の番号が 12 桁を超える、
-#   つなげた gz を読み直した読みの数が細胞の合計と違う。
+#   リードの数を期待値（ENA の read_count）と比べる。
+# 次のときは止める：グループに細胞が無い、並びの長さが違う、バーコードが ACGT の 16 塩基でない・重複、SRA の spot 数が期待値と違う、
+#   fasterq-dump の出力のファイルが1つでない（片側のリードのはず）、リードの数が spot 数と違う、UMI の番号が 12 桁を超える、
+#   つなげた gz を読み直したリードの数が細胞の合計と違う。
 task cells_to_pseudo10x {
   input {
     String sample_id
@@ -119,7 +119,7 @@ task cells_to_pseudo10x {
     sras=(~{sep(" ", sras)})
     spots=(~{sep(" ", expected_spots)})
     n=${#cells[@]}
-    if [ "$n" -lt 1 ]; then echo "エラー: 組 ~{group_id} に細胞がありません" >&2; exit 1; fi
+    if [ "$n" -lt 1 ]; then echo "エラー: グループ ~{group_id} に細胞がありません" >&2; exit 1; fi
     for a in "${#bcs[@]}" "${#runs[@]}" "${#sras[@]}" "${#spots[@]}"; do
       if [ "$a" != "$n" ]; then echo "エラー: 細胞の並びの長さが違います（細胞 ${n}、他 ${a}）" >&2; exit 1; fi
     done
@@ -159,7 +159,7 @@ task cells_to_pseudo10x {
       fail() { echo "$*" > "$d/error"; echo "エラー: ${cell}（${acc}）: $*" >&2; return 1; }
       local ns fmt
       if [ "$(head -c 2 "$sra" | od -An -tx1 | tr -d ' \n')" = 1f8b ]; then
-        # 登録者の FASTQ（gz）：SRA の正規化したファイルが公開の S3 に無い run（GSE98664 の2細胞）。読みの数は最後に期待値と比べる
+        # 登録者の FASTQ（gz）：SRA の正規化したファイルが公開の S3 に無い run（GSE98664 の2細胞）。リードの数は最後に期待値と比べる
         fmt=fastq_gz
         ns="$exp"
         pigz -dc "$sra" > "$d/fq/${acc}.fastq" || { fail "FASTQ（gz）を展開できませんでした"; return 1; }
@@ -174,7 +174,7 @@ task cells_to_pseudo10x {
       local fq
       fq=$(ls "$d/fq")
       [ "$(echo "$fq" | wc -l | tr -d ' ')" = 1 ] || { fail "fasterq-dump の出力が1つではありません: $(echo "$fq" | tr '\n' ' ')"; return 1; }
-      # 仮の R1（バーコード ＋ UMI）と R2（元の読み）を作る。awk の出力を pigz に流す
+      # 仮の R1（バーコード ＋ UMI）と R2（元のリード）を作る。awk の出力を pigz に流す
       awk -v k0=~{umi_start_index} -v bc="$bc" -v r1="pigz -p 1 -c > $d/r1.fastq.gz" -v r2="pigz -p 1 -c > $d/r2.fastq.gz" -v st="$d/stats.tsv" \
           -v cell="$cell" -v acc="$acc" -v ns="$ns" -v fmt="$fmt" '
         BEGIN {
@@ -204,7 +204,7 @@ task cells_to_pseudo10x {
       rm -rf "$d/fq"
       local nr
       nr=$(cut -f 6 "$d/stats.tsv")
-      [ "$nr" = "$ns" ] || { fail "読みの数（${nr}）が spot 数の期待値（${ns}）と違います"; return 1; }
+      [ "$nr" = "$ns" ] || { fail "リードの数（${nr}）が spot 数の期待値（${ns}）と違います"; return 1; }
     }
     export -f one_cell
 
@@ -235,7 +235,7 @@ task cells_to_pseudo10x {
     done
     t2=$(date +%s)
 
-    # 4. 読み直して読みの数を確かめる（gz が壊れていないことの確かめも兼ねる）。sha256 と並行に
+    # 4. 読み直してリードの数を確かめる（gz が壊れていないことの確かめも兼ねる）。sha256 と並行に
     total=$(awk -F '\t' 'NR > 1 { s += $6 } END { print s + 0 }' "${prefix}.cells.tsv")
     (pigz -dc "${prefix}_R1.fastq.gz" | awk 'END { print NR / 4 }' > n_r1.txt) &
     p1=$!
@@ -273,7 +273,7 @@ task cells_to_pseudo10x {
     cat "${prefix}.group_stats.tsv"
     rm -rf cells home manifest.tsv n_r1.txt n_r2.txt sha_r1.txt sha_r2.txt peak_work_bytes.txt || true
     if [ "$(cat "${prefix}.group_stats.tsv" | awk -F '\t' '$1 == "r1_reads_reread" || $1 == "r2_reads_reread" { print $2 }' | sort -u)" != "$total" ]; then
-      echo "エラー: 読み直した読みの数が細胞の合計（${total}）と違います" >&2
+      echo "エラー: 読み直したリードの数が細胞の合計（${total}）と違います" >&2
       exit 1
     fi
   >>>

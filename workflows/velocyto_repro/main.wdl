@@ -26,7 +26,7 @@ workflow velocyto_repro {
     geo_id: "GEO ID（出力のファイル名の先頭に付ける）"
     analysis_config: "解析条件のファイル（1行の JSON。make_run_inputs.py が datasets.yaml の repro_velocyto から作る）"
     matrix: "velocyto の loom（.loom か .loom.gz）"
-    annotation: "細胞の注釈CSV（著者の Planaria_Seurat_annot.csv）"
+    annotation: "細胞型アノテーションの CSV（著者の Planaria_Seurat_annot.csv）"
     container_velocyto: "velocyto イメージの URI（ECR、タグ付き）"
     container_velocyto_digest: "velocyto イメージのダイジェスト（run_info.json に書く。start_run.sh が ECR から引いて入れる）"
   }
@@ -59,7 +59,7 @@ workflow velocyto_repro {
   }
 }
 
-# velocyto.py の解析：ノートブックの cell 4〜28 を同じ順で行う（読み込み、注釈の対応づけ、遺伝子の選択、PCA、
+# velocyto.py の解析：ノートブックの cell 4〜28 を同じ順で行う（読み込み、アノテーションの対応づけ、遺伝子の選択、PCA、
 # knn_imputation、fit_gammas、velocity、estimate_transition_prob、calculate_embedding_shift、格子の矢印、Markov 過程）。
 # 図（<GEO_ID>.velocyto.*.png）、評価に使う配列（<GEO_ID>.velocyto.npz）、記録（<GEO_ID>.velocyto_fit.info.json）を出す。
 # 並列の数（knn_imputation の n_jobs）は cpu に合わせる（著者は 16）。
@@ -105,8 +105,8 @@ task velocyto_fit {
   }
 }
 
-# 評価とまとめ：expected_transitions の組ごとの CBDir（著者の tSNE 上。velocyto の対照 delta_embedding_random でも出す）、
-# 組に出てくるクラスタの ICVCoh（高次元）、Markov 過程の始点・終点のクラスタごとの値を <GEO_ID>.velocyto.metrics.json に、
+# 評価とまとめ：expected_transitions の遷移ペアごとの CBDir（著者の tSNE 上。velocyto の対照 delta_embedding_random でも出す）、
+# 遷移ペアに出てくるクラスタの ICVCoh（高次元）、Markov 過程の始点・終点のクラスタごとの値を <GEO_ID>.velocyto.metrics.json に、
 # 解析条件・各段階の記録・パッケージの版・イメージの URI とダイジェストと revision を <GEO_ID>.velocyto.run_info.json に書く。
 task evaluate {
   input {

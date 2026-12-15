@@ -3,7 +3,7 @@
 再現の対象（docs/architecture.md 8節の8、docs/methods.md 3節）
   rajewsky-lab/planarian_lineages の PlanariaVelocytoAnalysis.ipynb（コミット f778d76、2018-04-11 実行。論文 Fig. 3E–G）
   https://github.com/rajewsky-lab/planarian_lineages/blob/f778d76887f557764cd16aae441550caa4a0f23b/PlanariaVelocytoAnalysis.ipynb
-  全 19,141細胞、注釈CSV の著者の tSNE（tSNE1・tSNE2）。パラメータは config/datasets.yaml の repro_velocyto から渡す。
+  全 19,141細胞、細胞型アノテーションの CSV の著者の tSNE（tSNE1・tSNE2）。パラメータは config/datasets.yaml の repro_velocyto から渡す。
 
 HealthOmics のタスク（workflows/velocyto_repro/main.wdl）から、velocyto イメージで次の形で呼ぶ。
   python -m rnavelocity.velocyto_repro fit      --config C --matrix M --annotation A --n-jobs N --out-prefix P
@@ -105,13 +105,13 @@ def validate_config(cfg: dict) -> None:
     et = cfg["expected_transitions"]
     need(et.get("label_column") == cfg["label_column"], "expected_transitions.label_column が label_column と違います")
     pairs = [tuple(x) for x in et.get("pairs") or []]
-    need(pairs and all(len(x) == 2 for x in pairs), "expected_transitions.pairs は [起点, 終点] の組の並びです")
+    need(pairs and all(len(x) == 2 for x in pairs), "expected_transitions.pairs は [起点, 終点] の遷移ペアの並びです")
     for c in et.get("caution") or []:
-        need(tuple(c.get("pair") or ()) in pairs, f"caution の組が pairs にありません: {c.get('pair')}")
+        need(tuple(c.get("pair") or ()) in pairs, f"caution の遷移ペアが pairs にありません: {c.get('pair')}")
 
 
 def pair_clusters(cfg: dict) -> list[str]:
-    """expected_transitions の組に出てくるクラスタ（出てくる順）。"""
+    """expected_transitions の遷移ペアに出てくるクラスタ（出てくる順）。"""
     out = []
     for p in cfg["expected_transitions"]["pairs"]:
         for c in p:
@@ -193,12 +193,12 @@ def author_color_dict(annotation, label: str, color_col: str) -> dict:
     """ノートブックの cell 5 と同じ作り方の、クラスタ名 → 色。
 
     著者は final_Id の value_counts() の順と、col_hex の value_counts() の順を zip している（クラスタと色を
-    「細胞数の多い順」どうしで対応づけている）。細胞数が同じクラスタがあると、対応が注釈CSV の col_hex と
+    「細胞数の多い順」どうしで対応づけている）。細胞数が同じクラスタがあると、対応が細胞型アノテーションの CSV の col_hex と
     ずれることがある。図を著者の図と並べるため、この作り方のままにし、ずれたクラスタを記録する（fit の info.json）。
     """
     for c in (label, color_col):
         if c not in annotation.columns:
-            raise SystemExit(f"注釈CSV に列 {c} がありません")
+            raise SystemExit(f"細胞型アノテーションの CSV に列 {c} がありません")
     return dict(zip(list(annotation[label].value_counts().index), list(annotation[color_col].value_counts().index)))
 
 
@@ -251,17 +251,17 @@ def fit(args) -> None:
     info["n_cells_loom"], info["n_genes_loom"] = int(vlm.S.shape[1]), int(vlm.S.shape[0])
     log("loom:", info["n_cells_loom"], "細胞 ×", info["n_genes_loom"], "遺伝子")
 
-    # cell 5：細胞ID を切り出し（x[16:29]）、注釈CSV の New_CBC と対応づける。著者は annotation.loc[velo_list] で
+    # cell 5：細胞ID を切り出し（x[16:29]）、細胞型アノテーションの CSV の New_CBC と対応づける。著者は annotation.loc[velo_list] で
     # loom の全細胞を引いている（無い細胞があると止まる）。ここでも全細胞が対応することを確かめる
     lo, hi = cfg["cell_id_slice"] or [None, None]
     velo_list = [str(x)[lo:hi] for x in vlm.ca["CellID"]]
     annotation = pd.read_csv(args.annotation, delimiter=",", index_col=0, dtype={cfg["annotation_cell_id"]: str})
     annotation = annotation.set_index(cfg["annotation_cell_id"])
     if annotation.index.duplicated().any():
-        raise SystemExit(f"注釈CSV の {cfg['annotation_cell_id']} に重複があります")
+        raise SystemExit(f"細胞型アノテーションの CSV の {cfg['annotation_cell_id']} に重複があります")
     missing = [x for x in velo_list if x not in annotation.index]
     if missing:
-        raise SystemExit(f"loom の細胞のうち {len(missing)} 個が注釈CSV にありません（例: {missing[:3]}）")
+        raise SystemExit(f"loom の細胞のうち {len(missing)} 個が細胞型アノテーションの CSV にありません（例: {missing[:3]}）")
     n_annotation_rows = int(annotation.shape[0])
     annotation = annotation.loc[velo_list]
     label = cfg["label_column"]
@@ -412,7 +412,7 @@ def fit(args) -> None:
     knn = NearestNeighbors(n_neighbors=k + 1).fit(pcs).kneighbors(pcs, return_distance=False)
     knn = np.array([row[row != i][:k] for i, row in enumerate(knn)], dtype=np.int32)
 
-    # ICVCoh 用の高次元の velocity（遺伝子 × 細胞 → 細胞 × 遺伝子）。組に出てくるクラスタの細胞だけ残す
+    # ICVCoh 用の高次元の velocity（遺伝子 × 細胞 → 細胞 × 遺伝子）。遷移ペアに出てくるクラスタの細胞だけ残す
     # （ICVCoh は同じクラスタの近傍だけを使うので、この絞り込みで値は変わらない）
     sub = np.flatnonzero(np.isin(labels, pair_clusters(cfg)))
     vel = np.asarray(vlm.velocity, dtype=float).T[sub]
@@ -501,7 +501,7 @@ def evaluate(args) -> None:
             "velocity": "delta_embedding_random（velocyto が velocity の各行を並べ替え・符号を入れ替えて作る対照）",
             **cbdir(rnd)}
 
-    # ICVCoh：組に出てくるクラスタの細胞だけで、近傍もその中に絞る（同じクラスタの近傍だけを使うので値は変わらない）
+    # ICVCoh：遷移ペアに出てくるクラスタの細胞だけで、近傍もその中に絞る（同じクラスタの近傍だけを使うので値は変わらない）
     sub = z["velocity_subset_index"]
     vel = z["velocity_subset"].astype(float)
     finite = np.all(np.isfinite(vel), axis=0)

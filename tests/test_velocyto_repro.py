@@ -1,7 +1,7 @@
 """src/rnavelocity/velocyto_repro.py の単体テスト（unittest）。
 
 - TestNpStackCompat・TestFitEvaluate：velocyto イメージで実行する（velocyto が無ければ飛ばす）。
-  合成データ（600細胞 × 400遺伝子の loom と注釈CSV）で fit → evaluate を通し、出力の形を確かめる。
+  合成データ（600細胞 × 400遺伝子の loom と細胞型アノテーションの CSV）で fit → evaluate を通し、出力の形を確かめる。
   パラメータは合成データに合わせて小さくする（著者の値は TestConfigFromDatasets で確かめる）。数値の妥当性は見ない。
 - TestConfig：解析条件の確認（numpy だけで動く。どちらのイメージでもよい）。
 - TestConfigFromDatasets：config/datasets.yaml から make_run_inputs.py が作る条件が、著者のノートブックの値と同じこと
@@ -69,7 +69,7 @@ def small_config(**over):
 
 
 def write_synthetic(d, drop_annotation_cell=False):
-    """擬時間に沿って発現が変わる合成データ（loom と注釈CSV）。tSNE の x が擬時間。"""
+    """擬時間に沿って発現が変わる合成データ（loom と細胞型アノテーションの CSV）。tSNE の x が擬時間。"""
     import loompy
     import pandas as pd
 
@@ -98,7 +98,7 @@ def write_synthetic(d, drop_annotation_cell=False):
         "tSNE2": rng.normal(0, 0.5, N_CELLS),
         "time": "0h",
     }, index=[f"cell{i}" for i in range(N_CELLS)])
-    # loom に無い行（実データでも注釈CSV の方が多い）
+    # loom に無い行（実データでも細胞型アノテーションの CSV の方が多い）
     extra = ann.iloc[:5].copy()
     extra["New_CBC"] = [f"N{i:012d}" for i in range(5)]  # loom のバーコード（A・C・G・T で始まる）と重ならない
     extra.index = [f"extra{i}" for i in range(5)]
@@ -248,9 +248,9 @@ class TestFitEvaluate(unittest.TestCase):
         self.assertEqual(z["knn_pca"].shape, (N_CELLS, 10))
         self.assertFalse(np.any(z["knn_pca"] == np.arange(N_CELLS)[:, None]))  # 自分自身を含まない
         np.testing.assert_array_equal(z["labels"], self.labels)
-        self.assertEqual(z["velocity_subset"].shape[0], N_CELLS)  # 全細胞が組のクラスタ
+        self.assertEqual(z["velocity_subset"].shape[0], N_CELLS)  # 全細胞が遷移ペアのクラスタ
         self.assertEqual(z["markov_forward"].shape, z["markov_cells"].shape)
-        # 埋め込みは注釈CSV の tSNE そのもの（x は擬時間 × 10 なので 0〜10）
+        # 埋め込みは細胞型アノテーションの CSV の tSNE そのもの（x は擬時間 × 10 なので 0〜10）
         self.assertTrue(0 <= z["embedding"][:, 0].min() and z["embedding"][:, 0].max() <= 10)
 
     def test_metrics(self):
@@ -284,7 +284,7 @@ class TestFitEvaluate(unittest.TestCase):
             with self.assertRaises(SystemExit) as cm:
                 R.main(["fit", "--config", cfg, "--matrix", loom, "--annotation", csv,
                         "--out-prefix", os.path.join(d, "x")])
-            self.assertIn("注釈CSV にありません", str(cm.exception))
+            self.assertIn("細胞型アノテーションの CSV にありません", str(cm.exception))
 
 
 @unittest.skipUnless(HAVE_YAML, "PyYAML が無い（scvelo イメージで実行する）")

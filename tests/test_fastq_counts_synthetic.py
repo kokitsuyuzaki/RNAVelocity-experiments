@@ -5,25 +5,25 @@
 - 合成データ（乱数の種を固定）
   - ゲノム：2 本の染色体（計 28 kb）。遺伝子 3 つ（+ 鎖 2、− 鎖 1。それぞれエキソン 2〜3、イントロンあり）。
     インデックスは star_index の filter_gtf・genome_generate のコマンドで作る（tests/test_star_index_synthetic.py と同じ）。
-  - 許可リスト：16 塩基のバーコード 500 個（本物の 10x の許可リストは再配布できないので、合成したものを使う）。
-  - 読み：10x v2 の形（R1 26 bp = バーコード 16 ＋ UMI 10、R2 98 bp = cDNA、遺伝子と同じ向き）。
-    読みは2つのレーン（L1・L2）のファイルに交互に分ける（1試料が複数の run に分かれている形。版3）。
-    許可リストの一部のバーコードだけを使う：細胞 40 個（1 遺伝子あたり、エキソンをまたぐ読み・エキソンの中の読み・
-    イントロンにかかる読みを数本ずつ）、空の液滴 40 個（読み 1 本）、許可リストに無いバーコード 5 個。
-    UMI はすべての読みで違うものにする（UMI の重複除去で数が変わらないように）。
+  - ホワイトリスト：16 塩基のバーコード 500 個（本物の 10x のホワイトリストは再配布できないので、合成したものを使う）。
+  - リード：10x v2 の形（R1 26 bp = バーコード 16 ＋ UMI 10、R2 98 bp = cDNA、遺伝子と同じ向き）。
+    リードは2つのレーン（L1・L2）のファイルに交互に分ける（1試料が複数の run に分かれている形。版3）。
+    ホワイトリストの一部のバーコードだけを使う：細胞 40 個（1 遺伝子あたり、エキソンをまたぐリード・エキソンの中のリード・
+    イントロンにかかるリードを数本ずつ）、空の液滴 40 個（リード 1 本）、ホワイトリストに無いバーコード 5 個。
+    UMI はすべてのリードで違うものにする（UMI の重複除去で数が変わらないように）。
 - 確かめること
   - starsolo：STAR → Solo.out の tar.gz まで通ること。Gene・GeneFull・Velocyto の raw と filtered、Velocyto の
-    spliced・unspliced・ambiguous の行列が入ること。数：Gene は「エキソンの読み」、Velocyto の spliced はエキソンをまたぐ読み以上、
-    unspliced はイントロンにかかる読みと一致すること。filtered の細胞は合成した細胞 40 個と一致すること。
+    spliced・unspliced・ambiguous の行列が入ること。数：Gene は「エキソンのリード」、Velocyto の spliced はエキソンをまたぐリード以上、
+    unspliced はイントロンにかかるリードと一致すること。filtered の細胞は合成した細胞 40 個と一致すること。
     Log.final.out・Summary.csv・集計（starsolo_stats.tsv）ができ、展開したインデックスと Solo.out が残らないこと
   - cell_filter：tar.gz の raw の行列から soloCellFiltering で判定をやり直し、細胞の数とバーコードが出ること。
     STAR 2.7.11b の soloCellFiltering は raw の最後の列のバーコードを判定から落とす（2026-11-20 に確認）。
-    合成データでは許可リストの最後のバーコードを細胞にしておき、落ちることと、それが集計（last_raw_barcode_*）に出ることを確かめる
+    合成データではホワイトリストの最後のバーコードを細胞にしておき、落ちることと、それが集計（last_raw_barcode_*）に出ることを確かめる
     （STAR の版を上げて直ったら、このテストが失敗するので気づける）
-- BAM の入力（版8。TestFastqCountsBam）：同じ読みを Cell Ranger の BAM の形（CR・CY・UR・UY のタグ）にして2つの BAM に分け、
-  BAM から数えた行列が FASTQ と同じ期待値になることを確かめる。Cell Ranger の BAM に合わせて、読みの一部を
-  位置の合わない読み（flag 4）、逆鎖に位置合わせされた読み（flag 16。配列は逆相補、品質は逆順で入っている）、重複の印の付いた読み（flag 1024）にし、
-  二次の位置合わせ（flag 256・272。同じ名前の写し）を足す（-F 0x900 で除かれ、STAR の読みの数が写しを除いた数になることを確かめる）。
+- BAM の入力（版8。TestFastqCountsBam）：同じリードを Cell Ranger の BAM の形（CR・CY・UR・UY のタグ）にして2つの BAM に分け、
+  BAM から数えた行列が FASTQ と同じ期待値になることを確かめる。Cell Ranger の BAM に合わせて、リードの一部を
+  位置の合わないリード（flag 4）、逆鎖に位置合わせされたリード（flag 16。配列は逆相補、品質は逆順で入っている）、重複の印の付いたリード（flag 1024）にし、
+  二次の位置合わせ（flag 256・272。同じ名前の写し）を足す（-F 0x900 で除かれ、STAR のリードの数が写しを除いた数になることを確かめる）。
 - 実行の条件：HealthOmics の run に合わせて、ネットワークを切る（--network none）。作業ディレクトリは 200 文字を超える深さにする。
 - Mac の上で動かす（Docker が要る。python3 の標準ライブラリだけ）。Docker が無い環境では飛ばす。
     python3 -I tests/test_fastq_counts_synthetic.py -v
@@ -55,12 +55,12 @@ render = _star.render
 
 SAMPLE = "SYN0000001"
 R2_LEN = 98
-MIN_OVERHANG = 25          # エキソンをまたぐ読み・イントロンにかかる読みの、両側の最短の長さ
+MIN_OVERHANG = 25          # エキソンをまたぐリード・イントロンにかかるリードの、両側の最短の長さ
 N_WHITELIST = 500
 N_CELLS = 40
 N_EMPTY = 40
 N_OFFLIST = 5
-LANES = ("L1", "L2")       # 読みを分けるレーン（1試料の複数の run）
+LANES = ("L1", "L2")       # リードを分けるレーン（1試料の複数の run）
 LONG_WORK = "/data/" + "/".join(["call-fastq_counts-" + "x" * 50] * 3) + "/work"
 
 CHROMS = {"1": 20000, "2": 8000}
@@ -72,12 +72,12 @@ GENES = [
 ]
 COMP = str.maketrans("ACGT", "TGCA")
 # ケミストリ（fastq_counts の入力のうち、バーコードと UMI に関わるもの）。10x v2 の形と、MARS-seq の形（GSE288441：CB 11 ＝ ライブラリ 4 ＋ ウェル 7、
-# UMI 8。著者の STARsolo の設定 --soloCBmatchWLtype 1MM --soloUMIdedup Exact）。MARS-seq では、同じ細胞・遺伝子で UMI が1塩基だけ違う読みを足し、
+# UMI 8。著者の STARsolo の設定 --soloCBmatchWLtype 1MM --soloUMIdedup Exact）。MARS-seq では、同じ細胞・遺伝子で UMI が1塩基だけ違うリードを足し、
 # Exact では別の分子として数える（1MM_All なら1つにまとまる）ことを確かめる
 CHEM_10X = {"cb_start": 1, "cb_len": 16, "umi_start": 17, "umi_len": 10}
 CHEM_MARS = {"cb_start": 1, "cb_len": 11, "umi_start": 12, "umi_len": 8,
              "cb_match_wl_type": "1MM", "umi_dedup": "Exact"}
-N_UMI_1MM = 30             # MARS-seq の形で足す、UMI が1塩基違いの読みの数
+N_UMI_1MM = 30             # MARS-seq の形で足す、UMI が1塩基違いのリードの数
 
 
 def revcomp(s):
@@ -127,9 +127,9 @@ def make_reads(rng, pre, iv, kind):
 
 
 def write_bam_sam(d, reads):
-    """読み（バーコード, cDNA, _, UMI）を Cell Ranger の BAM の形の SAM（レーンごと）に書く。BAM にするのは fastq イメージの samtools。
+    """リード（バーコード, cDNA, _, UMI）を Cell Ranger の BAM の形の SAM（レーンごと）に書く。BAM にするのは fastq イメージの samtools。
 
-    i % 5 で flag を変える：0 は位置の合わない読み（4）、1・2 は順鎖（0）、3 は逆鎖（16）、4 は逆鎖で重複の印（1040）。
+    i % 5 で flag を変える：0 は位置の合わないリード（4）、1・2 は順鎖（0）、3 は逆鎖（16）、4 は逆鎖で重複の印（1040）。
     i % 3 == 0 の読みには、二次の位置合わせ（256 か 272）の写しを足す。品質はわざと左右非対称にする（逆鎖では逆順で入れる）。
     """
     head = "@HD\tVN:1.4\tSO:unsorted\n" + "".join(f"@SQ\tSN:{c}\tLN:{n}\n" for c, n in CHROMS.items())
@@ -161,7 +161,7 @@ def write_bam_sam(d, reads):
 
 
 def write_inputs(d, chem=CHEM_10X):
-    """合成のゲノム・GTF・許可リスト・R1・R2 を書き、期待値を返す。chem はバーコード・UMI の長さ（CHEM_10X か CHEM_MARS）。"""
+    """合成のゲノム・GTF・ホワイトリスト・R1・R2 を書き、期待値を返す。chem はバーコード・UMI の長さ（CHEM_10X か CHEM_MARS）。"""
     rng = random.Random(20261120)
     cb_len, umi_len = chem["cb_len"], chem["umi_len"]
     exact = chem.get("umi_dedup") == "Exact"
@@ -190,13 +190,13 @@ def write_inputs(d, chem=CHEM_10X):
         whitelist.add("".join(rng.choice("ACGT") for _ in range(cb_len)))
     whitelist = sorted(whitelist)
     (d / "whitelist.txt").write_text("\n".join(whitelist) + "\n")
-    # 許可リストの最後のバーコード（raw の行列の最後の列）は必ず細胞にする（soloCellFiltering が最後の列を落とすことを確かめるため）
+    # ホワイトリストの最後のバーコード（raw の行列の最後の列）は必ず細胞にする（soloCellFiltering が最後の列を落とすことを確かめるため）
     used = [whitelist[-1]] + rng.sample(whitelist[:-1], N_CELLS + N_EMPTY - 1)
     cells, empties = sorted(used[:N_CELLS]), used[N_CELLS:]
     offlist = []
     while len(offlist) < N_OFFLIST:
         bc = "".join(rng.choice("ACGT") for _ in range(cb_len))
-        # 許可リストのどれとも 2 塩基以上違うもの（1 塩基違いは STAR が直すので使わない）
+        # ホワイトリストのどれとも 2 塩基以上違うもの（1 塩基違いは STAR が直すので使わない）
         if all(sum(a != b for a, b in zip(bc, w)) >= 2 for w in whitelist):
             offlist.append(bc)
 
@@ -211,7 +211,7 @@ def write_inputs(d, chem=CHEM_10X):
                 umis.add(u)
                 return u
 
-    # 期待値：(バーコード, 遺伝子, 種類) ごとの読みの数
+    # 期待値：(バーコード, 遺伝子, 種類) ごとのリードの数
     expect = Counter()
     reads = []
     for bc in cells:
@@ -227,7 +227,7 @@ def write_inputs(d, chem=CHEM_10X):
     for bc in offlist:
         reads.append((bc, make_reads(rng, *models["GSYN0001"], "junction"), None))
     rng.shuffle(reads)
-    # 読みに UMI を付ける（版4までと同じ順）。MARS-seq の形では、細胞の junction の読みのうち N_UMI_1MM 本に、
+    # 読みに UMI を付ける（版4までと同じ順）。MARS-seq の形では、細胞の junction のリードのうち N_UMI_1MM 本に、
     # UMI が1塩基だけ違う写しを足す（Exact では別の分子なので、期待値に足す）
     reads = [(bc, seq, key, new_umi()) for bc, seq, key in reads]
     if exact:
@@ -238,7 +238,7 @@ def write_inputs(d, chem=CHEM_10X):
             k = rng.randrange(umi_len)
             reads.append((bc, seq, key, u[:k] + rng.choice([c for c in "ACGT" if c != u[k]]) + u[k + 1:]))
             expect[key] += 1
-    # 読みを2つのレーン（L1・L2）に交互に分ける（版3：1試料の複数の run を --readFilesIn のカンマ区切りで渡す）
+    # リードを2つのレーン（L1・L2）に交互に分ける（版3：1試料の複数の run を --readFilesIn のカンマ区切りで渡す）
     lanes = [(gzip.open(d / f"r1_{ln}.fastq.gz", "wt"), gzip.open(d / f"r2_{ln}.fastq.gz", "wt")) for ln in LANES]
     for i, (bc, seq, _, umi) in enumerate(reads, 1):
         f1, f2 = lanes[i % len(LANES)]
@@ -316,7 +316,7 @@ def run_fastq_counts(d, expected_cells=(10000,), chem=CHEM_10X, input_format="fa
         # 照合と重複の除き方は、WDL の既定（STAR の既定）か、ケミストリの指定（MARS-seq）
         "cb_match_wl_type": chem.get("cb_match_wl_type", "1MM_multi"), "umi_dedup": chem.get("umi_dedup", "1MM_All"),
         "solo_strand": chem.get("solo_strand", "Forward"),
-        # 版7：UMI の絞り込みと読む読みの数（WDL の既定 = STAR の既定）
+        # 版7：UMI の絞り込みと読むリードの数（WDL の既定 = STAR の既定）
         "umi_filtering": chem.get("umi_filtering", "-"), "read_map_number": -1,
         "solo_cell_filter": "CellRanger2.2 3000 0.99 10", "cpu": 2,
     }))
@@ -389,7 +389,7 @@ class TestFastqCountsSynthetic(unittest.TestCase):
 
     def check_read_options(self, log, s):
         self.assertIn("--readFilesCommand zcat", log)
-        # 読みは R2 を先、R1 を後。2つのレーンはカンマ区切り
+        # リードは R2 を先、R1 を後。2つのレーンはカンマ区切り
         self.assertRegex(log, r"--readFilesIn /data/r2_L1\.fastq\.gz,/data/r2_L2\.fastq\.gz\s+"
                               r"/data/r1_L1\.fastq\.gz,/data/r1_L2\.fastq\.gz")
         self.assertEqual((s["n_fastq_pairs"], s["n_bam"]), ("2", "0"))
@@ -421,9 +421,9 @@ class TestFastqCountsSynthetic(unittest.TestCase):
 
     def test_gene_counts(self):
         files = self.solo_files()
-        # Gene：エキソンの読み（エキソンをまたぐ読みとエキソンの中の読み）。許可リストに無いバーコードは数えない
+        # Gene：エキソンのリード（エキソンをまたぐリードとエキソンの中のリード）。ホワイトリストに無いバーコードは数えない
         self.assertEqual(self.counts(files, "Gene"), self.expected({"junction", "exon"}))
-        # GeneFull：イントロンにかかる読みも数える
+        # GeneFull：イントロンにかかるリードも数える
         self.assertEqual(self.counts(files, "GeneFull"), self.expected({"junction", "exon", "intron"}))
 
     def test_velocyto_counts(self):
@@ -431,9 +431,9 @@ class TestFastqCountsSynthetic(unittest.TestCase):
         sp = self.counts(files, "Velocyto", "spliced.mtx")
         un = self.counts(files, "Velocyto", "unspliced.mtx")
         amb = self.counts(files, "Velocyto", "ambiguous.mtx")
-        # unspliced はイントロンにかかる読みと一致する
+        # unspliced はイントロンにかかるリードと一致する
         self.assertEqual({k: v for k, v in un.items() if v}, self.expected({"intron"}))
-        # エキソンをまたぐ読みは spliced。エキソンの中の読みは spliced か ambiguous のどちらか
+        # エキソンをまたぐリードは spliced。エキソンの中のリードは spliced か ambiguous のどちらか
         junction, exonic = self.expected({"junction"}), self.expected({"exon"})
         for k in set(junction) | set(exonic):
             with self.subTest(k=k):
@@ -508,9 +508,9 @@ class TestFastqCountsBam(TestFastqCountsSynthetic):
 
     期待値は FASTQ と同じ。2026-12-05 に、わざと壊した場合に失敗することを確かめた：
     - 逆鎖の読みに flag 16 を付けずに逆相補のまま入れると、鎖の向き（Forward）で数えられず、test_gene_counts など7つが失敗する
-      （STAR 2.7.11b は flag 16 の読みを元の向きに戻して読む）。
-    - -F 0x900 を外すと、二次の位置合わせの写しも読みとして入る。写しは同じバーコード・UMI・遺伝子なので重複除きでまとまり、
-      行列の数は変わらないが、読みの数（Log.final.out）と位置合わせの率が変わる。test_secondary_reads_present が失敗する。
+      （STAR 2.7.11b は flag 16 のリードを元の向きに戻して読む）。
+    - -F 0x900 を外すと、二次の位置合わせの写しもリードとして入る。写しは同じバーコード・UMI・遺伝子なので重複除きでまとまり、
+      行列の数は変わらないが、リードの数（Log.final.out）と位置合わせの率が変わる。test_secondary_reads_present が失敗する。
     """
     INPUT = "bam"
 
@@ -525,12 +525,12 @@ class TestFastqCountsBam(TestFastqCountsSynthetic):
     def test_secondary_reads_present(self):
         # 合成の BAM に二次の位置合わせの写しが入っていること（入っていなければ、除く確認にならない）
         self.assertGreater(self.data["n_secondary"], 100)
-        # STAR が読んだ読みの数は、写しを除いた読みの数と同じ
+        # STAR が読んだリードの数は、写しを除いたリードの数と同じ
         self.assertIn(f"Number of input reads |\t{self.data['n_reads']}", (self.work / f"{SAMPLE}.Log.final.out").read_text())
 
 
 class TestFastqCountsMarsSeq(TestFastqCountsSynthetic):
-    """MARS-seq の形（GSE288441。CB 11 ＋ UMI 8 の読み、著者の設定 1MM・Exact）で同じ確認をする（fastq_counts 版5、本番 GSE288441）。
+    """MARS-seq の形（GSE288441。CB 11 ＋ UMI 8 のリード、著者の設定 1MM・Exact）で同じ確認をする（fastq_counts 版5、本番 GSE288441）。
 
     期待値には、UMI が1塩基だけ違う写し（N_UMI_1MM 本）を別の分子として含める（Exact）。test_gene_counts などがそれを確かめる。
     """

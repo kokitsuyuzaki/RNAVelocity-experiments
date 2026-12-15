@@ -145,7 +145,7 @@ class TestColors(unittest.TestCase):
 
 
 class TestPipeline(unittest.TestCase):
-    """全段階を通す。1つ目は h5ad の obsm の UMAP、2つ目は注釈CSV（細胞IDの切り出し、絞り込み、tSNE、色）と UMAP の作り直し。"""
+    """全段階を通す。1つ目は h5ad の obsm の UMAP、2つ目は細胞型アノテーションの CSV（細胞IDの切り出し、絞り込み、tSNE、色）と UMAP の作り直し。"""
 
     def run_all(self, d, cfg, matrix, annotation=""):
         prefix = os.path.join(d, cfg["geo_id"])
@@ -282,7 +282,7 @@ class TestPipeline(unittest.TestCase):
                 "tSNE1": t,
                 "tSNE2": np.random.default_rng(1).normal(scale=0.05, size=n),
                 "col_hex": pd.Series(labels).map({"A": "#ff0000", "B": "#00ff00", "C": "#0000ff", "D": "#000000"}).to_numpy(),
-            }, index=[f"r{i}" for i in range(n)]).iloc[5:]  # 注釈の無い細胞を5つ作る
+            }, index=[f"r{i}" for i in range(n)]).iloc[5:]  # アノテーションの無い細胞を5つ作る
             ann_path = os.path.join(d, "annot.csv")
             ann.to_csv(ann_path)
             cfg = base_config(
@@ -312,7 +312,7 @@ class TestPipeline(unittest.TestCase):
             self.assertFalse(run_info["steps"][3]["latent_time_root"]["specified"])
 
     def test_scanpy_palette_overrides_column(self):
-        # label_palette: scanpy なら、注釈CSV の色の列があっても scanpy の既定の色にする（プラナリア）
+        # label_palette: scanpy なら、細胞型アノテーションの CSV の色の列があっても scanpy の既定の色にする（プラナリア）
         with tempfile.TemporaryDirectory() as d:
             a = simulated(2)
             a.obs["col_hex"] = "#000000"
@@ -326,7 +326,7 @@ class TestPipeline(unittest.TestCase):
 
     def test_label_names_with_symbols(self):
         # クラスタ名に「+」「/」「.」を含むデータ（GSE200198 の Ni+、S1/FoxQ2d、cnidocytes.mature。2026-12-04）。
-        # 始点の指定・組の評価・図の保存が、名前の記号で止まらないこと
+        # 始点の指定・遷移ペアの評価・図の保存が、名前の記号で止まらないこと
         names = {"A": "progenitor", "B": "Ni+", "C": "S1/FoxQ2d.mature"}
         with tempfile.TemporaryDirectory() as d:
             a = simulated(3)

@@ -16,12 +16,12 @@ struct DatasetSpec {
   File matrix
   # matrix の形式：h5ad / loom
   String matrix_format
-  # 細胞の注釈CSV（0個か1個）
+  # 細胞型アノテーションの CSV（0個か1個）
   Array[File] annotation
-  # 注釈CSV の細胞IDの列（0個か1個。注釈が無ければ []）
+  # 細胞型アノテーションの CSV の細胞IDの列（0個か1個。アノテーションが無ければ []）
   Array[String] annotation_cell_id
   # matrix の細胞IDから切り出す範囲 [開始, 終了]（Python の x[開始:終了]。不要なら []）
   Array[Int] cell_id_slice
-  # 細胞型ラベルの列（matrix の obs か注釈CSV の列。0個か1個。無ければ []）
+  # 細胞型ラベルの列（matrix の obs か細胞型アノテーションの CSV の列。0個か1個。無ければ []）
   Array[String] label_column
 }
