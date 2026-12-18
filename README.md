@@ -328,7 +328,7 @@ HealthOmics の計算料（run の中の一時ストレージを含む）の、R
 | もの | 消し方 | メモ |
 |---|---|---|
 | SRA・FASTQ（`raw/sra/`・`raw/fastq/`、sra_to_fastq の run の出力） | `aws s3 rm`（一覧を見てから） | `datasets.yaml` の該当の行に `s3_deleted: "<日付>"` を書く。`copy_sra.sh` → `sra_to_fastq` で作り直せる |
-| run の出力（`healthomics-runs/<run ID>/`） | `aws s3 rm --recursive` | 報告に使う h5ad・指標は残す（docs/deliverables.md） |
+| run の出力（`healthomics-runs/<run ID>/`） | `aws s3 rm --recursive` | 主要なファイル（h5ad・指標・Solo.out など）は `deliverables/` に写してある（docs/deliverables.md）。写した元を消すかは依頼者と決める |
 | run キャッシュ（`run-cache/` と、HealthOmics の run キャッシュ） | `aws omics delete-run-cache --id <ID>` と S3 の削除 | 使わなくなったら |
 | ワークフローの版 | `aws omics delete-workflow-version`・`delete-workflow` | 案件の終わりに |
 | ECR のイメージ | `aws ecr batch-delete-image` | 案件の終わりに |

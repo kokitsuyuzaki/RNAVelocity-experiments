@@ -80,6 +80,7 @@ local/                   run の記録や一時ファイル（Git管理外にす
 | `raw/sra/<SRR>/` | SRA 形式のファイル（B・本番） |
 | `references/<参照ID>/` | ゲノム FASTA、GTF、STAR インデックス、細胞バーコードのホワイトリスト（許可リスト） |
 | `healthomics-runs/` | run の出力先（`--output-uri`） |
+| `deliverables/<GEO_ID>/<ワークフロー>/` | run の出力のうち主要なファイルの写し（run ID を含まない納品用のパス。2026-12-18。docs/deliverables.md） |
 | `run-cache/` | run のキャッシュ（8節の9） |
 
 ## 2. 処理の流れ

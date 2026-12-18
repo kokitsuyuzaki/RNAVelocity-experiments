@@ -1,13 +1,15 @@
 """主要な解析オブジェクトの一覧（docs/deliverables.md）を、S3 の中身から作る（仕様書5項の「主要な解析オブジェクトと図」）。
 
 使い方（リポジトリの最上位で。AWS CLI と config/aws.env を使う。読むだけで、S3 には書かない）：
-    python3 scripts/list_deliverables.py local/deliverables_runs.tsv --out docs/deliverables.md
+    python3 scripts/list_deliverables.py local/deliverables_runs.tsv --copy-plan local/deliverables_copy_plan.tsv --out docs/deliverables.md
 
 - 入力の TSV（Git 管理外の local/ に置く）は、1行に「解析・ワークフロー・run ID・データ名」をタブ区切りで書く。
-  例：GSE200198<TAB>velocity_batch<TAB>1234567<TAB>GSE200198_planula2d（5列目に見分けの文字を足せる。例：-psc1）
+  例：GSE200198<TAB>velocity_batch<TAB>1234567<TAB>GSE200198_planula2d（5列目の見分けの文字〔例：-psc1〕は、今は写す先のパスに入っているので使わない）
   データ名は、1つの run に複数のデータが入っているとき（練習 A の velocity_batch）にファイル名の先頭で絞るためのもの。
-- run の出力は s3://<S3_BUCKET>/healthomics-runs/<run ID>/out/ にある。run ID は環境固有の実行記録なので、一覧には書かず
-  「<RUN_ID:ワークフロー/データ名>」と書く（実際の run ID は入力の TSV と作業記録に残す）。
+- run の出力（s3://<S3_BUCKET>/healthomics-runs/<run ID>/out/）の主要なファイルは、run ID を含まない
+  deliverables/<GEO>/<ワークフロー>/<ファイル名> に写してある（2026-12-18）。一覧には写した先のパスを書き、大きさと CRC64NVME も写した先から読む。
+  写す元と写す先の対応は --copy-plan の TSV（Git 管理外の local/ に置く。1行に「写す元・写す先・大きさ・解析」をタブ区切り）で引く。
+  run の出力のうち、対応表に無い主要なファイルがあれば止める（写し漏れ）。
 - inputs/<データ名>/ のファイル（velocity の入力の h5ad、著者のラベルなど）は、run ID を含まないのでそのまま書く。
 - 大きさと CRC64NVME は head-object（--checksum-mode ENABLED）で読む。sha256 は config/datasets.yaml に記録のあるものだけ書く。
 - 図はリポジトリの docs/reports/<GEO>/ の PNG（run の出力の図を写したもの）。
@@ -95,8 +97,15 @@ def human(n):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("runs_tsv", type=Path)
+    p.add_argument("--copy-plan", type=Path, required=True, help="写す元と写す先の対応表（local/deliverables_copy_plan.tsv）")
     p.add_argument("--out", type=Path, required=True)
     a = p.parse_args()
+    copied = {}
+    for line in a.copy_plan.read_text(encoding="utf-8").splitlines():
+        if line.strip() and not line.startswith("#"):
+            f = line.split("\t")
+            copied[f[0]] = f[1]
+    missing = []
     e = env()
     bucket, profile = e["S3_BUCKET"], e["AWS_PROFILE"]
     sha = recorded_sha256()
@@ -108,7 +117,6 @@ def main():
             continue
         f = line.split("\t")
         analysis, wf, run_id, name = f[:4]
-        tag = f[4] if len(f) > 4 else ""   # 同じワークフロー・データ名の run が2つあるときの見分け（例：-psc1）
         if analysis not in rows:
             rows[analysis] = []
             order.append(analysis)
@@ -118,9 +126,12 @@ def main():
                 fname = key.rsplit("/", 1)[1]
                 if wf in ("velocity_batch", "velocyto_repro") and not fname.startswith(name + "."):
                     continue
-                size, crc = head(bucket, key, profile)
-                shown = key.replace(f"healthomics-runs/{run_id}/", f"healthomics-runs/<RUN_ID:{wf}/{name}{tag}>/")
-                rows[analysis].append((desc, shown, size, crc, sha.get(fname, "")))
+                if key not in copied:
+                    missing.append(key)
+                    continue
+                dst = copied[key]
+                size, crc = head(bucket, dst, profile)
+                rows[analysis].append((desc, dst, size, crc, sha.get(fname, "")))
         geo = re.search(r"GSE\d+", analysis)
         for folder in [name] + ([geo.group(0)] if geo else []):
             if folder in inputs_done:
@@ -134,6 +145,11 @@ def main():
                     desc = "h5ad・loom（velocity の入力、または公開ファイル）" if fname.endswith((".h5ad", ".loom", ".loom.gz")) else "入力（ラベル・アノテーションなど）"
                     rows[analysis].append((desc, key, size, crc, sha.get(fname, "")))
 
+    if missing:
+        print(f"写す先の無い run の出力が {len(missing)} 件あります（--copy-plan に足して写す）：", file=sys.stderr)
+        for k in missing:
+            print("  " + k.split("/out/", 1)[1], file=sys.stderr)   # run ID は画面に出さない
+        return 1
     lines = []
     for analysis in order:
         lines.append(f"### {analysis}\n")
