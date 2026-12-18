@@ -55,17 +55,11 @@ python3 scripts/report/check_numbers.py   # 見つからない数値があれば
 - **数値は結果のまとめ（`docs/reports/<GEO>/summary.md`、`production_summary.md`）から丸めずに写す**。各項の終わりに「数値の出典：<ファイル> の <節>」の行を書き、
   表の題に出典のファイルを書いた表（例：「表5-1　本番4件の概要（docs/reports/production_summary.md 1節）」）は題のファイルで確かめる。`check_numbers.py` はこの行と題で照合する。
 
-## build/ をコミットするかの案
+## build/ をコミットしないこと（決定）
 
-今の大きさ（骨組み、図1枚）：PDF 約 1.0 MB、.docx 約 0.4 MB、HTML 約 0.5 MB。本文に図を20〜30枚入れると、それぞれ 5〜15 MB 程度になる見込み（推測。図は 1 枚 0.1〜0.5 MB）。
-
-| 案 | 良い点 | 気になる点 |
-|---|---|---|
-| A：コミットしない（今の設定。`.gitignore` に `docs/report/build/`） | リポジトリが重くならない。本文（report.md）の差分だけを見ればよい | GitHub の上で PDF をそのまま見られない。納品のときは別に渡す |
-| B：納品の版だけ `report.pdf` と `report.docx` をコミットする（途中の版はコミットしない） | GitHub の上で PDF を見られる。納品物がリポジトリにそろう | バイナリなので差分が読めない。版を重ねると履歴が重くなる（1回 10〜30 MB 程度） |
-| C：GitHub の Release に PDF と .docx を添付する | リポジトリの履歴が重くならない。納品の版がタグと結び付く | Release を作る手間。fork と upstream のどちらに置くかを決める必要がある |
-
-おすすめは、書いている間は A、納品のときに B（最終版の1回だけ）か C。
+最終版（2026-12-18）でも、PDF・.docx・HTML（`docs/report/build/`）はコミットしない（`.gitignore` に `docs/report/build/`）。
+リポジトリが重くならず、本文（report.md）の差分だけを見ればよいため。PDF・.docx は、上の手順で report.md から作り直せる。
+最終版の PDF は 81 ページ・約 8 MB、.docx は約 7 MB（図 26 枚）。納品のときは、作った PDF・.docx を別に渡す。
 
 ## 出典の確認（2026-12-09）
 

@@ -1,6 +1,6 @@
 ---
 title: 多様な単一細胞RNAシーケンスデータを用いたRNA Velocity解析の試行及び比較検証
-subtitle: 報告書（下書き）
+subtitle: 報告書
 date: 2026年12月
 lang: ja
 toc-title: 目次
