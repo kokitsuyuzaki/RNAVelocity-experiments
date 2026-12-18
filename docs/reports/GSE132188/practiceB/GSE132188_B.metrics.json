@@ -1,0 +1,312 @@
+{
+  "metrics_version": 2,
+  "geo_id": "GSE132188_B",
+  "label_column": "clusters",
+  "definitions": "docs/methods.md 1節（CBDir は埋め込み上、ICVCoh は高次元。近傍は前処理の kNN）",
+  "embeddings": [
+    {
+      "basis": "umap",
+      "role": "primary",
+      "from": "obsm",
+      "key": "X_umap"
+    }
+  ],
+  "pairs": [
+    [
+      "Ductal",
+      "Ngn3 low EP"
+    ],
+    [
+      "Ngn3 low EP",
+      "Ngn3 high EP"
+    ],
+    [
+      "Ngn3 high EP",
+      "Pre-endocrine"
+    ],
+    [
+      "Pre-endocrine",
+      "Alpha"
+    ],
+    [
+      "Pre-endocrine",
+      "Beta"
+    ],
+    [
+      "Pre-endocrine",
+      "Delta"
+    ],
+    [
+      "Pre-endocrine",
+      "Epsilon"
+    ]
+  ],
+  "caution": [],
+  "models": {
+    "stochastic": {
+      "n_cells": 3696,
+      "n_velocity_genes_used": 990,
+      "n_neighbors_per_cell": {
+        "min": 29,
+        "max": 29
+      },
+      "cbdir": {
+        "umap": {
+          "role": "primary",
+          "from": "obsm",
+          "per_pair": {
+            "Ductal -> Ngn3 low EP": {
+              "source": "Ductal",
+              "target": "Ngn3 low EP",
+              "score": 0.06084484328132113,
+              "n_source_cells": 916,
+              "n_boundary_cells": 762,
+              "n_target_cells": 262,
+              "caution": false,
+              "caution_reason": null
+            },
+            "Ngn3 low EP -> Ngn3 high EP": {
+              "source": "Ngn3 low EP",
+              "target": "Ngn3 high EP",
+              "score": 0.9014050943126082,
+              "n_source_cells": 262,
+              "n_boundary_cells": 65,
+              "n_target_cells": 642,
+              "caution": false,
+              "caution_reason": null
+            },
+            "Ngn3 high EP -> Pre-endocrine": {
+              "source": "Ngn3 high EP",
+              "target": "Pre-endocrine",
+              "score": 0.7388204056902102,
+              "n_source_cells": 642,
+              "n_boundary_cells": 121,
+              "n_target_cells": 592,
+              "caution": false,
+              "caution_reason": null
+            },
+            "Pre-endocrine -> Alpha": {
+              "source": "Pre-endocrine",
+              "target": "Alpha",
+              "score": 0.7361771106181066,
+              "n_source_cells": 592,
+              "n_boundary_cells": 106,
+              "n_target_cells": 481,
+              "caution": false,
+              "caution_reason": null
+            },
+            "Pre-endocrine -> Beta": {
+              "source": "Pre-endocrine",
+              "target": "Beta",
+              "score": 0.7823544418409409,
+              "n_source_cells": 592,
+              "n_boundary_cells": 170,
+              "n_target_cells": 591,
+              "caution": false,
+              "caution_reason": null
+            },
+            "Pre-endocrine -> Delta": {
+              "source": "Pre-endocrine",
+              "target": "Delta",
+              "score": 0.4952990657788977,
+              "n_source_cells": 592,
+              "n_boundary_cells": 22,
+              "n_target_cells": 70,
+              "caution": false,
+              "caution_reason": null
+            },
+            "Pre-endocrine -> Epsilon": {
+              "source": "Pre-endocrine",
+              "target": "Epsilon",
+              "score": 0.03938810182344383,
+              "n_source_cells": 592,
+              "n_boundary_cells": 35,
+              "n_target_cells": 142,
+              "caution": false,
+              "caution_reason": null
+            }
+          },
+          "mean": 0.5363270090493611
+        }
+      },
+      "icvcoh": {
+        "per_cluster": {
+          "Alpha": {
+            "score": 0.7380613028933217,
+            "n_cells": 481,
+            "n_scored_cells": 481
+          },
+          "Beta": {
+            "score": 0.7652912636015474,
+            "n_cells": 591,
+            "n_scored_cells": 591
+          },
+          "Delta": {
+            "score": 0.7429868519252246,
+            "n_cells": 70,
+            "n_scored_cells": 70
+          },
+          "Ductal": {
+            "score": 0.7746008763645089,
+            "n_cells": 916,
+            "n_scored_cells": 916
+          },
+          "Epsilon": {
+            "score": 0.8131125225048037,
+            "n_cells": 142,
+            "n_scored_cells": 142
+          },
+          "Ngn3 high EP": {
+            "score": 0.9047147526728256,
+            "n_cells": 642,
+            "n_scored_cells": 642
+          },
+          "Ngn3 low EP": {
+            "score": 0.7625464154580476,
+            "n_cells": 262,
+            "n_scored_cells": 260
+          },
+          "Pre-endocrine": {
+            "score": 0.8394821025977642,
+            "n_cells": 592,
+            "n_scored_cells": 592
+          }
+        },
+        "mean": 0.7925995110022555
+      }
+    },
+    "dynamical": {
+      "n_cells": 3696,
+      "n_velocity_genes_used": 1014,
+      "n_neighbors_per_cell": {
+        "min": 29,
+        "max": 29
+      },
+      "cbdir": {
+        "umap": {
+          "role": "primary",
+          "from": "obsm",
+          "per_pair": {
+            "Ductal -> Ngn3 low EP": {
+              "source": "Ductal",
+              "target": "Ngn3 low EP",
+              "score": 0.07547956213515093,
+              "n_source_cells": 916,
+              "n_boundary_cells": 762,
+              "n_target_cells": 262,
+              "caution": false,
+              "caution_reason": null
+            },
+            "Ngn3 low EP -> Ngn3 high EP": {
+              "source": "Ngn3 low EP",
+              "target": "Ngn3 high EP",
+              "score": 0.8907061954069314,
+              "n_source_cells": 262,
+              "n_boundary_cells": 65,
+              "n_target_cells": 642,
+              "caution": false,
+              "caution_reason": null
+            },
+            "Ngn3 high EP -> Pre-endocrine": {
+              "source": "Ngn3 high EP",
+              "target": "Pre-endocrine",
+              "score": 0.6862519369715625,
+              "n_source_cells": 642,
+              "n_boundary_cells": 121,
+              "n_target_cells": 592,
+              "caution": false,
+              "caution_reason": null
+            },
+            "Pre-endocrine -> Alpha": {
+              "source": "Pre-endocrine",
+              "target": "Alpha",
+              "score": 0.5974910587355173,
+              "n_source_cells": 592,
+              "n_boundary_cells": 106,
+              "n_target_cells": 481,
+              "caution": false,
+              "caution_reason": null
+            },
+            "Pre-endocrine -> Beta": {
+              "source": "Pre-endocrine",
+              "target": "Beta",
+              "score": 0.8157165377313845,
+              "n_source_cells": 592,
+              "n_boundary_cells": 170,
+              "n_target_cells": 591,
+              "caution": false,
+              "caution_reason": null
+            },
+            "Pre-endocrine -> Delta": {
+              "source": "Pre-endocrine",
+              "target": "Delta",
+              "score": 0.25720919971324857,
+              "n_source_cells": 592,
+              "n_boundary_cells": 22,
+              "n_target_cells": 70,
+              "caution": false,
+              "caution_reason": null
+            },
+            "Pre-endocrine -> Epsilon": {
+              "source": "Pre-endocrine",
+              "target": "Epsilon",
+              "score": -0.10661685636207596,
+              "n_source_cells": 592,
+              "n_boundary_cells": 35,
+              "n_target_cells": 142,
+              "caution": false,
+              "caution_reason": null
+            }
+          },
+          "mean": 0.4594625191902456
+        }
+      },
+      "icvcoh": {
+        "per_cluster": {
+          "Alpha": {
+            "score": 0.7989759586986158,
+            "n_cells": 481,
+            "n_scored_cells": 481
+          },
+          "Beta": {
+            "score": 0.900853418481031,
+            "n_cells": 591,
+            "n_scored_cells": 591
+          },
+          "Delta": {
+            "score": 0.886518220399291,
+            "n_cells": 70,
+            "n_scored_cells": 70
+          },
+          "Ductal": {
+            "score": 0.8217167517444807,
+            "n_cells": 916,
+            "n_scored_cells": 916
+          },
+          "Epsilon": {
+            "score": 0.8289778074550257,
+            "n_cells": 142,
+            "n_scored_cells": 142
+          },
+          "Ngn3 high EP": {
+            "score": 0.8133991678303798,
+            "n_cells": 642,
+            "n_scored_cells": 642
+          },
+          "Ngn3 low EP": {
+            "score": 0.8419160021218437,
+            "n_cells": 262,
+            "n_scored_cells": 260
+          },
+          "Pre-endocrine": {
+            "score": 0.8602959790742619,
+            "n_cells": 592,
+            "n_scored_cells": 592
+          }
+        },
+        "mean": 0.8440816632256162
+      }
+    }
+  },
+  "revision": "94cf10940f276de2d3009a3e86feaebd1b276e9a"
+}

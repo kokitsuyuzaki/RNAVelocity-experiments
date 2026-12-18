@@ -1,0 +1,790 @@
+{
+  "name": "GSE146736_Female3",
+  "geo_id": "GSE146736",
+  "sample_id": "GSM4405006",
+  "h5ad": "GSE146736_Female3.h5ad",
+  "h5ad_size": 152962190,
+  "h5ad_sha256": "c45edaa7bda3839f9205fb52659f67aa9043ffcea0d24d9df56ad48191122d8b",
+  "n_cells": 7037,
+  "n_genes": 9920,
+  "annotation": {
+    "file": "GSE146736_adult.labels.csv",
+    "n_rows": 43642,
+    "sample_filter": [
+      "orig.ident=Female_3"
+    ],
+    "n_rows_after_filter": 7037,
+    "cell_id_column": "cell",
+    "cell_id_regex": "^(?P<barcode>[ACGT]{16})_3$",
+    "n_missing_in_starsolo": 0,
+    "fraction_missing_in_starsolo": 0.0,
+    "max_missing_fraction": 0.05,
+    "missing_examples": []
+  },
+  "starsolo": {
+    "file": "GSM4405006.starsolo.author_cells.h5ad",
+    "n_cells": 7037,
+    "n_genes": 9920,
+    "n_cells_not_used": 0
+  },
+  "x_source": "spliced",
+  "label_column": "active_ident",
+  "n_labels": 68,
+  "label_counts": {
+    "GSC progeny": 221,
+    "GSCs": 101,
+    "Mehlis' gland": 62,
+    "S1": 136,
+    "S1 progeny": 107,
+    "dmrt1+ neoblasts": 76,
+    "early tsp-2+": 64,
+    "early vitellocytes": 47,
+    "egc+": 32,
+    "eled+ neoblasts": 103,
+    "female gametes": 79,
+    "flame cells": 190,
+    "gut": 17,
+    "hes2+": 22,
+    "late vitellocytes": 68,
+    "male gametes": 1,
+    "mature vitellocytes": 22,
+    "meg-1+": 69,
+    "muscle 1": 412,
+    "muscle 2": 147,
+    "muscle 3": 165,
+    "muscle 4": 153,
+    "muscle 5": 71,
+    "muscle 6": 51,
+    "muscle 7": 39,
+    "muscle 8": 19,
+    "neoblast": 375,
+    "neoblast progeny": 115,
+    "neuron 1": 253,
+    "neuron 10": 155,
+    "neuron 11": 60,
+    "neuron 12": 55,
+    "neuron 13": 58,
+    "neuron 14": 57,
+    "neuron 15": 65,
+    "neuron 16": 65,
+    "neuron 17": 75,
+    "neuron 18": 85,
+    "neuron 19": 3,
+    "neuron 2": 83,
+    "neuron 20": 49,
+    "neuron 21": 39,
+    "neuron 22": 35,
+    "neuron 23": 18,
+    "neuron 24": 55,
+    "neuron 25": 13,
+    "neuron 26": 28,
+    "neuron 27": 8,
+    "neuron 28": 11,
+    "neuron 29": 37,
+    "neuron 3": 146,
+    "neuron 30": 169,
+    "neuron 31 (7b2-)": 66,
+    "neuron 4": 75,
+    "neuron 5": 264,
+    "neuron 6": 491,
+    "neuron 7": 183,
+    "neuron 8": 113,
+    "neuron 9": 205,
+    "oesophageal gland": 5,
+    "parenchyma 1": 552,
+    "parenchyma 2": 76,
+    "prom2+": 47,
+    "sm13+": 43,
+    "tegument 1": 234,
+    "tegument 2": 11,
+    "unknown": 48,
+    "zfp-1-1+": 38
+  },
+  "embedding": {
+    "key": "X_umap",
+    "columns": [
+      "umap_1",
+      "umap_2"
+    ]
+  },
+  "label_colors": null,
+  "output_totals": {
+    "X": 33682992.0,
+    "spliced": 33682992.0,
+    "unspliced": 2910180.0,
+    "ambiguous": 208051.0,
+    "gene": 36055244.0
+  },
+  "counts": {
+    "spliced": 33682990.0,
+    "unspliced": 2910180.0,
+    "unspliced_fraction": 0.07952795562669208,
+    "ambiguous": 208051.0,
+    "total": 36801221.0,
+    "fraction_of_total": {
+      "spliced": 0.9152682732999539,
+      "unspliced": 0.07907835449264033,
+      "ambiguous": 0.005653372207405836
+    },
+    "unspliced_fraction_with_ambiguous": 0.07907835449264033
+  },
+  "per_cell_unspliced_fraction": {
+    "n_cells": 7037,
+    "n_cells_zero": 0,
+    "min": 0.005763688760806916,
+    "q25": 0.05513907377566034,
+    "median": 0.07719767960731816,
+    "q75": 0.10939112487100103,
+    "max": 0.3998316498316498
+  },
+  "obs_columns": [
+    "annotation_cell_id",
+    "active_ident",
+    "orig.ident",
+    "nCount_RNA",
+    "nFeature_RNA",
+    "run",
+    "percent.mt",
+    "Group",
+    "nCount_integrated",
+    "nFeature_integrated",
+    "integrated_snn_res.5",
+    "integrated_snn_res.3",
+    "pca_1",
+    "pca_2",
+    "starsolo_barcode",
+    "starsolo_n_umi_gene",
+    "starsolo_n_spliced",
+    "starsolo_n_unspliced",
+    "starsolo_n_ambiguous"
+  ],
+  "fraction_by_label": [
+    {
+      "label": "GSC progeny",
+      "n_cells": 221,
+      "spliced": 2656828.0,
+      "unspliced": 166491.0,
+      "ambiguous": 16675.0,
+      "unspliced_fraction": 0.05896995699033655,
+      "per_cell_median": 0.05541211519364449
+    },
+    {
+      "label": "GSCs",
+      "n_cells": 101,
+      "spliced": 1093040.0,
+      "unspliced": 63219.0,
+      "ambiguous": 6182.0,
+      "unspliced_fraction": 0.05467546630988386,
+      "per_cell_median": 0.051066327528859326
+    },
+    {
+      "label": "Mehlis' gland",
+      "n_cells": 62,
+      "spliced": 294511.0,
+      "unspliced": 35926.0,
+      "ambiguous": 1481.0,
+      "unspliced_fraction": 0.10872269146614937,
+      "per_cell_median": 0.10696919965493404
+    },
+    {
+      "label": "S1",
+      "n_cells": 136,
+      "spliced": 1393863.0,
+      "unspliced": 77685.0,
+      "ambiguous": 7702.0,
+      "unspliced_fraction": 0.05279134625577963,
+      "per_cell_median": 0.045297268182076
+    },
+    {
+      "label": "S1 progeny",
+      "n_cells": 107,
+      "spliced": 1230531.0,
+      "unspliced": 68449.0,
+      "ambiguous": 6844.0,
+      "unspliced_fraction": 0.052694421777086636,
+      "per_cell_median": 0.04851564056584977
+    },
+    {
+      "label": "dmrt1+ neoblasts",
+      "n_cells": 76,
+      "spliced": 478251.0,
+      "unspliced": 40697.0,
+      "ambiguous": 3051.0,
+      "unspliced_fraction": 0.07842211551060993,
+      "per_cell_median": 0.07726791478777253
+    },
+    {
+      "label": "early tsp-2+",
+      "n_cells": 64,
+      "spliced": 358238.0,
+      "unspliced": 24733.0,
+      "ambiguous": 2139.0,
+      "unspliced_fraction": 0.06458191351303362,
+      "per_cell_median": 0.06165782270424297
+    },
+    {
+      "label": "early vitellocytes",
+      "n_cells": 47,
+      "spliced": 267999.0,
+      "unspliced": 23238.0,
+      "ambiguous": 1385.0,
+      "unspliced_fraction": 0.07979068593619629,
+      "per_cell_median": 0.10584588131089459
+    },
+    {
+      "label": "egc+",
+      "n_cells": 32,
+      "spliced": 134836.0,
+      "unspliced": 12470.0,
+      "ambiguous": 812.0,
+      "unspliced_fraction": 0.08465371403744586,
+      "per_cell_median": 0.08089300837275072
+    },
+    {
+      "label": "eled+ neoblasts",
+      "n_cells": 103,
+      "spliced": 538368.0,
+      "unspliced": 42735.0,
+      "ambiguous": 3486.0,
+      "unspliced_fraction": 0.07354117944667296,
+      "per_cell_median": 0.06870960019152501
+    },
+    {
+      "label": "female gametes",
+      "n_cells": 79,
+      "spliced": 525108.0,
+      "unspliced": 20942.0,
+      "ambiguous": 2745.0,
+      "unspliced_fraction": 0.03835179928577969,
+      "per_cell_median": 0.019269776876267748
+    },
+    {
+      "label": "flame cells",
+      "n_cells": 190,
+      "spliced": 851235.0,
+      "unspliced": 79023.0,
+      "ambiguous": 6932.0,
+      "unspliced_fraction": 0.08494740168856382,
+      "per_cell_median": 0.08404976781134763
+    },
+    {
+      "label": "gut",
+      "n_cells": 17,
+      "spliced": 90668.0,
+      "unspliced": 4792.0,
+      "ambiguous": 485.0,
+      "unspliced_fraction": 0.050199036245547876,
+      "per_cell_median": 0.04394046775336641
+    },
+    {
+      "label": "hes2+",
+      "n_cells": 22,
+      "spliced": 81794.0,
+      "unspliced": 6310.0,
+      "ambiguous": 542.0,
+      "unspliced_fraction": 0.0716199037501135,
+      "per_cell_median": 0.06890830308657607
+    },
+    {
+      "label": "late vitellocytes",
+      "n_cells": 68,
+      "spliced": 340253.0,
+      "unspliced": 46084.0,
+      "ambiguous": 2056.0,
+      "unspliced_fraction": 0.11928445890504921,
+      "per_cell_median": 0.17864343958487766
+    },
+    {
+      "label": "male gametes",
+      "n_cells": 1,
+      "spliced": 2732.0,
+      "unspliced": 488.0,
+      "ambiguous": 21.0,
+      "unspliced_fraction": 0.1515527950310559,
+      "per_cell_median": 0.1515527950310559
+    },
+    {
+      "label": "mature vitellocytes",
+      "n_cells": 22,
+      "spliced": 152096.0,
+      "unspliced": 14815.0,
+      "ambiguous": 1010.0,
+      "unspliced_fraction": 0.0887598780188244,
+      "per_cell_median": 0.08485563513933969
+    },
+    {
+      "label": "meg-1+",
+      "n_cells": 69,
+      "spliced": 651413.0,
+      "unspliced": 47693.0,
+      "ambiguous": 3934.0,
+      "unspliced_fraction": 0.06821998380789179,
+      "per_cell_median": 0.06723646723646724
+    },
+    {
+      "label": "muscle 1",
+      "n_cells": 412,
+      "spliced": 1609284.0,
+      "unspliced": 130858.0,
+      "ambiguous": 11541.0,
+      "unspliced_fraction": 0.07519961014675813,
+      "per_cell_median": 0.07060549892148989
+    },
+    {
+      "label": "muscle 2",
+      "n_cells": 147,
+      "spliced": 1082488.0,
+      "unspliced": 52225.0,
+      "ambiguous": 7238.0,
+      "unspliced_fraction": 0.04602485386172539,
+      "per_cell_median": 0.042192046556741025
+    },
+    {
+      "label": "muscle 3",
+      "n_cells": 165,
+      "spliced": 810112.0,
+      "unspliced": 59189.0,
+      "ambiguous": 5267.0,
+      "unspliced_fraction": 0.06808803855051357,
+      "per_cell_median": 0.06781279847182425
+    },
+    {
+      "label": "muscle 4",
+      "n_cells": 153,
+      "spliced": 1020202.0,
+      "unspliced": 71736.0,
+      "ambiguous": 6110.0,
+      "unspliced_fraction": 0.06569603768712143,
+      "per_cell_median": 0.059810167728513844
+    },
+    {
+      "label": "muscle 5",
+      "n_cells": 71,
+      "spliced": 395942.0,
+      "unspliced": 30356.0,
+      "ambiguous": 2417.0,
+      "unspliced_fraction": 0.07120840351115885,
+      "per_cell_median": 0.07096899980503021
+    },
+    {
+      "label": "muscle 6",
+      "n_cells": 51,
+      "spliced": 218476.0,
+      "unspliced": 19795.0,
+      "ambiguous": 1386.0,
+      "unspliced_fraction": 0.08307767206248347,
+      "per_cell_median": 0.07795760200592661
+    },
+    {
+      "label": "muscle 7",
+      "n_cells": 39,
+      "spliced": 225192.0,
+      "unspliced": 15561.0,
+      "ambiguous": 1560.0,
+      "unspliced_fraction": 0.06463470860176197,
+      "per_cell_median": 0.058651530787753696
+    },
+    {
+      "label": "muscle 8",
+      "n_cells": 19,
+      "spliced": 122467.0,
+      "unspliced": 8872.0,
+      "ambiguous": 658.0,
+      "unspliced_fraction": 0.06755038488187058,
+      "per_cell_median": 0.06639004149377593
+    },
+    {
+      "label": "neoblast",
+      "n_cells": 375,
+      "spliced": 2027090.0,
+      "unspliced": 171658.0,
+      "ambiguous": 12747.0,
+      "unspliced_fraction": 0.07807079301493396,
+      "per_cell_median": 0.07747747747747748
+    },
+    {
+      "label": "neoblast progeny",
+      "n_cells": 115,
+      "spliced": 447550.0,
+      "unspliced": 36920.0,
+      "ambiguous": 2854.0,
+      "unspliced_fraction": 0.07620698908085125,
+      "per_cell_median": 0.07261247040252565
+    },
+    {
+      "label": "neuron 1",
+      "n_cells": 253,
+      "spliced": 780794.0,
+      "unspliced": 68555.0,
+      "ambiguous": 4635.0,
+      "unspliced_fraction": 0.08071475918615316,
+      "per_cell_median": 0.07311028500619579
+    },
+    {
+      "label": "neuron 10",
+      "n_cells": 155,
+      "spliced": 393102.0,
+      "unspliced": 36523.0,
+      "ambiguous": 2187.0,
+      "unspliced_fraction": 0.08501134710503346,
+      "per_cell_median": 0.08012968967114405
+    },
+    {
+      "label": "neuron 11",
+      "n_cells": 60,
+      "spliced": 232746.0,
+      "unspliced": 18818.0,
+      "ambiguous": 1543.0,
+      "unspliced_fraction": 0.07480402601326104,
+      "per_cell_median": 0.0735809518603697
+    },
+    {
+      "label": "neuron 12",
+      "n_cells": 55,
+      "spliced": 279092.0,
+      "unspliced": 23363.0,
+      "ambiguous": 1613.0,
+      "unspliced_fraction": 0.07724454877585095,
+      "per_cell_median": 0.07372764786795048
+    },
+    {
+      "label": "neuron 13",
+      "n_cells": 58,
+      "spliced": 230165.0,
+      "unspliced": 21396.0,
+      "ambiguous": 1436.0,
+      "unspliced_fraction": 0.0850529295081511,
+      "per_cell_median": 0.08423255800490181
+    },
+    {
+      "label": "neuron 14",
+      "n_cells": 57,
+      "spliced": 272411.0,
+      "unspliced": 22470.0,
+      "ambiguous": 1560.0,
+      "unspliced_fraction": 0.07620022992325717,
+      "per_cell_median": 0.0686641697877653
+    },
+    {
+      "label": "neuron 15",
+      "n_cells": 65,
+      "spliced": 308065.0,
+      "unspliced": 28353.0,
+      "ambiguous": 1764.0,
+      "unspliced_fraction": 0.08427908138090114,
+      "per_cell_median": 0.0755608028335301
+    },
+    {
+      "label": "neuron 16",
+      "n_cells": 65,
+      "spliced": 162984.0,
+      "unspliced": 17663.0,
+      "ambiguous": 1057.0,
+      "unspliced_fraction": 0.09777632620525112,
+      "per_cell_median": 0.0976271186440678
+    },
+    {
+      "label": "neuron 17",
+      "n_cells": 75,
+      "spliced": 360585.0,
+      "unspliced": 25900.0,
+      "ambiguous": 2096.0,
+      "unspliced_fraction": 0.0670142437610774,
+      "per_cell_median": 0.05755523877405559
+    },
+    {
+      "label": "neuron 18",
+      "n_cells": 85,
+      "spliced": 377061.0,
+      "unspliced": 29045.0,
+      "ambiguous": 2235.0,
+      "unspliced_fraction": 0.07152073596548685,
+      "per_cell_median": 0.06448290070045323
+    },
+    {
+      "label": "neuron 19",
+      "n_cells": 3,
+      "spliced": 14628.0,
+      "unspliced": 939.0,
+      "ambiguous": 59.0,
+      "unspliced_fraction": 0.06031990749662748,
+      "per_cell_median": 0.058095952023988005
+    },
+    {
+      "label": "neuron 2",
+      "n_cells": 83,
+      "spliced": 185196.0,
+      "unspliced": 19435.0,
+      "ambiguous": 1152.0,
+      "unspliced_fraction": 0.09497583455097224,
+      "per_cell_median": 0.08857242097950677
+    },
+    {
+      "label": "neuron 20",
+      "n_cells": 49,
+      "spliced": 169328.0,
+      "unspliced": 13258.0,
+      "ambiguous": 1382.0,
+      "unspliced_fraction": 0.07261235801211484,
+      "per_cell_median": 0.07218918545152814
+    },
+    {
+      "label": "neuron 21",
+      "n_cells": 39,
+      "spliced": 180658.0,
+      "unspliced": 17393.0,
+      "ambiguous": 1159.0,
+      "unspliced_fraction": 0.08782081383078096,
+      "per_cell_median": 0.07851943627071395
+    },
+    {
+      "label": "neuron 22",
+      "n_cells": 35,
+      "spliced": 226756.0,
+      "unspliced": 13431.0,
+      "ambiguous": 907.0,
+      "unspliced_fraction": 0.055918929833837804,
+      "per_cell_median": 0.07816326530612244
+    },
+    {
+      "label": "neuron 23",
+      "n_cells": 18,
+      "spliced": 118513.0,
+      "unspliced": 9984.0,
+      "ambiguous": 744.0,
+      "unspliced_fraction": 0.07769831202284878,
+      "per_cell_median": 0.07058467793472456
+    },
+    {
+      "label": "neuron 24",
+      "n_cells": 55,
+      "spliced": 167724.0,
+      "unspliced": 17118.0,
+      "ambiguous": 1014.0,
+      "unspliced_fraction": 0.09260882267017237,
+      "per_cell_median": 0.08525202240199128
+    },
+    {
+      "label": "neuron 25",
+      "n_cells": 13,
+      "spliced": 47660.0,
+      "unspliced": 3174.0,
+      "ambiguous": 327.0,
+      "unspliced_fraction": 0.06243852539638824,
+      "per_cell_median": 0.06454316848281642
+    },
+    {
+      "label": "neuron 26",
+      "n_cells": 28,
+      "spliced": 54082.0,
+      "unspliced": 6402.0,
+      "ambiguous": 364.0,
+      "unspliced_fraction": 0.10584617419482839,
+      "per_cell_median": 0.10383335501619237
+    },
+    {
+      "label": "neuron 27",
+      "n_cells": 8,
+      "spliced": 45531.0,
+      "unspliced": 4501.0,
+      "ambiguous": 283.0,
+      "unspliced_fraction": 0.0899624240486089,
+      "per_cell_median": 0.08734316265933573
+    },
+    {
+      "label": "neuron 28",
+      "n_cells": 11,
+      "spliced": 72005.0,
+      "unspliced": 6109.0,
+      "ambiguous": 398.0,
+      "unspliced_fraction": 0.07820621143456999,
+      "per_cell_median": 0.0806724585354846
+    },
+    {
+      "label": "neuron 29",
+      "n_cells": 37,
+      "spliced": 132027.0,
+      "unspliced": 10832.0,
+      "ambiguous": 676.0,
+      "unspliced_fraction": 0.07582301430081409,
+      "per_cell_median": 0.08050713153724247
+    },
+    {
+      "label": "neuron 3",
+      "n_cells": 146,
+      "spliced": 448542.0,
+      "unspliced": 39722.0,
+      "ambiguous": 2596.0,
+      "unspliced_fraction": 0.08135353005750987,
+      "per_cell_median": 0.07630195054756886
+    },
+    {
+      "label": "neuron 30",
+      "n_cells": 169,
+      "spliced": 350871.0,
+      "unspliced": 37551.0,
+      "ambiguous": 2251.0,
+      "unspliced_fraction": 0.0966757804655761,
+      "per_cell_median": 0.09077878643096035
+    },
+    {
+      "label": "neuron 31 (7b2-)",
+      "n_cells": 66,
+      "spliced": 456476.0,
+      "unspliced": 39411.0,
+      "ambiguous": 1965.0,
+      "unspliced_fraction": 0.07947576766481074,
+      "per_cell_median": 0.06997809460531237
+    },
+    {
+      "label": "neuron 4",
+      "n_cells": 75,
+      "spliced": 193758.0,
+      "unspliced": 24330.0,
+      "ambiguous": 1182.0,
+      "unspliced_fraction": 0.1115604710025311,
+      "per_cell_median": 0.09795530194959581
+    },
+    {
+      "label": "neuron 5",
+      "n_cells": 264,
+      "spliced": 621702.0,
+      "unspliced": 69746.0,
+      "ambiguous": 4199.0,
+      "unspliced_fraction": 0.10086947970057039,
+      "per_cell_median": 0.09078039094109198
+    },
+    {
+      "label": "neuron 6",
+      "n_cells": 491,
+      "spliced": 1314610.0,
+      "unspliced": 137892.0,
+      "ambiguous": 8305.0,
+      "unspliced_fraction": 0.09493412057263949,
+      "per_cell_median": 0.0866081648225868
+    },
+    {
+      "label": "neuron 7",
+      "n_cells": 183,
+      "spliced": 672580.0,
+      "unspliced": 56599.0,
+      "ambiguous": 4173.0,
+      "unspliced_fraction": 0.07762017282450537,
+      "per_cell_median": 0.07394468704512373
+    },
+    {
+      "label": "neuron 8",
+      "n_cells": 113,
+      "spliced": 581382.0,
+      "unspliced": 41834.0,
+      "ambiguous": 2850.0,
+      "unspliced_fraction": 0.06712600446715103,
+      "per_cell_median": 0.061339907192575406
+    },
+    {
+      "label": "neuron 9",
+      "n_cells": 205,
+      "spliced": 474624.0,
+      "unspliced": 56358.0,
+      "ambiguous": 3013.0,
+      "unspliced_fraction": 0.10613919115902234,
+      "per_cell_median": 0.09513960703205791
+    },
+    {
+      "label": "oesophageal gland",
+      "n_cells": 5,
+      "spliced": 21948.0,
+      "unspliced": 1577.0,
+      "ambiguous": 139.0,
+      "unspliced_fraction": 0.06703506907545165,
+      "per_cell_median": 0.06347438752783964
+    },
+    {
+      "label": "parenchyma 1",
+      "n_cells": 552,
+      "spliced": 1953377.0,
+      "unspliced": 367687.0,
+      "ambiguous": 12670.0,
+      "unspliced_fraction": 0.15841312432574026,
+      "per_cell_median": 0.1628883230289067
+    },
+    {
+      "label": "parenchyma 2",
+      "n_cells": 76,
+      "spliced": 192175.0,
+      "unspliced": 52268.0,
+      "ambiguous": 1367.0,
+      "unspliced_fraction": 0.21382489987440834,
+      "per_cell_median": 0.20543204829014577
+    },
+    {
+      "label": "prom2+",
+      "n_cells": 47,
+      "spliced": 222519.0,
+      "unspliced": 16188.0,
+      "ambiguous": 1331.0,
+      "unspliced_fraction": 0.0678153552262816,
+      "per_cell_median": 0.06446898343618057
+    },
+    {
+      "label": "sm13+",
+      "n_cells": 43,
+      "spliced": 200226.0,
+      "unspliced": 10834.0,
+      "ambiguous": 1052.0,
+      "unspliced_fraction": 0.05133137496446508,
+      "per_cell_median": 0.01717637201508169
+    },
+    {
+      "label": "tegument 1",
+      "n_cells": 234,
+      "spliced": 1332728.0,
+      "unspliced": 93916.0,
+      "ambiguous": 8272.0,
+      "unspliced_fraction": 0.06583001786009685,
+      "per_cell_median": 0.056911323341058626
+    },
+    {
+      "label": "tegument 2",
+      "n_cells": 11,
+      "spliced": 69118.0,
+      "unspliced": 4874.0,
+      "ambiguous": 576.0,
+      "unspliced_fraction": 0.06587198616066602,
+      "per_cell_median": 0.04125716625716626
+    },
+    {
+      "label": "unknown",
+      "n_cells": 48,
+      "spliced": 218174.0,
+      "unspliced": 46191.0,
+      "ambiguous": 1492.0,
+      "unspliced_fraction": 0.17472433945492027,
+      "per_cell_median": 0.17533759657052705
+    },
+    {
+      "label": "zfp-1-1+",
+      "n_cells": 38,
+      "spliced": 446500.0,
+      "unspliced": 25580.0,
+      "ambiguous": 2767.0,
+      "unspliced_fraction": 0.05418573123199458,
+      "per_cell_median": 0.051705487809188135
+    }
+  ],
+  "container": {
+    "uri": "<ECR_REGISTRY>/rnavelocity/scvelo:scvelo0.3.4-8",
+    "digest": "sha256:c5fcf7b704bf6cdfd2e65e5d5b95892be314d395edf2cc333c36d461763600b8",
+    "revision": "9cfd4705e807d6786f7a4ea95a339ab91ccd6799"
+  },
+  "rnavelocity_version": "0.1.0",
+  "python": "3.12.16",
+  "packages": {
+    "anndata": "0.12.10",
+    "numpy": "2.3.5",
+    "scipy": "1.16.3",
+    "pandas": "2.3.3",
+    "matplotlib": "3.10.8",
+    "h5py": "3.15.1"
+  }
+}

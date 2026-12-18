@@ -1,0 +1,204 @@
+{
+  "geo_id": "GSE95315",
+  "container": {
+    "uri": "<ECR_REGISTRY>/rnavelocity/scvelo:scvelo0.3.4-4",
+    "digest": "sha256:fbb88254442bc6af7f8295fdb9ecf9a201cc30307c7090903dbfac27cbdf2b53",
+    "revision": "0384fb044c84c626442d6579bc0b8eb7c9606745"
+  },
+  "rnavelocity_version": "0.1.0",
+  "python": "3.12.16",
+  "packages": {
+    "scvelo": "0.3.4",
+    "scanpy": "1.11.5",
+    "anndata": "0.12.10",
+    "numpy": "2.3.5",
+    "scipy": "1.16.3",
+    "pandas": "2.3.3",
+    "scikit-learn": "1.7.2",
+    "umap-learn": "0.5.11",
+    "numba": "0.63.1",
+    "matplotlib": "3.10.8",
+    "loompy": "3.0.8",
+    "h5py": "3.15.1"
+  },
+  "config": {
+    "geo_id": "GSE95315",
+    "label_column": "clusters",
+    "annotation_cell_id": null,
+    "cell_id_slice": [],
+    "label_color_column": null,
+    "label_palette": "data",
+    "latent_time_root": null,
+    "subset": null,
+    "preprocess": {
+      "min_shared_counts": 30,
+      "n_top_genes": 2000,
+      "n_pcs": 30,
+      "n_neighbors": 30
+    },
+    "embeddings": [
+      {
+        "basis": "umap",
+        "from": "obsm",
+        "key": "X_umap",
+        "role": "primary"
+      }
+    ],
+    "expected_transitions": {
+      "label_column": "clusters",
+      "pairs": [
+        [
+          "nIPC",
+          "Neuroblast"
+        ],
+        [
+          "Neuroblast",
+          "Granule immature"
+        ],
+        [
+          "Granule immature",
+          "Granule mature"
+        ],
+        [
+          "OPC",
+          "OL"
+        ]
+      ],
+      "caution": [
+        {
+          "pair": [
+            "OPC",
+            "OL"
+          ],
+          "reason": "定常状態モデルでは OPC が OL から離れる向きになると報告されている（scVelo 論文 Fig. 2a）。動的モデルと比べて解釈する"
+        }
+      ]
+    },
+    "sources": {
+      "preprocess": "scVelo チュートリアル（theislab/scvelo_notebooks の DentateGyrus.ipynb、コミット 2425e7f）の filter_and_normalize(min_shared_counts=30, n_top_genes=2000) と moments(n_pcs=30, n_neighbors=30)",
+      "embeddings": "h5ad に入っている X_umap（チュートリアルの図と同じ）",
+      "expected_transitions": "scVelo 論文（Bergen et al. 2020、bioRxiv 版 Fig. 2a：https://www.biorxiv.org/content/10.1101/820936v1.full ）。docs/survey/practice_candidates.md の「既知の方向」"
+    }
+  },
+  "steps": [
+    {
+      "step": "prepare",
+      "n_cells_input": 2930,
+      "n_genes_input": 13913,
+      "n_cells_label_missing": 0,
+      "label_colors": {
+        "palette": "data",
+        "source": "matrix の uns の色（クラスタ名で対応づけ）",
+        "colors": {
+          "nIPC": "#d0e1f2",
+          "Neuroblast": "#79b5d9",
+          "Granule immature": "#2575b7",
+          "Granule mature": "#08306b",
+          "OPC": "#fc8a6a",
+          "OL": "#f14432",
+          "Astrocytes": "#3ba458",
+          "Cajal Retzius": "#404040",
+          "Cck-Tox": "#7a7a7a",
+          "Endothelial": "#fda762",
+          "GABA": "#6950a3",
+          "Microglia": "#e1bfb0",
+          "Mossy": "#e5d8bd",
+          "Radial Glia-like": "#98d594"
+        }
+      },
+      "embeddings": [
+        {
+          "basis": "umap",
+          "from": "obsm",
+          "key": "X_umap",
+          "role": "primary",
+          "status": "obsm[X_umap] をそのまま使う"
+        }
+      ],
+      "n_cells": 2930,
+      "n_genes": 13913,
+      "cells_per_label": {
+        "Granule mature": 1070,
+        "Granule immature": 785,
+        "Neuroblast": 417,
+        "Astrocytes": 120,
+        "Endothelial": 87,
+        "Microglia": 81,
+        "Mossy": 75,
+        "GABA": 61,
+        "OPC": 53,
+        "Radial Glia-like": 51,
+        "OL": 50,
+        "Cajal Retzius": 34,
+        "Cck-Tox": 27,
+        "nIPC": 19
+      },
+      "seconds": 0.5
+    },
+    {
+      "step": "preprocess",
+      "params": {
+        "min_shared_counts": 30,
+        "n_top_genes": 2000,
+        "n_pcs": 30,
+        "n_neighbors": 30,
+        "n_top_genes_used": 2000,
+        "n_pcs_used": 30
+      },
+      "n_cells": 2930,
+      "n_genes_input": 13913,
+      "n_genes_after_min_shared_counts": 2894,
+      "n_genes_after_hvg": 2000,
+      "recomputed_embeddings": [],
+      "seconds": 19.6
+    },
+    {
+      "step": "velocity",
+      "mode": "stochastic",
+      "n_jobs": 2,
+      "n_velocity_genes": 519,
+      "seconds_velocity_graph": 11.3,
+      "embeddings": [
+        "umap"
+      ],
+      "seconds": 12.7
+    },
+    {
+      "step": "velocity",
+      "mode": "dynamical",
+      "n_jobs": 16,
+      "seconds_recover_dynamics": 50.0,
+      "n_velocity_genes": 790,
+      "seconds_velocity_graph": 4.1,
+      "latent_time_root": {
+        "specified": false,
+        "method": "scVelo の自動推定（terminal_states）"
+      },
+      "latent_time": "ok",
+      "embeddings": [
+        "umap"
+      ],
+      "seconds": 56.9
+    },
+    {
+      "step": "summarize",
+      "mode": "stochastic",
+      "figures": [
+        "GSE95315.stochastic.umap.stream.png",
+        "GSE95315.stochastic.umap.arrow.png"
+      ],
+      "seconds": 3.0
+    },
+    {
+      "step": "summarize",
+      "mode": "dynamical",
+      "figures": [
+        "GSE95315.dynamical.umap.stream.png",
+        "GSE95315.dynamical.umap.arrow.png",
+        "GSE95315.dynamical.umap.latent_time.png"
+      ],
+      "seconds": 4.3
+    }
+  ],
+  "written_at": "2026-11-17T12:03:24+0000"
+}

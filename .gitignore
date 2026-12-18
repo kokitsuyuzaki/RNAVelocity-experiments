@@ -1,0 +1,29 @@
+# 大容量ファイル（S3に置く）
+*.fastq*
+*.fq*
+*.bam
+*.bai
+*.loom
+*.h5ad
+*.h5
+data/
+results/
+
+# ワークフロー登録用のアーカイブ
+*.zip
+
+# 環境固有の設定
+config/aws.env
+
+# macOS
+.DS_Store
+
+# run の記録・取得したファイル・一時ファイル（手元専用）
+local/
+
+# 報告書の出来上がり（scripts/build_report.sh で作り直せる。コミットするかは docs/report/README.md の案）
+docs/report/build/
+
+# Python のキャッシュ
+__pycache__/
+*.pyc

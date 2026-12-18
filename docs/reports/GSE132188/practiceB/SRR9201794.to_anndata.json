@@ -1,0 +1,94 @@
+{
+  "sample_id": "SRR9201794",
+  "solo_out": "Solo.out",
+  "n_genes": 27998,
+  "n_raw_barcodes": 737280,
+  "n_raw_barcodes_any_count": 692034,
+  "n_raw_barcodes_gene_umi_ge1": 685265,
+  "last_raw_barcode": "TTTGTCATCTTTCCTC",
+  "matrices": {
+    "X": {
+      "file": "Gene/raw/matrix.mtx",
+      "nnz": 50487950,
+      "total": 198995947.0,
+      "all_integer": true,
+      "seconds": 14.6
+    },
+    "spliced": {
+      "file": "Velocyto/raw/spliced.mtx",
+      "nnz": 53774467,
+      "total": 167123731.0,
+      "all_integer": true,
+      "seconds": 15.5
+    },
+    "unspliced": {
+      "file": "Velocyto/raw/unspliced.mtx",
+      "nnz": 53774467,
+      "total": 13007289.0,
+      "all_integer": true,
+      "seconds": 15.0
+    },
+    "ambiguous": {
+      "file": "Velocyto/raw/ambiguous.mtx",
+      "nnz": 53774467,
+      "total": 5467287.0,
+      "all_integer": true,
+      "seconds": 14.9
+    }
+  },
+  "cell_sets": [
+    {
+      "label": "expected_3000",
+      "cell_barcodes_file": "barcodes.tsv",
+      "h5ad": "SRR9201794.starsolo.expected_3000.h5ad",
+      "n_cells": 11308,
+      "n_genes": 27998,
+      "totals": {
+        "X": 184609060.0,
+        "spliced": 154920259.0,
+        "unspliced": 11910697.0,
+        "ambiguous": 5034017.0
+      },
+      "n_cells_zero_gene_umi": 0,
+      "n_cells_zero_velocyto": 0
+    },
+    {
+      "label": "expected_10000",
+      "cell_barcodes_file": "SRR9201794.Gene.refiltered_10000.barcodes.tsv",
+      "h5ad": "SRR9201794.starsolo.expected_10000.h5ad",
+      "n_cells": 11436,
+      "n_genes": 27998,
+      "totals": {
+        "X": 185166295.0,
+        "spliced": 155385733.0,
+        "unspliced": 11993751.0,
+        "ambiguous": 5057429.0
+      },
+      "n_cells_zero_gene_umi": 0,
+      "n_cells_zero_velocyto": 0
+    }
+  ],
+  "raw_barcodes_table": "SRR9201794.raw_barcodes.tsv.gz",
+  "seconds": 131.5,
+  "rnavelocity_version": "0.1.0",
+  "revision": "a0dbc4ee945d235027d5083702054dc137bf8480",
+  "python": "3.12.16",
+  "packages": {
+    "anndata": "0.12.10",
+    "numpy": "2.3.5",
+    "scipy": "1.16.3",
+    "pandas": "2.3.3",
+    "matplotlib": "3.10.8",
+    "h5py": "3.15.1"
+  },
+  "velocyto_filtered": {
+    "expected_3000": {
+      "n_velocyto_filtered": 11308,
+      "same_barcodes": true
+    },
+    "expected_10000": {
+      "n_velocyto_filtered": 11308,
+      "same_barcodes": false
+    }
+  }
+}

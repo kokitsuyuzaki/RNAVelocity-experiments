@@ -1,0 +1,389 @@
+{
+  "metrics_version": 2,
+  "geo_id": "GSE229578_SEM",
+  "label_column": "cell_type",
+  "definitions": "docs/methods.md 1節（CBDir は埋め込み上、ICVCoh は高次元。近傍は前処理の kNN）",
+  "embeddings": [
+    {
+      "basis": "umap",
+      "role": "primary",
+      "from": "recompute"
+    }
+  ],
+  "pairs": [
+    [
+      "Epiblast_1",
+      "Posterior_Epiblast_2"
+    ],
+    [
+      "Epiblast_1",
+      "Commited_Epiblast_3"
+    ],
+    [
+      "YS_1",
+      "SYS"
+    ],
+    [
+      "YS_2",
+      "SYS"
+    ],
+    [
+      "Early_ExEM_2",
+      "ExEM_1"
+    ],
+    [
+      "CTB_like",
+      "STB_like"
+    ]
+  ],
+  "caution": [
+    {
+      "pair": [
+        "Early_ExEM_2",
+        "ExEM_1"
+      ],
+      "reason": "論文に ExEM の擬似時間は無い。解析のコードの Early_vs_Late_ExEM_markers.csv（Seurat の cluster 2・8 を早い ExEM、6・0 を遅い ExEM として比べた差の表）と、クラスタ名（Early_ExEM_2 = cluster 2、ExEM_1 = cluster 0）からの推測"
+    },
+    {
+      "pair": [
+        "CTB_like",
+        "STB_like"
+      ],
+      "reason": "細胞が少ない（CTB_like 31、STB_like 100。どちらも Day4 だけ）。論文に栄養膜の擬似時間は無く、栄養膜の細胞（CTB）が融合して合胞体栄養膜（STB）になるという一般の知見による（論文は CTB_like を羊膜の cluster 10 の一部としている。ED Fig. 12d・e）"
+    },
+    {
+      "pair": [
+        "YS_2",
+        "SYS"
+      ],
+      "reason": "論文は YS の系列を「YS-like から SYS-like へ」としている（ED Fig. 13c）。本文は YS-like を cluster 3・5・9、ED Fig. 13b の凡例は「2つの YS-like のクラスタ（3 と 9）」と食い違い、cluster 5（YS_2）が擬似時間に入っているかは分からない"
+    }
+  ],
+  "models": {
+    "stochastic": {
+      "n_cells": 12190,
+      "n_velocity_genes_used": 862,
+      "n_neighbors_per_cell": {
+        "min": 29,
+        "max": 29
+      },
+      "cbdir": {
+        "umap": {
+          "role": "primary",
+          "from": "recompute",
+          "per_pair": {
+            "Epiblast_1 -> Posterior_Epiblast_2": {
+              "source": "Epiblast_1",
+              "target": "Posterior_Epiblast_2",
+              "score": -0.31362560269990064,
+              "n_source_cells": 1483,
+              "n_boundary_cells": 1169,
+              "n_target_cells": 1265,
+              "caution": false,
+              "caution_reason": null
+            },
+            "Epiblast_1 -> Commited_Epiblast_3": {
+              "source": "Epiblast_1",
+              "target": "Commited_Epiblast_3",
+              "score": 0.1958329533903468,
+              "n_source_cells": 1483,
+              "n_boundary_cells": 562,
+              "n_target_cells": 898,
+              "caution": false,
+              "caution_reason": null
+            },
+            "YS_1 -> SYS": {
+              "source": "YS_1",
+              "target": "SYS",
+              "score": 0.34861290179362897,
+              "n_source_cells": 1344,
+              "n_boundary_cells": 406,
+              "n_target_cells": 448,
+              "caution": false,
+              "caution_reason": null
+            },
+            "YS_2 -> SYS": {
+              "source": "YS_2",
+              "target": "SYS",
+              "score": -0.08690614064072048,
+              "n_source_cells": 957,
+              "n_boundary_cells": 4,
+              "n_target_cells": 448,
+              "caution": true,
+              "caution_reason": "論文は YS の系列を「YS-like から SYS-like へ」としている（ED Fig. 13c）。本文は YS-like を cluster 3・5・9、ED Fig. 13b の凡例は「2つの YS-like のクラスタ（3 と 9）」と食い違い、cluster 5（YS_2）が擬似時間に入っているかは分からない"
+            },
+            "Early_ExEM_2 -> ExEM_1": {
+              "source": "Early_ExEM_2",
+              "target": "ExEM_1",
+              "score": 0.607673265562141,
+              "n_source_cells": 1431,
+              "n_boundary_cells": 567,
+              "n_target_cells": 1963,
+              "caution": true,
+              "caution_reason": "論文に ExEM の擬似時間は無い。解析のコードの Early_vs_Late_ExEM_markers.csv（Seurat の cluster 2・8 を早い ExEM、6・0 を遅い ExEM として比べた差の表）と、クラスタ名（Early_ExEM_2 = cluster 2、ExEM_1 = cluster 0）からの推測"
+            },
+            "CTB_like -> STB_like": {
+              "source": "CTB_like",
+              "target": "STB_like",
+              "score": 0.9925026321572782,
+              "n_source_cells": 31,
+              "n_boundary_cells": 1,
+              "n_target_cells": 100,
+              "caution": true,
+              "caution_reason": "細胞が少ない（CTB_like 31、STB_like 100。どちらも Day4 だけ）。論文に栄養膜の擬似時間は無く、栄養膜の細胞（CTB）が融合して合胞体栄養膜（STB）になるという一般の知見による（論文は CTB_like を羊膜の cluster 10 の一部としている。ED Fig. 12d・e）"
+            }
+          },
+          "mean": 0.29068166826046227
+        }
+      },
+      "icvcoh": {
+        "per_cluster": {
+          "Amnion": {
+            "score": 0.9097509676476543,
+            "n_cells": 381,
+            "n_scored_cells": 377
+          },
+          "CTB_like": {
+            "score": 0.9704717961307776,
+            "n_cells": 31,
+            "n_scored_cells": 31
+          },
+          "Commited_Epiblast_3": {
+            "score": 0.8903866529544443,
+            "n_cells": 898,
+            "n_scored_cells": 895
+          },
+          "Early_ExEM_2": {
+            "score": 0.9275066118851035,
+            "n_cells": 1431,
+            "n_scored_cells": 1429
+          },
+          "Epiblast_1": {
+            "score": 0.9133241723937696,
+            "n_cells": 1483,
+            "n_scored_cells": 1481
+          },
+          "Epiblast_4": {
+            "score": 0.7040900726259819,
+            "n_cells": 265,
+            "n_scored_cells": 255
+          },
+          "ExEM_1": {
+            "score": 0.9226943076033923,
+            "n_cells": 1963,
+            "n_scored_cells": 1963
+          },
+          "ExEM_3": {
+            "score": 0.8982718195198232,
+            "n_cells": 905,
+            "n_scored_cells": 902
+          },
+          "ExEM_4": {
+            "score": 0.9247197893251289,
+            "n_cells": 662,
+            "n_scored_cells": 661
+          },
+          "ExEM_like": {
+            "score": 0.9316922277747685,
+            "n_cells": 37,
+            "n_scored_cells": 37
+          },
+          "Posterior_Epiblast_2": {
+            "score": 0.8855407654226357,
+            "n_cells": 1265,
+            "n_scored_cells": 1261
+          },
+          "STB_like": {
+            "score": 0.9673830595173547,
+            "n_cells": 100,
+            "n_scored_cells": 100
+          },
+          "SYS": {
+            "score": 0.9108402021414292,
+            "n_cells": 448,
+            "n_scored_cells": 448
+          },
+          "Trophoblast": {
+            "score": 0.944083577618584,
+            "n_cells": 20,
+            "n_scored_cells": 18
+          },
+          "YS_1": {
+            "score": 0.9156985196687004,
+            "n_cells": 1344,
+            "n_scored_cells": 1342
+          },
+          "YS_2": {
+            "score": 0.9193691587765006,
+            "n_cells": 957,
+            "n_scored_cells": 945
+          }
+        },
+        "mean": 0.908488981312878
+      }
+    },
+    "dynamical": {
+      "n_cells": 12190,
+      "n_velocity_genes_used": 485,
+      "n_neighbors_per_cell": {
+        "min": 29,
+        "max": 29
+      },
+      "cbdir": {
+        "umap": {
+          "role": "primary",
+          "from": "recompute",
+          "per_pair": {
+            "Epiblast_1 -> Posterior_Epiblast_2": {
+              "source": "Epiblast_1",
+              "target": "Posterior_Epiblast_2",
+              "score": -0.21649661286738933,
+              "n_source_cells": 1483,
+              "n_boundary_cells": 1169,
+              "n_target_cells": 1265,
+              "caution": false,
+              "caution_reason": null
+            },
+            "Epiblast_1 -> Commited_Epiblast_3": {
+              "source": "Epiblast_1",
+              "target": "Commited_Epiblast_3",
+              "score": -0.1119686122345838,
+              "n_source_cells": 1483,
+              "n_boundary_cells": 562,
+              "n_target_cells": 898,
+              "caution": false,
+              "caution_reason": null
+            },
+            "YS_1 -> SYS": {
+              "source": "YS_1",
+              "target": "SYS",
+              "score": 0.5172235700626763,
+              "n_source_cells": 1344,
+              "n_boundary_cells": 406,
+              "n_target_cells": 448,
+              "caution": false,
+              "caution_reason": null
+            },
+            "YS_2 -> SYS": {
+              "source": "YS_2",
+              "target": "SYS",
+              "score": 0.7735850187482652,
+              "n_source_cells": 957,
+              "n_boundary_cells": 4,
+              "n_target_cells": 448,
+              "caution": true,
+              "caution_reason": "論文は YS の系列を「YS-like から SYS-like へ」としている（ED Fig. 13c）。本文は YS-like を cluster 3・5・9、ED Fig. 13b の凡例は「2つの YS-like のクラスタ（3 と 9）」と食い違い、cluster 5（YS_2）が擬似時間に入っているかは分からない"
+            },
+            "Early_ExEM_2 -> ExEM_1": {
+              "source": "Early_ExEM_2",
+              "target": "ExEM_1",
+              "score": 0.5764628792543238,
+              "n_source_cells": 1431,
+              "n_boundary_cells": 567,
+              "n_target_cells": 1963,
+              "caution": true,
+              "caution_reason": "論文に ExEM の擬似時間は無い。解析のコードの Early_vs_Late_ExEM_markers.csv（Seurat の cluster 2・8 を早い ExEM、6・0 を遅い ExEM として比べた差の表）と、クラスタ名（Early_ExEM_2 = cluster 2、ExEM_1 = cluster 0）からの推測"
+            },
+            "CTB_like -> STB_like": {
+              "source": "CTB_like",
+              "target": "STB_like",
+              "score": 0.948993968664198,
+              "n_source_cells": 31,
+              "n_boundary_cells": 1,
+              "n_target_cells": 100,
+              "caution": true,
+              "caution_reason": "細胞が少ない（CTB_like 31、STB_like 100。どちらも Day4 だけ）。論文に栄養膜の擬似時間は無く、栄養膜の細胞（CTB）が融合して合胞体栄養膜（STB）になるという一般の知見による（論文は CTB_like を羊膜の cluster 10 の一部としている。ED Fig. 12d・e）"
+            }
+          },
+          "mean": 0.4146333686045817
+        }
+      },
+      "icvcoh": {
+        "per_cluster": {
+          "Amnion": {
+            "score": 0.8063195739939812,
+            "n_cells": 381,
+            "n_scored_cells": 377
+          },
+          "CTB_like": {
+            "score": 0.7209920585338188,
+            "n_cells": 31,
+            "n_scored_cells": 31
+          },
+          "Commited_Epiblast_3": {
+            "score": 0.7768598612413885,
+            "n_cells": 898,
+            "n_scored_cells": 895
+          },
+          "Early_ExEM_2": {
+            "score": 0.8213410414954867,
+            "n_cells": 1431,
+            "n_scored_cells": 1429
+          },
+          "Epiblast_1": {
+            "score": 0.7214528016519851,
+            "n_cells": 1483,
+            "n_scored_cells": 1481
+          },
+          "Epiblast_4": {
+            "score": 0.7248281181961757,
+            "n_cells": 265,
+            "n_scored_cells": 255
+          },
+          "ExEM_1": {
+            "score": 0.8299542176929121,
+            "n_cells": 1963,
+            "n_scored_cells": 1963
+          },
+          "ExEM_3": {
+            "score": 0.8093285285011261,
+            "n_cells": 905,
+            "n_scored_cells": 902
+          },
+          "ExEM_4": {
+            "score": 0.7969757936128101,
+            "n_cells": 662,
+            "n_scored_cells": 661
+          },
+          "ExEM_like": {
+            "score": 0.900289321548093,
+            "n_cells": 37,
+            "n_scored_cells": 37
+          },
+          "Posterior_Epiblast_2": {
+            "score": 0.7610663527248616,
+            "n_cells": 1265,
+            "n_scored_cells": 1261
+          },
+          "STB_like": {
+            "score": 0.9356737533773632,
+            "n_cells": 100,
+            "n_scored_cells": 100
+          },
+          "SYS": {
+            "score": 0.7512107165398122,
+            "n_cells": 448,
+            "n_scored_cells": 448
+          },
+          "Trophoblast": {
+            "score": 0.8894574070173429,
+            "n_cells": 20,
+            "n_scored_cells": 18
+          },
+          "YS_1": {
+            "score": 0.8798556793705256,
+            "n_cells": 1344,
+            "n_scored_cells": 1342
+          },
+          "YS_2": {
+            "score": 0.940652861776002,
+            "n_cells": 957,
+            "n_scored_cells": 945
+          }
+        },
+        "mean": 0.8166411304546053
+      }
+    }
+  },
+  "revision": "3109f6192b5e7ebd48b7fc5ddd857636b3fe5ac8"
+}

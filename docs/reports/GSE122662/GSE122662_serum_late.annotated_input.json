@@ -1,0 +1,315 @@
+{
+  "name": "GSE122662_serum_late",
+  "geo_id": "GSE122662",
+  "sample_id": "D14_serum_C1+D14_serum_C2+D16.5_serum_C1+D16.5_serum_C2+D18_serum_C1+D18_serum_C2",
+  "h5ad": "GSE122662_serum_late.h5ad",
+  "h5ad_size": 448225359,
+  "h5ad_sha256": "5f30571cb78b7d3b057ac1b7c58ee77c31ec6346bb61514eccf2e794d6ab0f23",
+  "n_cells": 12202,
+  "n_genes": 27998,
+  "annotation": {
+    "file": "GSE122662_serum_late.annotation.csv",
+    "n_rows": 12202,
+    "sample_filter": [],
+    "n_rows_after_filter": 12202,
+    "cell_id_column": "cell",
+    "cell_id_regex": null,
+    "cell_id_map": {
+      "file": "GSE122662_serum_late.barcode_to_cell.tsv",
+      "cell_id_column": "cell_id",
+      "samples": [
+        {
+          "sample": "D14_serum_C1",
+          "file": "D14_serum_C1.starsolo.author_cells.h5ad",
+          "n_cells": 2032
+        },
+        {
+          "sample": "D14_serum_C2",
+          "file": "D14_serum_C2.starsolo.author_cells.h5ad",
+          "n_cells": 1726
+        },
+        {
+          "sample": "D16.5_serum_C1",
+          "file": "D16.5_serum_C1.starsolo.author_cells.h5ad",
+          "n_cells": 2350
+        },
+        {
+          "sample": "D16.5_serum_C2",
+          "file": "D16.5_serum_C2.starsolo.author_cells.h5ad",
+          "n_cells": 2295
+        },
+        {
+          "sample": "D18_serum_C1",
+          "file": "D18_serum_C1.starsolo.author_cells.h5ad",
+          "n_cells": 1897
+        },
+        {
+          "sample": "D18_serum_C2",
+          "file": "D18_serum_C2.starsolo.author_cells.h5ad",
+          "n_cells": 1902
+        }
+      ]
+    },
+    "n_missing_in_starsolo": 0,
+    "fraction_missing_in_starsolo": 0.0,
+    "max_missing_fraction": 0.05,
+    "missing_examples": []
+  },
+  "starsolo": {
+    "file": "D14_serum_C1.starsolo.author_cells.h5ad,D14_serum_C2.starsolo.author_cells.h5ad,D16.5_serum_C1.starsolo.author_cells.h5ad,D16.5_serum_C2.starsolo.author_cells.h5ad,D18_serum_C1.starsolo.author_cells.h5ad,D18_serum_C2.starsolo.author_cells.h5ad",
+    "n_cells": 12202,
+    "n_genes": 27998,
+    "n_cells_not_used": 0,
+    "per_sample": [
+      {
+        "sample": "D14_serum_C1",
+        "file": "D14_serum_C1.starsolo.author_cells.h5ad",
+        "n_cells": 2032,
+        "n_cells_used": 2032
+      },
+      {
+        "sample": "D14_serum_C2",
+        "file": "D14_serum_C2.starsolo.author_cells.h5ad",
+        "n_cells": 1726,
+        "n_cells_used": 1726
+      },
+      {
+        "sample": "D16.5_serum_C1",
+        "file": "D16.5_serum_C1.starsolo.author_cells.h5ad",
+        "n_cells": 2350,
+        "n_cells_used": 2350
+      },
+      {
+        "sample": "D16.5_serum_C2",
+        "file": "D16.5_serum_C2.starsolo.author_cells.h5ad",
+        "n_cells": 2295,
+        "n_cells_used": 2295
+      },
+      {
+        "sample": "D18_serum_C1",
+        "file": "D18_serum_C1.starsolo.author_cells.h5ad",
+        "n_cells": 1897,
+        "n_cells_used": 1897
+      },
+      {
+        "sample": "D18_serum_C2",
+        "file": "D18_serum_C2.starsolo.author_cells.h5ad",
+        "n_cells": 1902,
+        "n_cells_used": 1902
+      }
+    ]
+  },
+  "x_source": "spliced",
+  "label_column": "cell_set",
+  "n_labels": 14,
+  "label_counts": {
+    "Astrocyte": 23,
+    "Epithelial": 1633,
+    "IPS": 990,
+    "Multiple": 4,
+    "Neural": 1044,
+    "Neuron": 223,
+    "OPC": 49,
+    "ProgenitorTropho": 48,
+    "RadialGlia": 286,
+    "SpiralArteryTrophoGiant": 477,
+    "SpongioTropho": 136,
+    "Stromal": 5235,
+    "Trophoblast": 842,
+    "Unassigned": 1212
+  },
+  "embedding": {
+    "key": "X_fle",
+    "columns": [
+      "fle_1",
+      "fle_2"
+    ]
+  },
+  "label_colors": null,
+  "output_totals": {
+    "X": 127188640.0,
+    "spliced": 127188640.0,
+    "unspliced": 19551402.0,
+    "ambiguous": 6327708.0,
+    "gene": 161311264.0
+  },
+  "counts": {
+    "spliced": 127188635.0,
+    "unspliced": 19551402.0,
+    "unspliced_fraction": 0.1332383608435372,
+    "ambiguous": 6327708.0,
+    "total": 153067745.0,
+    "fraction_of_total": {
+      "spliced": 0.8309303504797827,
+      "unspliced": 0.1277303850004454,
+      "ambiguous": 0.04133926451977195
+    },
+    "unspliced_fraction_with_ambiguous": 0.1277303850004454
+  },
+  "per_cell_unspliced_fraction": {
+    "n_cells": 12202,
+    "n_cells_zero": 0,
+    "min": 0.002008032128514056,
+    "q25": 0.10476233360636585,
+    "median": 0.13573528784496608,
+    "q75": 0.16996334782639125,
+    "max": 0.6907845663524784
+  },
+  "obs_columns": [
+    "annotation_cell_id",
+    "sample",
+    "day",
+    "cell_set",
+    "major_set",
+    "subsets",
+    "starsolo_barcode",
+    "starsolo_n_umi_gene",
+    "starsolo_n_spliced",
+    "starsolo_n_unspliced",
+    "starsolo_n_ambiguous",
+    "starsolo_sample"
+  ],
+  "fraction_by_label": [
+    {
+      "label": "Astrocyte",
+      "n_cells": 23,
+      "spliced": 114048.0,
+      "unspliced": 22406.0,
+      "ambiguous": 6325.0,
+      "unspliced_fraction": 0.16420185557037537,
+      "per_cell_median": 0.15001017708121311
+    },
+    {
+      "label": "Epithelial",
+      "n_cells": 1633,
+      "spliced": 22180245.0,
+      "unspliced": 3383620.0,
+      "ambiguous": 1015825.0,
+      "unspliced_fraction": 0.1323594847649211,
+      "per_cell_median": 0.12397395980752901
+    },
+    {
+      "label": "IPS",
+      "n_cells": 990,
+      "spliced": 14483449.0,
+      "unspliced": 1524281.0,
+      "ambiguous": 548776.0,
+      "unspliced_fraction": 0.09522155858450886,
+      "per_cell_median": 0.0933830822639638
+    },
+    {
+      "label": "Multiple",
+      "n_cells": 4,
+      "spliced": 44558.0,
+      "unspliced": 6167.0,
+      "ambiguous": 2514.0,
+      "unspliced_fraction": 0.1215771315919172,
+      "per_cell_median": 0.12152112317296503
+    },
+    {
+      "label": "Neural",
+      "n_cells": 1044,
+      "spliced": 7234696.0,
+      "unspliced": 1176507.0,
+      "ambiguous": 358836.0,
+      "unspliced_fraction": 0.1398738087762238,
+      "per_cell_median": 0.13920489678007036
+    },
+    {
+      "label": "Neuron",
+      "n_cells": 223,
+      "spliced": 1233214.0,
+      "unspliced": 295256.0,
+      "ambiguous": 84445.0,
+      "unspliced_fraction": 0.19317094872650428,
+      "per_cell_median": 0.1912510002667378
+    },
+    {
+      "label": "OPC",
+      "n_cells": 49,
+      "spliced": 333069.0,
+      "unspliced": 60294.0,
+      "ambiguous": 16878.0,
+      "unspliced_fraction": 0.15327826968982847,
+      "per_cell_median": 0.14255247502525537
+    },
+    {
+      "label": "ProgenitorTropho",
+      "n_cells": 48,
+      "spliced": 870605.0,
+      "unspliced": 136301.0,
+      "ambiguous": 41223.0,
+      "unspliced_fraction": 0.13536616129013035,
+      "per_cell_median": 0.13704553283599857
+    },
+    {
+      "label": "RadialGlia",
+      "n_cells": 286,
+      "spliced": 2263272.0,
+      "unspliced": 368591.0,
+      "ambiguous": 110700.0,
+      "unspliced_fraction": 0.1400494630609572,
+      "per_cell_median": 0.1392155401899558
+    },
+    {
+      "label": "SpiralArteryTrophoGiant",
+      "n_cells": 477,
+      "spliced": 6119585.0,
+      "unspliced": 1102379.0,
+      "ambiguous": 297256.0,
+      "unspliced_fraction": 0.15264254986593676,
+      "per_cell_median": 0.15340430016863407
+    },
+    {
+      "label": "SpongioTropho",
+      "n_cells": 136,
+      "spliced": 2040982.0,
+      "unspliced": 208044.0,
+      "ambiguous": 88355.0,
+      "unspliced_fraction": 0.09250404397281312,
+      "per_cell_median": 0.08777473014456244
+    },
+    {
+      "label": "Stromal",
+      "n_cells": 5235,
+      "spliced": 45292783.0,
+      "unspliced": 7846310.0,
+      "ambiguous": 2669779.0,
+      "unspliced_fraction": 0.1476560768547555,
+      "per_cell_median": 0.14987458193979933
+    },
+    {
+      "label": "Trophoblast",
+      "n_cells": 842,
+      "spliced": 13533031.0,
+      "unspliced": 1950081.0,
+      "ambiguous": 625899.0,
+      "unspliced_fraction": 0.12594890484548585,
+      "per_cell_median": 0.12284951164995087
+    },
+    {
+      "label": "Unassigned",
+      "n_cells": 1212,
+      "spliced": 11445098.0,
+      "unspliced": 1471165.0,
+      "ambiguous": 460897.0,
+      "unspliced_fraction": 0.11390020472639803,
+      "per_cell_median": 0.10413356786200637
+    }
+  ],
+  "container": {
+    "uri": "<ECR_REGISTRY>/rnavelocity/scvelo:scvelo0.3.4-11",
+    "digest": "sha256:1c73e6625c3808d53f60ff1237b12b28a4fdff7d22726867fca1813d1e62117e",
+    "revision": "3109f6192b5e7ebd48b7fc5ddd857636b3fe5ac8"
+  },
+  "rnavelocity_version": "0.1.0",
+  "python": "3.12.16",
+  "packages": {
+    "anndata": "0.12.10",
+    "numpy": "2.3.5",
+    "scipy": "1.16.3",
+    "pandas": "2.3.3",
+    "matplotlib": "3.10.8",
+    "h5py": "3.15.1"
+  }
+}

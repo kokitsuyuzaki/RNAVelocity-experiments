@@ -1,0 +1,336 @@
+{
+  "geo_id": "GSE146736_Female3",
+  "container": {
+    "uri": "<ECR_REGISTRY>/rnavelocity/scvelo:scvelo0.3.4-8",
+    "digest": "sha256:c5fcf7b704bf6cdfd2e65e5d5b95892be314d395edf2cc333c36d461763600b8",
+    "revision": "9cfd4705e807d6786f7a4ea95a339ab91ccd6799"
+  },
+  "rnavelocity_version": "0.1.0",
+  "python": "3.12.16",
+  "packages": {
+    "scvelo": "0.3.4",
+    "scanpy": "1.11.5",
+    "anndata": "0.12.10",
+    "numpy": "2.3.5",
+    "scipy": "1.16.3",
+    "pandas": "2.3.3",
+    "scikit-learn": "1.7.2",
+    "umap-learn": "0.5.11",
+    "numba": "0.63.1",
+    "matplotlib": "3.10.8",
+    "loompy": "3.0.8",
+    "h5py": "3.15.1"
+  },
+  "config": {
+    "geo_id": "GSE146736_Female3",
+    "label_column": "active_ident",
+    "annotation_cell_id": null,
+    "cell_id_slice": [],
+    "label_color_column": null,
+    "label_palette": "scanpy",
+    "latent_time_root": "neoblast",
+    "subset": null,
+    "preprocess": {
+      "min_shared_counts": 20,
+      "n_top_genes": 2000,
+      "n_pcs": 30,
+      "n_neighbors": 30
+    },
+    "embeddings": [
+      {
+        "basis": "umap",
+        "from": "obsm",
+        "key": "X_umap",
+        "role": "primary"
+      }
+    ],
+    "expected_transitions": {
+      "label_column": "active_ident",
+      "pairs": [
+        [
+          "neoblast",
+          "early tsp-2+"
+        ],
+        [
+          "early tsp-2+",
+          "tegument 1"
+        ],
+        [
+          "early tsp-2+",
+          "tegument 2"
+        ],
+        [
+          "eled+ neoblasts",
+          "gut"
+        ],
+        [
+          "S1",
+          "S1 progeny"
+        ],
+        [
+          "S1 progeny",
+          "early vitellocytes"
+        ],
+        [
+          "early vitellocytes",
+          "late vitellocytes"
+        ],
+        [
+          "late vitellocytes",
+          "mature vitellocytes"
+        ]
+      ],
+      "caution": [
+        {
+          "pair": [
+            "neoblast",
+            "early tsp-2+"
+          ],
+          "reason": "論文は外皮（tegument）の前駆を8クラスタとしているが、どれがどれかは書いていない。tsp-2 は外皮の前駆の目印（Wendt 2018 eLife）なので early tsp-2+ を代表にした（推測）"
+        },
+        {
+          "pair": [
+            "S1",
+            "S1 progeny"
+          ],
+          "reason": "S1 を卵黄腺の幹細胞とみなした（S1 は卵黄細胞の発生段階の名前で、Wang & Collins 2016 の目印。推測）。S1 progeny → early → late → mature の順もクラスタ名からの推測"
+        }
+      ]
+    },
+    "sources": {
+      "preprocess": "論文では velocity をしていないため、A（GSE132188）と同じ scVelo チュートリアルの条件（filter_and_normalize(min_shared_counts=20, n_top_genes=2000)、moments(n_pcs=30, n_neighbors=30)）",
+      "embeddings": "著者の Seurat の rds の UMAP（全9試料で作ったもの。fastq_annotated_input が obsm の X_umap に入れる）",
+      "expected_transitions": "Wendt 2020（Science 369:1644）本文：eled+ neoblasts から gut への細胞の道筋（Fig. 3・S12）、卵黄腺の「幹細胞から成熟した組織への系列」（Fig. 2）、外皮の前駆の8クラスタ（Fig. 1・S2）。クラスタ名は GEO の GSE146736_adult_scseq_clusters.xlsx の cluster 列（rds のクラスタ名と全て一致。2026-11-23）"
+    }
+  },
+  "steps": [
+    {
+      "step": "prepare",
+      "n_cells_input": 7037,
+      "n_genes_input": 9920,
+      "n_cells_label_missing": 0,
+      "label_colors": {
+        "palette": "scanpy",
+        "source": "scanpy の既定のパレット（label_palette: scanpy）",
+        "colors": {
+          "neoblast": "#FFFF00",
+          "early tsp-2+": "#1CE6FF",
+          "tegument 1": "#FF34FF",
+          "tegument 2": "#FF4A46",
+          "eled+ neoblasts": "#008941",
+          "gut": "#006FA6",
+          "S1": "#A30059",
+          "S1 progeny": "#FFDBE5",
+          "early vitellocytes": "#7A4900",
+          "late vitellocytes": "#0000A6",
+          "mature vitellocytes": "#63FFAC",
+          "GSC progeny": "#B79762",
+          "GSCs": "#004D43",
+          "Mehlis' gland": "#8FB0FF",
+          "dmrt1+ neoblasts": "#997D87",
+          "egc+": "#5A0007",
+          "female gametes": "#809693",
+          "flame cells": "#6A3A4C",
+          "hes2+": "#1B4400",
+          "male gametes": "#4FC601",
+          "meg-1+": "#3B5DFF",
+          "muscle 1": "#4A3B53",
+          "muscle 2": "#FF2F80",
+          "muscle 3": "#61615A",
+          "muscle 4": "#BA0900",
+          "muscle 5": "#6B7900",
+          "muscle 6": "#00C2A0",
+          "muscle 7": "#FFAA92",
+          "muscle 8": "#FF90C9",
+          "neoblast progeny": "#B903AA",
+          "neuron 1": "#D16100",
+          "neuron 10": "#DDEFFF",
+          "neuron 11": "#000035",
+          "neuron 12": "#7B4F4B",
+          "neuron 13": "#A1C299",
+          "neuron 14": "#300018",
+          "neuron 15": "#0AA6D8",
+          "neuron 16": "#013349",
+          "neuron 17": "#00846F",
+          "neuron 18": "#372101",
+          "neuron 19": "#FFB500",
+          "neuron 2": "#C2FFED",
+          "neuron 20": "#A079BF",
+          "neuron 21": "#CC0744",
+          "neuron 22": "#C0B9B2",
+          "neuron 23": "#C2FF99",
+          "neuron 24": "#001E09",
+          "neuron 25": "#00489C",
+          "neuron 26": "#6F0062",
+          "neuron 27": "#0CBD66",
+          "neuron 28": "#EEC3FF",
+          "neuron 29": "#456D75",
+          "neuron 3": "#B77B68",
+          "neuron 30": "#7A87A1",
+          "neuron 31 (7b2-)": "#788D66",
+          "neuron 4": "#885578",
+          "neuron 5": "#FAD09F",
+          "neuron 6": "#FF8A9A",
+          "neuron 7": "#D157A0",
+          "neuron 8": "#BEC459",
+          "neuron 9": "#456648",
+          "oesophageal gland": "#0086ED",
+          "parenchyma 1": "#886F4C",
+          "parenchyma 2": "#34362D",
+          "prom2+": "#B4A8BD",
+          "sm13+": "#00A6AA",
+          "unknown": "#452C2C",
+          "zfp-1-1+": "#636375"
+        }
+      },
+      "embeddings": [
+        {
+          "basis": "umap",
+          "from": "obsm",
+          "key": "X_umap",
+          "role": "primary",
+          "status": "obsm[X_umap] をそのまま使う"
+        }
+      ],
+      "n_cells": 7037,
+      "n_genes": 9920,
+      "cells_per_label": {
+        "parenchyma 1": 552,
+        "neuron 6": 491,
+        "muscle 1": 412,
+        "neoblast": 375,
+        "neuron 5": 264,
+        "neuron 1": 253,
+        "tegument 1": 234,
+        "GSC progeny": 221,
+        "neuron 9": 205,
+        "flame cells": 190,
+        "neuron 7": 183,
+        "neuron 30": 169,
+        "muscle 3": 165,
+        "neuron 10": 155,
+        "muscle 4": 153,
+        "muscle 2": 147,
+        "neuron 3": 146,
+        "S1": 136,
+        "neoblast progeny": 115,
+        "neuron 8": 113,
+        "S1 progeny": 107,
+        "eled+ neoblasts": 103,
+        "GSCs": 101,
+        "neuron 18": 85,
+        "neuron 2": 83,
+        "female gametes": 79,
+        "dmrt1+ neoblasts": 76,
+        "parenchyma 2": 76,
+        "neuron 17": 75,
+        "neuron 4": 75,
+        "muscle 5": 71,
+        "meg-1+": 69,
+        "late vitellocytes": 68,
+        "neuron 31 (7b2-)": 66,
+        "neuron 15": 65,
+        "neuron 16": 65,
+        "early tsp-2+": 64,
+        "Mehlis' gland": 62,
+        "neuron 11": 60,
+        "neuron 13": 58,
+        "neuron 14": 57,
+        "neuron 24": 55,
+        "neuron 12": 55,
+        "muscle 6": 51,
+        "neuron 20": 49,
+        "unknown": 48,
+        "early vitellocytes": 47,
+        "prom2+": 47,
+        "sm13+": 43,
+        "muscle 7": 39,
+        "neuron 21": 39,
+        "zfp-1-1+": 38,
+        "neuron 29": 37,
+        "neuron 22": 35,
+        "egc+": 32,
+        "neuron 26": 28,
+        "mature vitellocytes": 22,
+        "hes2+": 22,
+        "muscle 8": 19,
+        "neuron 23": 18,
+        "gut": 17,
+        "neuron 25": 13,
+        "tegument 2": 11,
+        "neuron 28": 11,
+        "neuron 27": 8,
+        "oesophageal gland": 5,
+        "neuron 19": 3,
+        "male gametes": 1
+      },
+      "seconds": 5.2
+    },
+    {
+      "step": "preprocess",
+      "params": {
+        "min_shared_counts": 20,
+        "n_top_genes": 2000,
+        "n_pcs": 30,
+        "n_neighbors": 30,
+        "n_top_genes_used": 2000,
+        "n_pcs_used": 30
+      },
+      "n_cells": 7037,
+      "n_genes_input": 9920,
+      "n_genes_after_min_shared_counts": 6812,
+      "n_genes_after_hvg": 2000,
+      "recomputed_embeddings": [],
+      "seconds": 25.3
+    },
+    {
+      "step": "velocity",
+      "mode": "stochastic",
+      "n_jobs": 2,
+      "n_velocity_genes": 1738,
+      "seconds_velocity_graph": 52.2,
+      "embeddings": [
+        "umap"
+      ],
+      "seconds": 58.2
+    },
+    {
+      "step": "velocity",
+      "mode": "dynamical",
+      "n_jobs": 16,
+      "seconds_recover_dynamics": 174.2,
+      "n_velocity_genes": 1418,
+      "seconds_velocity_graph": 9.4,
+      "latent_time_root": {
+        "specified": true,
+        "cluster": "neoblast",
+        "n_cells": 375
+      },
+      "latent_time": "ok",
+      "embeddings": [
+        "umap"
+      ],
+      "seconds": 196.6
+    },
+    {
+      "step": "summarize",
+      "mode": "stochastic",
+      "figures": [
+        "GSE146736_Female3.stochastic.umap.stream.png",
+        "GSE146736_Female3.stochastic.umap.arrow.png"
+      ],
+      "seconds": 7.6
+    },
+    {
+      "step": "summarize",
+      "mode": "dynamical",
+      "figures": [
+        "GSE146736_Female3.dynamical.umap.stream.png",
+        "GSE146736_Female3.dynamical.umap.arrow.png",
+        "GSE146736_Female3.dynamical.umap.latent_time.png"
+      ],
+      "seconds": 10.2
+    }
+  ],
+  "written_at": "2026-11-24T09:15:48+0000"
+}

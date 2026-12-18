@@ -1,0 +1,308 @@
+{
+  "metrics_version": 2,
+  "geo_id": "GSE95315",
+  "label_column": "clusters",
+  "definitions": "docs/methods.md 1節（CBDir は埋め込み上、ICVCoh は高次元。近傍は前処理の kNN）",
+  "embeddings": [
+    {
+      "basis": "umap",
+      "role": "primary",
+      "from": "obsm",
+      "key": "X_umap"
+    }
+  ],
+  "pairs": [
+    [
+      "nIPC",
+      "Neuroblast"
+    ],
+    [
+      "Neuroblast",
+      "Granule immature"
+    ],
+    [
+      "Granule immature",
+      "Granule mature"
+    ],
+    [
+      "OPC",
+      "OL"
+    ]
+  ],
+  "caution": [
+    {
+      "pair": [
+        "OPC",
+        "OL"
+      ],
+      "reason": "定常状態モデルでは OPC が OL から離れる向きになると報告されている（scVelo 論文 Fig. 2a）。動的モデルと比べて解釈する"
+    }
+  ],
+  "models": {
+    "stochastic": {
+      "n_cells": 2930,
+      "n_velocity_genes_used": 519,
+      "n_neighbors_per_cell": {
+        "min": 29,
+        "max": 29
+      },
+      "cbdir": {
+        "umap": {
+          "role": "primary",
+          "from": "obsm",
+          "per_pair": {
+            "nIPC -> Neuroblast": {
+              "source": "nIPC",
+              "target": "Neuroblast",
+              "score": 0.8144378151523529,
+              "n_source_cells": 19,
+              "n_boundary_cells": 18,
+              "n_target_cells": 417,
+              "caution": false,
+              "caution_reason": null
+            },
+            "Neuroblast -> Granule immature": {
+              "source": "Neuroblast",
+              "target": "Granule immature",
+              "score": 0.6264702572060521,
+              "n_source_cells": 417,
+              "n_boundary_cells": 97,
+              "n_target_cells": 785,
+              "caution": false,
+              "caution_reason": null
+            },
+            "Granule immature -> Granule mature": {
+              "source": "Granule immature",
+              "target": "Granule mature",
+              "score": 0.07980707024666914,
+              "n_source_cells": 785,
+              "n_boundary_cells": 624,
+              "n_target_cells": 1070,
+              "caution": false,
+              "caution_reason": null
+            },
+            "OPC -> OL": {
+              "source": "OPC",
+              "target": "OL",
+              "score": -0.8861011371085682,
+              "n_source_cells": 53,
+              "n_boundary_cells": 8,
+              "n_target_cells": 50,
+              "caution": true,
+              "caution_reason": "定常状態モデルでは OPC が OL から離れる向きになると報告されている（scVelo 論文 Fig. 2a）。動的モデルと比べて解釈する"
+            }
+          },
+          "mean": 0.15865350137412645
+        }
+      },
+      "icvcoh": {
+        "per_cluster": {
+          "Astrocytes": {
+            "score": 0.8969436579447001,
+            "n_cells": 120,
+            "n_scored_cells": 120
+          },
+          "Cajal Retzius": {
+            "score": 0.9869329595033531,
+            "n_cells": 34,
+            "n_scored_cells": 34
+          },
+          "Cck-Tox": {
+            "score": 0.9434991413793756,
+            "n_cells": 27,
+            "n_scored_cells": 26
+          },
+          "Endothelial": {
+            "score": 0.8765354461849473,
+            "n_cells": 87,
+            "n_scored_cells": 87
+          },
+          "GABA": {
+            "score": 0.8805689441760745,
+            "n_cells": 61,
+            "n_scored_cells": 60
+          },
+          "Granule immature": {
+            "score": 0.8481194275285271,
+            "n_cells": 785,
+            "n_scored_cells": 783
+          },
+          "Granule mature": {
+            "score": 0.809240919372846,
+            "n_cells": 1070,
+            "n_scored_cells": 1067
+          },
+          "Microglia": {
+            "score": 0.8827353746953419,
+            "n_cells": 81,
+            "n_scored_cells": 81
+          },
+          "Mossy": {
+            "score": 0.8807046756895606,
+            "n_cells": 75,
+            "n_scored_cells": 75
+          },
+          "Neuroblast": {
+            "score": 0.8801443223570681,
+            "n_cells": 417,
+            "n_scored_cells": 417
+          },
+          "OL": {
+            "score": 0.9510924226819266,
+            "n_cells": 50,
+            "n_scored_cells": 50
+          },
+          "OPC": {
+            "score": 0.9341835965743007,
+            "n_cells": 53,
+            "n_scored_cells": 53
+          },
+          "Radial Glia-like": {
+            "score": 0.9093345229699764,
+            "n_cells": 51,
+            "n_scored_cells": 51
+          },
+          "nIPC": {
+            "score": 0.8176585561341903,
+            "n_cells": 19,
+            "n_scored_cells": 19
+          }
+        },
+        "mean": 0.8926924262280134
+      }
+    },
+    "dynamical": {
+      "n_cells": 2930,
+      "n_velocity_genes_used": 790,
+      "n_neighbors_per_cell": {
+        "min": 29,
+        "max": 29
+      },
+      "cbdir": {
+        "umap": {
+          "role": "primary",
+          "from": "obsm",
+          "per_pair": {
+            "nIPC -> Neuroblast": {
+              "source": "nIPC",
+              "target": "Neuroblast",
+              "score": 0.9021326399331279,
+              "n_source_cells": 19,
+              "n_boundary_cells": 18,
+              "n_target_cells": 417,
+              "caution": false,
+              "caution_reason": null
+            },
+            "Neuroblast -> Granule immature": {
+              "source": "Neuroblast",
+              "target": "Granule immature",
+              "score": -0.02382350389376427,
+              "n_source_cells": 417,
+              "n_boundary_cells": 97,
+              "n_target_cells": 785,
+              "caution": false,
+              "caution_reason": null
+            },
+            "Granule immature -> Granule mature": {
+              "source": "Granule immature",
+              "target": "Granule mature",
+              "score": -0.1543235279349776,
+              "n_source_cells": 785,
+              "n_boundary_cells": 624,
+              "n_target_cells": 1070,
+              "caution": false,
+              "caution_reason": null
+            },
+            "OPC -> OL": {
+              "source": "OPC",
+              "target": "OL",
+              "score": -0.022779278572218262,
+              "n_source_cells": 53,
+              "n_boundary_cells": 8,
+              "n_target_cells": 50,
+              "caution": true,
+              "caution_reason": "定常状態モデルでは OPC が OL から離れる向きになると報告されている（scVelo 論文 Fig. 2a）。動的モデルと比べて解釈する"
+            }
+          },
+          "mean": 0.17530158238304192
+        }
+      },
+      "icvcoh": {
+        "per_cluster": {
+          "Astrocytes": {
+            "score": 0.7307668772282133,
+            "n_cells": 120,
+            "n_scored_cells": 120
+          },
+          "Cajal Retzius": {
+            "score": 0.9358463631504901,
+            "n_cells": 34,
+            "n_scored_cells": 34
+          },
+          "Cck-Tox": {
+            "score": 0.8150792371191943,
+            "n_cells": 27,
+            "n_scored_cells": 26
+          },
+          "Endothelial": {
+            "score": 0.9264290198774379,
+            "n_cells": 87,
+            "n_scored_cells": 87
+          },
+          "GABA": {
+            "score": 0.8624493315012975,
+            "n_cells": 61,
+            "n_scored_cells": 60
+          },
+          "Granule immature": {
+            "score": 0.7650196668163233,
+            "n_cells": 785,
+            "n_scored_cells": 783
+          },
+          "Granule mature": {
+            "score": 0.7382243573161981,
+            "n_cells": 1070,
+            "n_scored_cells": 1067
+          },
+          "Microglia": {
+            "score": 0.746183298770358,
+            "n_cells": 81,
+            "n_scored_cells": 81
+          },
+          "Mossy": {
+            "score": 0.8114360415829885,
+            "n_cells": 75,
+            "n_scored_cells": 75
+          },
+          "Neuroblast": {
+            "score": 0.7351618744058687,
+            "n_cells": 417,
+            "n_scored_cells": 417
+          },
+          "OL": {
+            "score": 0.931374549481755,
+            "n_cells": 50,
+            "n_scored_cells": 50
+          },
+          "OPC": {
+            "score": 0.9530081580760627,
+            "n_cells": 53,
+            "n_scored_cells": 53
+          },
+          "Radial Glia-like": {
+            "score": 0.920255582967492,
+            "n_cells": 51,
+            "n_scored_cells": 51
+          },
+          "nIPC": {
+            "score": 0.9172753511742471,
+            "n_cells": 19,
+            "n_scored_cells": 19
+          }
+        },
+        "mean": 0.8420364078191376
+      }
+    }
+  },
+  "revision": "0384fb044c84c626442d6579bc0b8eb7c9606745"
+}
