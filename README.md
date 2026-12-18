@@ -143,7 +143,7 @@ docker run --rm --platform linux/amd64 -v "$PWD":/work:ro -w /work \
 - 公開の解析済みファイル（GEO・著者のポータルなど）は `scripts/fetch_inputs.sh <GEO ID>` で取得し、sha256 を記録して S3 の `inputs/<GEO ID>/` に置く
   （run はインターネットに出られないので、取得は run の外で行う）。
 - SRA のリードは `scripts/copy_sra.sh <SRR>...` で、AWS の公開の SRA（us-east-1）から `raw/sra/<SRR>/` に S3→S3 で写す（データは手元を通らない）。
-- 10x のホワイトリスト（ホワイトリスト（許可リスト））は再配布できないので、各自で Cell Ranger から取り出して `config/references.yaml` の場所に置く（docs/workflows.md）。
+- 10x のホワイトリスト（許可リスト）は再配布できないので、各自で Cell Ranger から取り出して `config/references.yaml` の場所に置く（docs/workflows.md）。
 
 ## 6. run の流し方と結果の集め方
 
