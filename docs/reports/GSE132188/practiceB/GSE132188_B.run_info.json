@@ -1,0 +1,196 @@
+{
+  "geo_id": "GSE132188_B",
+  "container": {
+    "uri": "<ECR_REGISTRY>/rnavelocity/scvelo:scvelo0.3.4-7",
+    "digest": "sha256:0a21fbcf69622ad9670b4f8c99c3b974c089cc66e3828e815af27340005a8f91",
+    "revision": "94cf10940f276de2d3009a3e86feaebd1b276e9a"
+  },
+  "rnavelocity_version": "0.1.0",
+  "python": "3.12.16",
+  "packages": {
+    "scvelo": "0.3.4",
+    "scanpy": "1.11.5",
+    "anndata": "0.12.10",
+    "numpy": "2.3.5",
+    "scipy": "1.16.3",
+    "pandas": "2.3.3",
+    "scikit-learn": "1.7.2",
+    "umap-learn": "0.5.11",
+    "numba": "0.63.1",
+    "matplotlib": "3.10.8",
+    "loompy": "3.0.8",
+    "h5py": "3.15.1"
+  },
+  "config": {
+    "geo_id": "GSE132188_B",
+    "label_column": "clusters",
+    "annotation_cell_id": null,
+    "cell_id_slice": [],
+    "label_color_column": null,
+    "label_palette": "data",
+    "latent_time_root": null,
+    "subset": null,
+    "preprocess": {
+      "min_shared_counts": 20,
+      "n_top_genes": 2000,
+      "n_pcs": 30,
+      "n_neighbors": 30
+    },
+    "embeddings": [
+      {
+        "basis": "umap",
+        "from": "obsm",
+        "key": "X_umap",
+        "role": "primary"
+      }
+    ],
+    "expected_transitions": {
+      "label_column": "clusters",
+      "pairs": [
+        [
+          "Ductal",
+          "Ngn3 low EP"
+        ],
+        [
+          "Ngn3 low EP",
+          "Ngn3 high EP"
+        ],
+        [
+          "Ngn3 high EP",
+          "Pre-endocrine"
+        ],
+        [
+          "Pre-endocrine",
+          "Alpha"
+        ],
+        [
+          "Pre-endocrine",
+          "Beta"
+        ],
+        [
+          "Pre-endocrine",
+          "Delta"
+        ],
+        [
+          "Pre-endocrine",
+          "Epsilon"
+        ]
+      ],
+      "caution": []
+    },
+    "sources": {
+      "preprocess": "scVelo チュートリアル（theislab/scvelo_notebooks の VelocityBasics.ipynb・DynamicalModeling.ipynb、コミット 2425e7f）の filter_and_normalize(min_shared_counts=20, n_top_genes=2000) と moments(n_pcs=30, n_neighbors=30)",
+      "embeddings": "h5ad に入っている X_umap（チュートリアルの図と同じ）",
+      "expected_transitions": "scVelo チュートリアル（RNA velocity basics、Pancreas：https://scvelo.readthedocs.io/en/stable/VelocityBasics.html ）。docs/survey/practice_candidates.md の「既知の方向」"
+    }
+  },
+  "steps": [
+    {
+      "step": "prepare",
+      "n_cells_input": 3696,
+      "n_genes_input": 27998,
+      "n_cells_label_missing": 0,
+      "label_colors": {
+        "palette": "data",
+        "source": "matrix の uns の色（クラスタ名で対応づけ）",
+        "colors": {
+          "Ductal": "#8fbc8f",
+          "Ngn3 low EP": "#f4a460",
+          "Ngn3 high EP": "#fdbf6f",
+          "Pre-endocrine": "#ff7f00",
+          "Alpha": "#1f78b4",
+          "Beta": "#b2df8a",
+          "Delta": "#6a3d9a",
+          "Epsilon": "#cab2d6"
+        }
+      },
+      "embeddings": [
+        {
+          "basis": "umap",
+          "from": "obsm",
+          "key": "X_umap",
+          "role": "primary",
+          "status": "obsm[X_umap] をそのまま使う"
+        }
+      ],
+      "n_cells": 3696,
+      "n_genes": 27998,
+      "cells_per_label": {
+        "Ductal": 916,
+        "Ngn3 high EP": 642,
+        "Pre-endocrine": 592,
+        "Beta": 591,
+        "Alpha": 481,
+        "Ngn3 low EP": 262,
+        "Epsilon": 142,
+        "Delta": 70
+      },
+      "seconds": 2.5
+    },
+    {
+      "step": "preprocess",
+      "params": {
+        "min_shared_counts": 20,
+        "n_top_genes": 2000,
+        "n_pcs": 30,
+        "n_neighbors": 30,
+        "n_top_genes_used": 2000,
+        "n_pcs_used": 30
+      },
+      "n_cells": 3696,
+      "n_genes_input": 27998,
+      "n_genes_after_min_shared_counts": 6965,
+      "n_genes_after_hvg": 2000,
+      "recomputed_embeddings": [],
+      "seconds": 25.5
+    },
+    {
+      "step": "velocity",
+      "mode": "stochastic",
+      "n_jobs": 2,
+      "n_velocity_genes": 990,
+      "seconds_velocity_graph": 19.3,
+      "embeddings": [
+        "umap"
+      ],
+      "seconds": 21.6
+    },
+    {
+      "step": "velocity",
+      "mode": "dynamical",
+      "n_jobs": 16,
+      "seconds_recover_dynamics": 100.5,
+      "n_velocity_genes": 1014,
+      "seconds_velocity_graph": 5.2,
+      "latent_time_root": {
+        "specified": false,
+        "method": "scVelo の自動推定（terminal_states）"
+      },
+      "latent_time": "ok",
+      "embeddings": [
+        "umap"
+      ],
+      "seconds": 110.3
+    },
+    {
+      "step": "summarize",
+      "mode": "stochastic",
+      "figures": [
+        "GSE132188_B.stochastic.umap.stream.png",
+        "GSE132188_B.stochastic.umap.arrow.png"
+      ],
+      "seconds": 3.9
+    },
+    {
+      "step": "summarize",
+      "mode": "dynamical",
+      "figures": [
+        "GSE132188_B.dynamical.umap.stream.png",
+        "GSE132188_B.dynamical.umap.arrow.png",
+        "GSE132188_B.dynamical.umap.latent_time.png"
+      ],
+      "seconds": 5.2
+    }
+  ],
+  "written_at": "2026-11-21T06:07:45+0000"
+}

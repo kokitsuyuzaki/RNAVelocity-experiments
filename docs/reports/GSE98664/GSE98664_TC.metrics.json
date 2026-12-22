@@ -1,0 +1,209 @@
+{
+  "metrics_version": 2,
+  "geo_id": "GSE98664_TC",
+  "label_column": "time",
+  "definitions": "docs/methods.md 1節（CBDir は埋め込み上、ICVCoh は高次元。近傍は前処理の kNN）",
+  "embeddings": [
+    {
+      "basis": "umap",
+      "role": "primary",
+      "from": "recompute"
+    }
+  ],
+  "pairs": [
+    [
+      "00h",
+      "12h"
+    ],
+    [
+      "12h",
+      "24h"
+    ],
+    [
+      "24h",
+      "48h"
+    ],
+    [
+      "48h",
+      "72h"
+    ]
+  ],
+  "caution": [],
+  "models": {
+    "stochastic": {
+      "n_cells": 421,
+      "n_velocity_genes_used": 1663,
+      "n_neighbors_per_cell": {
+        "min": 29,
+        "max": 29
+      },
+      "cbdir": {
+        "umap": {
+          "role": "primary",
+          "from": "recompute",
+          "per_pair": {
+            "00h -> 12h": {
+              "source": "00h",
+              "target": "12h",
+              "score": 0.8469803647214812,
+              "n_source_cells": 90,
+              "n_boundary_cells": 1,
+              "n_target_cells": 68,
+              "caution": false,
+              "caution_reason": null
+            },
+            "12h -> 24h": {
+              "source": "12h",
+              "target": "24h",
+              "score": 0.2861746567267595,
+              "n_source_cells": 68,
+              "n_boundary_cells": 32,
+              "n_target_cells": 90,
+              "caution": false,
+              "caution_reason": null
+            },
+            "24h -> 48h": {
+              "source": "24h",
+              "target": "48h",
+              "score": 0.7920088397824502,
+              "n_source_cells": 90,
+              "n_boundary_cells": 3,
+              "n_target_cells": 82,
+              "caution": false,
+              "caution_reason": null
+            },
+            "48h -> 72h": {
+              "source": "48h",
+              "target": "72h",
+              "score": 0.36856319307167396,
+              "n_source_cells": 82,
+              "n_boundary_cells": 70,
+              "n_target_cells": 91,
+              "caution": false,
+              "caution_reason": null
+            }
+          },
+          "mean": 0.5734317635755912
+        }
+      },
+      "icvcoh": {
+        "per_cluster": {
+          "00h": {
+            "score": 0.9348021675833402,
+            "n_cells": 90,
+            "n_scored_cells": 90
+          },
+          "12h": {
+            "score": 0.92833892973075,
+            "n_cells": 68,
+            "n_scored_cells": 68
+          },
+          "24h": {
+            "score": 0.9301034165046553,
+            "n_cells": 90,
+            "n_scored_cells": 90
+          },
+          "48h": {
+            "score": 0.9244600486088671,
+            "n_cells": 82,
+            "n_scored_cells": 81
+          },
+          "72h": {
+            "score": 0.898540131430172,
+            "n_cells": 91,
+            "n_scored_cells": 91
+          }
+        },
+        "mean": 0.9232489387715569
+      }
+    },
+    "dynamical": {
+      "n_cells": 421,
+      "n_velocity_genes_used": 1451,
+      "n_neighbors_per_cell": {
+        "min": 29,
+        "max": 29
+      },
+      "cbdir": {
+        "umap": {
+          "role": "primary",
+          "from": "recompute",
+          "per_pair": {
+            "00h -> 12h": {
+              "source": "00h",
+              "target": "12h",
+              "score": 0.8961382793792367,
+              "n_source_cells": 90,
+              "n_boundary_cells": 1,
+              "n_target_cells": 68,
+              "caution": false,
+              "caution_reason": null
+            },
+            "12h -> 24h": {
+              "source": "12h",
+              "target": "24h",
+              "score": 0.16148366143050585,
+              "n_source_cells": 68,
+              "n_boundary_cells": 32,
+              "n_target_cells": 90,
+              "caution": false,
+              "caution_reason": null
+            },
+            "24h -> 48h": {
+              "source": "24h",
+              "target": "48h",
+              "score": -0.16853197469220368,
+              "n_source_cells": 90,
+              "n_boundary_cells": 3,
+              "n_target_cells": 82,
+              "caution": false,
+              "caution_reason": null
+            },
+            "48h -> 72h": {
+              "source": "48h",
+              "target": "72h",
+              "score": 0.45967489811263573,
+              "n_source_cells": 82,
+              "n_boundary_cells": 70,
+              "n_target_cells": 91,
+              "caution": false,
+              "caution_reason": null
+            }
+          },
+          "mean": 0.33719121605754365
+        }
+      },
+      "icvcoh": {
+        "per_cluster": {
+          "00h": {
+            "score": 0.9364787157095946,
+            "n_cells": 90,
+            "n_scored_cells": 90
+          },
+          "12h": {
+            "score": 0.9781580969584082,
+            "n_cells": 68,
+            "n_scored_cells": 68
+          },
+          "24h": {
+            "score": 0.9716057742904506,
+            "n_cells": 90,
+            "n_scored_cells": 90
+          },
+          "48h": {
+            "score": 0.8573498195041102,
+            "n_cells": 82,
+            "n_scored_cells": 81
+          },
+          "72h": {
+            "score": 0.8989349953359178,
+            "n_cells": 91,
+            "n_scored_cells": 91
+          }
+        },
+        "mean": 0.9285054803596964
+      }
+    }
+  },
+  "revision": "3109f6192b5e7ebd48b7fc5ddd857636b3fe5ac8"
+}

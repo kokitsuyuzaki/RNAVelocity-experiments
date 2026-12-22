@@ -1,0 +1,327 @@
+{
+  "metrics_version": 2,
+  "geo_id": "GSE103633",
+  "label_column": "final_Id",
+  "definitions": "docs/methods.md 1節（CBDir は埋め込み上、ICVCoh は高次元。近傍は前処理の kNN）",
+  "embeddings": [
+    {
+      "basis": "tsne",
+      "role": "primary",
+      "from": "annotation",
+      "columns": [
+        "tSNE1",
+        "tSNE2"
+      ]
+    },
+    {
+      "basis": "umap",
+      "role": "reference",
+      "from": "recompute"
+    }
+  ],
+  "pairs": [
+    [
+      "epidermal neoblasts",
+      "early epidermal progenitors"
+    ],
+    [
+      "early epidermal progenitors",
+      "late epidermal progenitors 1"
+    ],
+    [
+      "late epidermal progenitors 1",
+      "late epidermal progenitors 2"
+    ],
+    [
+      "late epidermal progenitors 2",
+      "epidermis"
+    ]
+  ],
+  "caution": [
+    {
+      "pair": [
+        "late epidermal progenitors 1",
+        "late epidermal progenitors 2"
+      ],
+      "reason": "順序は著者のノートブックの経路に合わせたが、PAGA の結合の強さ（late 1 と epidermis の方が強い）と食い違う可能性がある"
+    },
+    {
+      "pair": [
+        "late epidermal progenitors 2",
+        "epidermis"
+      ],
+      "reason": "同上。著者のノートブックも epidermis への移行は離れているように見えるとしている"
+    }
+  ],
+  "models": {
+    "stochastic": {
+      "n_cells": 3514,
+      "n_velocity_genes_used": 82,
+      "n_neighbors_per_cell": {
+        "min": 29,
+        "max": 29
+      },
+      "cbdir": {
+        "tsne": {
+          "role": "primary",
+          "from": "annotation",
+          "per_pair": {
+            "epidermal neoblasts -> early epidermal progenitors": {
+              "source": "epidermal neoblasts",
+              "target": "early epidermal progenitors",
+              "score": 0.23737556984498626,
+              "n_source_cells": 267,
+              "n_boundary_cells": 266,
+              "n_target_cells": 2309,
+              "caution": false,
+              "caution_reason": null
+            },
+            "early epidermal progenitors -> late epidermal progenitors 1": {
+              "source": "early epidermal progenitors",
+              "target": "late epidermal progenitors 1",
+              "score": -0.1983141103847836,
+              "n_source_cells": 2309,
+              "n_boundary_cells": 493,
+              "n_target_cells": 389,
+              "caution": false,
+              "caution_reason": null
+            },
+            "late epidermal progenitors 1 -> late epidermal progenitors 2": {
+              "source": "late epidermal progenitors 1",
+              "target": "late epidermal progenitors 2",
+              "score": 0.3626011306368974,
+              "n_source_cells": 389,
+              "n_boundary_cells": 280,
+              "n_target_cells": 273,
+              "caution": true,
+              "caution_reason": "順序は著者のノートブックの経路に合わせたが、PAGA の結合の強さ（late 1 と epidermis の方が強い）と食い違う可能性がある"
+            },
+            "late epidermal progenitors 2 -> epidermis": {
+              "source": "late epidermal progenitors 2",
+              "target": "epidermis",
+              "score": 0.2984502265197757,
+              "n_source_cells": 273,
+              "n_boundary_cells": 21,
+              "n_target_cells": 276,
+              "caution": true,
+              "caution_reason": "同上。著者のノートブックも epidermis への移行は離れているように見えるとしている"
+            }
+          },
+          "mean": 0.17502820415421894
+        },
+        "umap": {
+          "role": "reference",
+          "from": "recompute",
+          "per_pair": {
+            "epidermal neoblasts -> early epidermal progenitors": {
+              "source": "epidermal neoblasts",
+              "target": "early epidermal progenitors",
+              "score": 0.1292814135637329,
+              "n_source_cells": 267,
+              "n_boundary_cells": 266,
+              "n_target_cells": 2309,
+              "caution": false,
+              "caution_reason": null
+            },
+            "early epidermal progenitors -> late epidermal progenitors 1": {
+              "source": "early epidermal progenitors",
+              "target": "late epidermal progenitors 1",
+              "score": 0.014993794525015104,
+              "n_source_cells": 2309,
+              "n_boundary_cells": 493,
+              "n_target_cells": 389,
+              "caution": false,
+              "caution_reason": null
+            },
+            "late epidermal progenitors 1 -> late epidermal progenitors 2": {
+              "source": "late epidermal progenitors 1",
+              "target": "late epidermal progenitors 2",
+              "score": 0.1425713225398337,
+              "n_source_cells": 389,
+              "n_boundary_cells": 280,
+              "n_target_cells": 273,
+              "caution": true,
+              "caution_reason": "順序は著者のノートブックの経路に合わせたが、PAGA の結合の強さ（late 1 と epidermis の方が強い）と食い違う可能性がある"
+            },
+            "late epidermal progenitors 2 -> epidermis": {
+              "source": "late epidermal progenitors 2",
+              "target": "epidermis",
+              "score": -0.2530822049475906,
+              "n_source_cells": 273,
+              "n_boundary_cells": 21,
+              "n_target_cells": 276,
+              "caution": true,
+              "caution_reason": "同上。著者のノートブックも epidermis への移行は離れているように見えるとしている"
+            }
+          },
+          "mean": 0.00844108142024777
+        }
+      },
+      "icvcoh": {
+        "per_cluster": {
+          "early epidermal progenitors": {
+            "score": 0.36297240084777777,
+            "n_cells": 2309,
+            "n_scored_cells": 2309
+          },
+          "epidermal neoblasts": {
+            "score": 0.287838010496946,
+            "n_cells": 267,
+            "n_scored_cells": 250
+          },
+          "epidermis": {
+            "score": 0.8198344844582426,
+            "n_cells": 276,
+            "n_scored_cells": 273
+          },
+          "late epidermal progenitors 1": {
+            "score": 0.5570879165793072,
+            "n_cells": 389,
+            "n_scored_cells": 381
+          },
+          "late epidermal progenitors 2": {
+            "score": 0.8286142545347687,
+            "n_cells": 273,
+            "n_scored_cells": 273
+          }
+        },
+        "mean": 0.5712694133834085
+      }
+    },
+    "dynamical": {
+      "n_cells": 3514,
+      "n_velocity_genes_used": 143,
+      "n_neighbors_per_cell": {
+        "min": 29,
+        "max": 29
+      },
+      "cbdir": {
+        "tsne": {
+          "role": "primary",
+          "from": "annotation",
+          "per_pair": {
+            "epidermal neoblasts -> early epidermal progenitors": {
+              "source": "epidermal neoblasts",
+              "target": "early epidermal progenitors",
+              "score": 0.7934887397739113,
+              "n_source_cells": 267,
+              "n_boundary_cells": 266,
+              "n_target_cells": 2309,
+              "caution": false,
+              "caution_reason": null
+            },
+            "early epidermal progenitors -> late epidermal progenitors 1": {
+              "source": "early epidermal progenitors",
+              "target": "late epidermal progenitors 1",
+              "score": 0.060590791777547504,
+              "n_source_cells": 2309,
+              "n_boundary_cells": 493,
+              "n_target_cells": 389,
+              "caution": false,
+              "caution_reason": null
+            },
+            "late epidermal progenitors 1 -> late epidermal progenitors 2": {
+              "source": "late epidermal progenitors 1",
+              "target": "late epidermal progenitors 2",
+              "score": -0.18012787835234795,
+              "n_source_cells": 389,
+              "n_boundary_cells": 280,
+              "n_target_cells": 273,
+              "caution": true,
+              "caution_reason": "順序は著者のノートブックの経路に合わせたが、PAGA の結合の強さ（late 1 と epidermis の方が強い）と食い違う可能性がある"
+            },
+            "late epidermal progenitors 2 -> epidermis": {
+              "source": "late epidermal progenitors 2",
+              "target": "epidermis",
+              "score": 0.2344332405875861,
+              "n_source_cells": 273,
+              "n_boundary_cells": 21,
+              "n_target_cells": 276,
+              "caution": true,
+              "caution_reason": "同上。著者のノートブックも epidermis への移行は離れているように見えるとしている"
+            }
+          },
+          "mean": 0.22709622344667427
+        },
+        "umap": {
+          "role": "reference",
+          "from": "recompute",
+          "per_pair": {
+            "epidermal neoblasts -> early epidermal progenitors": {
+              "source": "epidermal neoblasts",
+              "target": "early epidermal progenitors",
+              "score": 0.012902256684065713,
+              "n_source_cells": 267,
+              "n_boundary_cells": 266,
+              "n_target_cells": 2309,
+              "caution": false,
+              "caution_reason": null
+            },
+            "early epidermal progenitors -> late epidermal progenitors 1": {
+              "source": "early epidermal progenitors",
+              "target": "late epidermal progenitors 1",
+              "score": 0.2361168613055467,
+              "n_source_cells": 2309,
+              "n_boundary_cells": 493,
+              "n_target_cells": 389,
+              "caution": false,
+              "caution_reason": null
+            },
+            "late epidermal progenitors 1 -> late epidermal progenitors 2": {
+              "source": "late epidermal progenitors 1",
+              "target": "late epidermal progenitors 2",
+              "score": -0.3285315945853249,
+              "n_source_cells": 389,
+              "n_boundary_cells": 280,
+              "n_target_cells": 273,
+              "caution": true,
+              "caution_reason": "順序は著者のノートブックの経路に合わせたが、PAGA の結合の強さ（late 1 と epidermis の方が強い）と食い違う可能性がある"
+            },
+            "late epidermal progenitors 2 -> epidermis": {
+              "source": "late epidermal progenitors 2",
+              "target": "epidermis",
+              "score": 0.29524911274429005,
+              "n_source_cells": 273,
+              "n_boundary_cells": 21,
+              "n_target_cells": 276,
+              "caution": true,
+              "caution_reason": "同上。著者のノートブックも epidermis への移行は離れているように見えるとしている"
+            }
+          },
+          "mean": 0.0539341590371444
+        }
+      },
+      "icvcoh": {
+        "per_cluster": {
+          "early epidermal progenitors": {
+            "score": 0.7909700613303073,
+            "n_cells": 2309,
+            "n_scored_cells": 2309
+          },
+          "epidermal neoblasts": {
+            "score": 0.8680917632544405,
+            "n_cells": 267,
+            "n_scored_cells": 250
+          },
+          "epidermis": {
+            "score": 0.6188557408258033,
+            "n_cells": 276,
+            "n_scored_cells": 273
+          },
+          "late epidermal progenitors 1": {
+            "score": 0.7153508945132927,
+            "n_cells": 389,
+            "n_scored_cells": 381
+          },
+          "late epidermal progenitors 2": {
+            "score": 0.7692611742651275,
+            "n_cells": 273,
+            "n_scored_cells": 273
+          }
+        },
+        "mean": 0.7525059268377943
+      }
+    }
+  },
+  "revision": "0384fb044c84c626442d6579bc0b8eb7c9606745"
+}

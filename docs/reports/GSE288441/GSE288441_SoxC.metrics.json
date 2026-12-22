@@ -1,0 +1,506 @@
+{
+  "metrics_version": 2,
+  "geo_id": "GSE288441_SoxC",
+  "label_column": "broad_cluster",
+  "definitions": "docs/methods.md 1節（CBDir は埋め込み上、ICVCoh は高次元。近傍は前処理の kNN）",
+  "embeddings": [
+    {
+      "basis": "umap",
+      "role": "primary",
+      "from": "obsm",
+      "key": "X_umap"
+    }
+  ],
+  "pairs": [
+    [
+      "Progenitor",
+      "Developing cnidocytes"
+    ],
+    [
+      "Developing cnidocytes",
+      "Neural 4"
+    ],
+    [
+      "Progenitor",
+      "Neural 1"
+    ],
+    [
+      "Progenitor",
+      "Neural 2"
+    ]
+  ],
+  "caution": [
+    {
+      "pair": [
+        "Developing cnidocytes",
+        "Neural 4"
+      ],
+      "reason": "論文は Neural 4 を「Eag+ の成熟した刺胞細胞などを含む神経の細胞」としている（Fig. 3）。Neural 4（cluster 6 の 4 - Neural 4 - Anoctamin8）を成熟した刺胞細胞とみなした（推測）。SoxC の細胞で green の割合は Developing cnidocytes 57%、Neural 4 10%（注釈 CSV から数えた。分母は NA を除く）で、発生途中 → 成熟の順と合う"
+    },
+    {
+      "pair": [
+        "Progenitor",
+        "Neural 2"
+      ],
+      "reason": "論文は Neural 1・2 を Elav の高い・低いペプチド作動性ニューロンとし、ペプチド作動性ニューロンが多能性の前駆から直接できると書いている（abstract）。Neural 2 が前駆から直接できるかは書いていない（推測）"
+    }
+  ],
+  "models": {
+    "stochastic": {
+      "n_cells": 3451,
+      "n_velocity_genes_used": 289,
+      "n_neighbors_per_cell": {
+        "min": 29,
+        "max": 29
+      },
+      "cbdir": {
+        "umap": {
+          "role": "primary",
+          "from": "obsm",
+          "per_pair": {
+            "Progenitor -> Developing cnidocytes": {
+              "source": "Progenitor",
+              "target": "Developing cnidocytes",
+              "score": 0.7075146304076412,
+              "n_source_cells": 96,
+              "n_boundary_cells": 26,
+              "n_target_cells": 184,
+              "caution": false,
+              "caution_reason": null
+            },
+            "Developing cnidocytes -> Neural 4": {
+              "source": "Developing cnidocytes",
+              "target": "Neural 4",
+              "score": 0.041146684360450485,
+              "n_source_cells": 184,
+              "n_boundary_cells": 13,
+              "n_target_cells": 264,
+              "caution": true,
+              "caution_reason": "論文は Neural 4 を「Eag+ の成熟した刺胞細胞などを含む神経の細胞」としている（Fig. 3）。Neural 4（cluster 6 の 4 - Neural 4 - Anoctamin8）を成熟した刺胞細胞とみなした（推測）。SoxC の細胞で green の割合は Developing cnidocytes 57%、Neural 4 10%（注釈 CSV から数えた。分母は NA を除く）で、発生途中 → 成熟の順と合う"
+            },
+            "Progenitor -> Neural 1": {
+              "source": "Progenitor",
+              "target": "Neural 1",
+              "score": 0.14293460235026473,
+              "n_source_cells": 96,
+              "n_boundary_cells": 47,
+              "n_target_cells": 444,
+              "caution": false,
+              "caution_reason": null
+            },
+            "Progenitor -> Neural 2": {
+              "source": "Progenitor",
+              "target": "Neural 2",
+              "score": 0.2558867853253094,
+              "n_source_cells": 96,
+              "n_boundary_cells": 23,
+              "n_target_cells": 60,
+              "caution": true,
+              "caution_reason": "論文は Neural 1・2 を Elav の高い・低いペプチド作動性ニューロンとし、ペプチド作動性ニューロンが多能性の前駆から直接できると書いている（abstract）。Neural 2 が前駆から直接できるかは書いていない（推測）"
+            }
+          },
+          "mean": 0.2868706756109164
+        }
+      },
+      "icvcoh": {
+        "per_cluster": {
+          "Developing cnidocytes": {
+            "score": 0.8450648041987622,
+            "n_cells": 184,
+            "n_scored_cells": 184
+          },
+          "Epidermis": {
+            "score": 0.6632516807973793,
+            "n_cells": 90,
+            "n_scored_cells": 89
+          },
+          "Gastrodermis": {
+            "score": 0.49820692359801677,
+            "n_cells": 747,
+            "n_scored_cells": 741
+          },
+          "Muscle": {
+            "score": 0.38720281170571963,
+            "n_cells": 41,
+            "n_scored_cells": 34
+          },
+          "Neural 0": {
+            "score": 0.3565421200290463,
+            "n_cells": 35,
+            "n_scored_cells": 34
+          },
+          "Neural 1": {
+            "score": 0.4838415766294136,
+            "n_cells": 444,
+            "n_scored_cells": 441
+          },
+          "Neural 2": {
+            "score": 0.522660552128863,
+            "n_cells": 60,
+            "n_scored_cells": 57
+          },
+          "Neural 3": {
+            "score": 0.7343241852879608,
+            "n_cells": 210,
+            "n_scored_cells": 208
+          },
+          "Neural 4": {
+            "score": 0.5984973527825564,
+            "n_cells": 264,
+            "n_scored_cells": 263
+          },
+          "Progenitor": {
+            "score": 0.4952669006304029,
+            "n_cells": 96,
+            "n_scored_cells": 95
+          },
+          "Secretory": {
+            "score": 0.5443452639926235,
+            "n_cells": 910,
+            "n_scored_cells": 900
+          },
+          "Secretory - Mucous cells": {
+            "score": 0.5690529864033244,
+            "n_cells": 291,
+            "n_scored_cells": 291
+          },
+          "Undetermined": {
+            "score": 0.5694951949228477,
+            "n_cells": 79,
+            "n_scored_cells": 71
+          }
+        },
+        "mean": 0.5590578733159166
+      },
+      "color_check": {
+        "column": "reporter_color_status",
+        "value": "green cell",
+        "expected_sign": "negative",
+        "skipped": "latent time が無い（dynamical の latent time だけで計算する）"
+      }
+    },
+    "dynamical": {
+      "n_cells": 3451,
+      "n_velocity_genes_used": 300,
+      "n_neighbors_per_cell": {
+        "min": 29,
+        "max": 29
+      },
+      "cbdir": {
+        "umap": {
+          "role": "primary",
+          "from": "obsm",
+          "per_pair": {
+            "Progenitor -> Developing cnidocytes": {
+              "source": "Progenitor",
+              "target": "Developing cnidocytes",
+              "score": 0.734830789063579,
+              "n_source_cells": 96,
+              "n_boundary_cells": 26,
+              "n_target_cells": 184,
+              "caution": false,
+              "caution_reason": null
+            },
+            "Developing cnidocytes -> Neural 4": {
+              "source": "Developing cnidocytes",
+              "target": "Neural 4",
+              "score": -0.16692428630612957,
+              "n_source_cells": 184,
+              "n_boundary_cells": 13,
+              "n_target_cells": 264,
+              "caution": true,
+              "caution_reason": "論文は Neural 4 を「Eag+ の成熟した刺胞細胞などを含む神経の細胞」としている（Fig. 3）。Neural 4（cluster 6 の 4 - Neural 4 - Anoctamin8）を成熟した刺胞細胞とみなした（推測）。SoxC の細胞で green の割合は Developing cnidocytes 57%、Neural 4 10%（注釈 CSV から数えた。分母は NA を除く）で、発生途中 → 成熟の順と合う"
+            },
+            "Progenitor -> Neural 1": {
+              "source": "Progenitor",
+              "target": "Neural 1",
+              "score": 0.3657342014637005,
+              "n_source_cells": 96,
+              "n_boundary_cells": 47,
+              "n_target_cells": 444,
+              "caution": false,
+              "caution_reason": null
+            },
+            "Progenitor -> Neural 2": {
+              "source": "Progenitor",
+              "target": "Neural 2",
+              "score": 0.48366015309182214,
+              "n_source_cells": 96,
+              "n_boundary_cells": 23,
+              "n_target_cells": 60,
+              "caution": true,
+              "caution_reason": "論文は Neural 1・2 を Elav の高い・低いペプチド作動性ニューロンとし、ペプチド作動性ニューロンが多能性の前駆から直接できると書いている（abstract）。Neural 2 が前駆から直接できるかは書いていない（推測）"
+            }
+          },
+          "mean": 0.35432521432824304
+        }
+      },
+      "icvcoh": {
+        "per_cluster": {
+          "Developing cnidocytes": {
+            "score": 0.7925264598961219,
+            "n_cells": 184,
+            "n_scored_cells": 184
+          },
+          "Epidermis": {
+            "score": 0.6918675297177246,
+            "n_cells": 90,
+            "n_scored_cells": 89
+          },
+          "Gastrodermis": {
+            "score": 0.6715218993698199,
+            "n_cells": 747,
+            "n_scored_cells": 741
+          },
+          "Muscle": {
+            "score": 0.638162873682207,
+            "n_cells": 41,
+            "n_scored_cells": 34
+          },
+          "Neural 0": {
+            "score": 0.7130365369180834,
+            "n_cells": 35,
+            "n_scored_cells": 34
+          },
+          "Neural 1": {
+            "score": 0.6907875095484547,
+            "n_cells": 444,
+            "n_scored_cells": 441
+          },
+          "Neural 2": {
+            "score": 0.6930813955040358,
+            "n_cells": 60,
+            "n_scored_cells": 57
+          },
+          "Neural 3": {
+            "score": 0.7439357031639546,
+            "n_cells": 210,
+            "n_scored_cells": 208
+          },
+          "Neural 4": {
+            "score": 0.7467896495963218,
+            "n_cells": 264,
+            "n_scored_cells": 263
+          },
+          "Progenitor": {
+            "score": 0.7224808274246941,
+            "n_cells": 96,
+            "n_scored_cells": 95
+          },
+          "Secretory": {
+            "score": 0.6743917613767436,
+            "n_cells": 910,
+            "n_scored_cells": 900
+          },
+          "Secretory - Mucous cells": {
+            "score": 0.6303482101027272,
+            "n_cells": 291,
+            "n_scored_cells": 291
+          },
+          "Undetermined": {
+            "score": 0.725579363786575,
+            "n_cells": 79,
+            "n_scored_cells": 71
+          }
+        },
+        "mean": 0.7026545938528819
+      },
+      "color_check": {
+        "column": "reporter_color_status",
+        "value": "green cell",
+        "expected_sign": "negative",
+        "lineage": {
+          "value": "green cell",
+          "exclude_values": [
+            "NA"
+          ],
+          "min_cells": 20,
+          "n_clusters": 5,
+          "spearman_rho": -0.39999999999999997,
+          "p_value": 0.5046315754686911,
+          "per_cluster": [
+            {
+              "cluster": "Progenitor",
+              "n_cells": 96,
+              "n_color_known": 93,
+              "n_value": 57,
+              "fraction": 0.6129032258064516,
+              "latent_time_median": 0.10115028763946671,
+              "latent_time_mean": 0.15234850119491958
+            },
+            {
+              "cluster": "Developing cnidocytes",
+              "n_cells": 184,
+              "n_color_known": 183,
+              "n_value": 104,
+              "fraction": 0.5683060109289617,
+              "latent_time_median": 0.6855703717442951,
+              "latent_time_mean": 0.6666900596909745
+            },
+            {
+              "cluster": "Neural 4",
+              "n_cells": 264,
+              "n_color_known": 263,
+              "n_value": 27,
+              "fraction": 0.10266159695817491,
+              "latent_time_median": 0.4418078828828038,
+              "latent_time_mean": 0.4376836707272883
+            },
+            {
+              "cluster": "Neural 1",
+              "n_cells": 444,
+              "n_color_known": 429,
+              "n_value": 80,
+              "fraction": 0.1864801864801865,
+              "latent_time_median": 0.3939244235021025,
+              "latent_time_mean": 0.40292713763637306
+            },
+            {
+              "cluster": "Neural 2",
+              "n_cells": 60,
+              "n_color_known": 60,
+              "n_value": 15,
+              "fraction": 0.25,
+              "latent_time_median": 0.3643103343301274,
+              "latent_time_mean": 0.3557777544876212
+            }
+          ],
+          "skipped": [],
+          "agrees": true
+        },
+        "all_clusters": {
+          "value": "green cell",
+          "exclude_values": [
+            "NA"
+          ],
+          "min_cells": 20,
+          "n_clusters": 13,
+          "spearman_rho": 0.3186813186813187,
+          "p_value": 0.2885831614447202,
+          "per_cluster": [
+            {
+              "cluster": "Developing cnidocytes",
+              "n_cells": 184,
+              "n_color_known": 183,
+              "n_value": 104,
+              "fraction": 0.5683060109289617,
+              "latent_time_median": 0.6855703717442951,
+              "latent_time_mean": 0.6666900596909745
+            },
+            {
+              "cluster": "Epidermis",
+              "n_cells": 90,
+              "n_color_known": 88,
+              "n_value": 6,
+              "fraction": 0.06818181818181818,
+              "latent_time_median": 0.22975951815865392,
+              "latent_time_mean": 0.2311097382356736
+            },
+            {
+              "cluster": "Gastrodermis",
+              "n_cells": 747,
+              "n_color_known": 730,
+              "n_value": 557,
+              "fraction": 0.763013698630137,
+              "latent_time_median": 0.5244105919979707,
+              "latent_time_mean": 0.5289945961517918
+            },
+            {
+              "cluster": "Muscle",
+              "n_cells": 41,
+              "n_color_known": 40,
+              "n_value": 18,
+              "fraction": 0.45,
+              "latent_time_median": 0.40337198396954177,
+              "latent_time_mean": 0.408232539756734
+            },
+            {
+              "cluster": "Neural 0",
+              "n_cells": 35,
+              "n_color_known": 35,
+              "n_value": 6,
+              "fraction": 0.17142857142857143,
+              "latent_time_median": 0.3631645894776129,
+              "latent_time_mean": 0.3625049555657367
+            },
+            {
+              "cluster": "Neural 1",
+              "n_cells": 444,
+              "n_color_known": 429,
+              "n_value": 80,
+              "fraction": 0.1864801864801865,
+              "latent_time_median": 0.3939244235021025,
+              "latent_time_mean": 0.40292713763637306
+            },
+            {
+              "cluster": "Neural 2",
+              "n_cells": 60,
+              "n_color_known": 60,
+              "n_value": 15,
+              "fraction": 0.25,
+              "latent_time_median": 0.3643103343301274,
+              "latent_time_mean": 0.3557777544876212
+            },
+            {
+              "cluster": "Neural 3",
+              "n_cells": 210,
+              "n_color_known": 208,
+              "n_value": 45,
+              "fraction": 0.21634615384615385,
+              "latent_time_median": 0.4699338985611175,
+              "latent_time_mean": 0.4391155529331224
+            },
+            {
+              "cluster": "Neural 4",
+              "n_cells": 264,
+              "n_color_known": 263,
+              "n_value": 27,
+              "fraction": 0.10266159695817491,
+              "latent_time_median": 0.4418078828828038,
+              "latent_time_mean": 0.4376836707272883
+            },
+            {
+              "cluster": "Progenitor",
+              "n_cells": 96,
+              "n_color_known": 93,
+              "n_value": 57,
+              "fraction": 0.6129032258064516,
+              "latent_time_median": 0.10115028763946671,
+              "latent_time_mean": 0.15234850119491958
+            },
+            {
+              "cluster": "Secretory",
+              "n_cells": 910,
+              "n_color_known": 878,
+              "n_value": 313,
+              "fraction": 0.3564920273348519,
+              "latent_time_median": 0.41663014478042504,
+              "latent_time_mean": 0.4276161900819601
+            },
+            {
+              "cluster": "Secretory - Mucous cells",
+              "n_cells": 291,
+              "n_color_known": 290,
+              "n_value": 71,
+              "fraction": 0.24482758620689654,
+              "latent_time_median": 0.4820928515306803,
+              "latent_time_mean": 0.4770188325554986
+            },
+            {
+              "cluster": "Undetermined",
+              "n_cells": 79,
+              "n_color_known": 76,
+              "n_value": 17,
+              "fraction": 0.2236842105263158,
+              "latent_time_median": 0.3934988094399514,
+              "latent_time_mean": 0.3650604603410058
+            }
+          ],
+          "skipped": [],
+          "agrees": false
+        }
+      }
+    }
+  },
+  "revision": "e7b6512c492f2d70ac087d27c055deb353cfa661"
+}

@@ -1,0 +1,823 @@
+{
+  "metrics_version": 1,
+  "geo_id": "GSE103633",
+  "method": "velocyto.py（論文結果の再現。著者のノートブックの関数とパラメータ）",
+  "notebook": "rajewsky-lab/planarian_lineages の PlanariaVelocytoAnalysis.ipynb（コミット f778d76887f5、https://github.com/rajewsky-lab/planarian_lineages/blob/f778d76887f557764cd16aae441550caa4a0f23b/PlanariaVelocytoAnalysis.ipynb）",
+  "definitions": "docs/methods.md 1節・3.4節（CBDir は著者の tSNE 上、ICVCoh は高次元。近傍は velocyto の PCA での kNN）",
+  "label_column": "final_Id",
+  "embedding": {
+    "basis": "tsne",
+    "from": "annotation",
+    "columns": [
+      "tSNE1",
+      "tSNE2"
+    ]
+  },
+  "neighbors": {
+    "space": "velocyto の PCA（perform_PCA）",
+    "n_comps": 75,
+    "n_neighbors": 30,
+    "n_neighbors_per_cell": {
+      "min": 30,
+      "max": 30
+    }
+  },
+  "n_cells": 19141,
+  "n_genes_icvcoh": 2794,
+  "pairs": [
+    [
+      "epidermal neoblasts",
+      "early epidermal progenitors"
+    ],
+    [
+      "early epidermal progenitors",
+      "late epidermal progenitors 1"
+    ],
+    [
+      "late epidermal progenitors 1",
+      "late epidermal progenitors 2"
+    ],
+    [
+      "late epidermal progenitors 2",
+      "epidermis"
+    ]
+  ],
+  "caution": [
+    {
+      "pair": [
+        "late epidermal progenitors 1",
+        "late epidermal progenitors 2"
+      ],
+      "reason": "順序は著者のノートブックの経路に合わせたが、PAGA の結合の強さ（late 1 と epidermis の方が強い）と食い違う可能性がある"
+    },
+    {
+      "pair": [
+        "late epidermal progenitors 2",
+        "epidermis"
+      ],
+      "reason": "同上。著者のノートブックも epidermis への移行は離れているように見えるとしている"
+    }
+  ],
+  "cbdir": {
+    "tsne": {
+      "role": "primary",
+      "velocity": "delta_embedding（calculate_embedding_shift）",
+      "per_pair": {
+        "epidermal neoblasts -> early epidermal progenitors": {
+          "source": "epidermal neoblasts",
+          "target": "early epidermal progenitors",
+          "score": 0.21121267060251048,
+          "n_source_cells": 267,
+          "n_boundary_cells": 194,
+          "n_target_cells": 2309,
+          "caution": false,
+          "caution_reason": null
+        },
+        "early epidermal progenitors -> late epidermal progenitors 1": {
+          "source": "early epidermal progenitors",
+          "target": "late epidermal progenitors 1",
+          "score": -0.1229985845906647,
+          "n_source_cells": 2309,
+          "n_boundary_cells": 220,
+          "n_target_cells": 389,
+          "caution": false,
+          "caution_reason": null
+        },
+        "late epidermal progenitors 1 -> late epidermal progenitors 2": {
+          "source": "late epidermal progenitors 1",
+          "target": "late epidermal progenitors 2",
+          "score": 0.2563686441979002,
+          "n_source_cells": 389,
+          "n_boundary_cells": 285,
+          "n_target_cells": 273,
+          "caution": true,
+          "caution_reason": "順序は著者のノートブックの経路に合わせたが、PAGA の結合の強さ（late 1 と epidermis の方が強い）と食い違う可能性がある"
+        },
+        "late epidermal progenitors 2 -> epidermis": {
+          "source": "late epidermal progenitors 2",
+          "target": "epidermis",
+          "score": 0.2403607059183377,
+          "n_source_cells": 273,
+          "n_boundary_cells": 19,
+          "n_target_cells": 276,
+          "caution": true,
+          "caution_reason": "同上。著者のノートブックも epidermis への移行は離れているように見えるとしている"
+        }
+      },
+      "mean": 0.1462358590320209
+    },
+    "tsne_random_control": {
+      "role": "negative_control",
+      "velocity": "delta_embedding_random（velocyto が velocity の各行を並べ替え・符号を入れ替えて作る対照）",
+      "per_pair": {
+        "epidermal neoblasts -> early epidermal progenitors": {
+          "source": "epidermal neoblasts",
+          "target": "early epidermal progenitors",
+          "score": 0.0371138247794084,
+          "n_source_cells": 267,
+          "n_boundary_cells": 194,
+          "n_target_cells": 2309,
+          "caution": false,
+          "caution_reason": null
+        },
+        "early epidermal progenitors -> late epidermal progenitors 1": {
+          "source": "early epidermal progenitors",
+          "target": "late epidermal progenitors 1",
+          "score": -0.0803883012663377,
+          "n_source_cells": 2309,
+          "n_boundary_cells": 220,
+          "n_target_cells": 389,
+          "caution": false,
+          "caution_reason": null
+        },
+        "late epidermal progenitors 1 -> late epidermal progenitors 2": {
+          "source": "late epidermal progenitors 1",
+          "target": "late epidermal progenitors 2",
+          "score": -0.05663312257051087,
+          "n_source_cells": 389,
+          "n_boundary_cells": 285,
+          "n_target_cells": 273,
+          "caution": true,
+          "caution_reason": "順序は著者のノートブックの経路に合わせたが、PAGA の結合の強さ（late 1 と epidermis の方が強い）と食い違う可能性がある"
+        },
+        "late epidermal progenitors 2 -> epidermis": {
+          "source": "late epidermal progenitors 2",
+          "target": "epidermis",
+          "score": -0.027055792952465074,
+          "n_source_cells": 273,
+          "n_boundary_cells": 19,
+          "n_target_cells": 276,
+          "caution": true,
+          "caution_reason": "同上。著者のノートブックも epidermis への移行は離れているように見えるとしている"
+        }
+      },
+      "mean": -0.03174084800247631
+    }
+  },
+  "icvcoh": {
+    "per_cluster": {
+      "epidermal neoblasts": {
+        "score": 0.6921353391271486,
+        "n_cells": 267,
+        "n_scored_cells": 113
+      },
+      "early epidermal progenitors": {
+        "score": 0.7564833853614775,
+        "n_cells": 2309,
+        "n_scored_cells": 2277
+      },
+      "late epidermal progenitors 1": {
+        "score": 0.7732619421263923,
+        "n_cells": 389,
+        "n_scored_cells": 367
+      },
+      "late epidermal progenitors 2": {
+        "score": 0.9048073554475536,
+        "n_cells": 273,
+        "n_scored_cells": 273
+      },
+      "epidermis": {
+        "score": 0.8277200042162433,
+        "n_cells": 276,
+        "n_scored_cells": 255
+      }
+    },
+    "mean": 0.790881605255763
+  },
+  "markov": {
+    "n_cells": 8301,
+    "end_forward": {
+      "normalization_percentiles": [
+        3.0,
+        97.0
+      ],
+      "per_cluster": {
+        "ChAT neurons 1": {
+          "mean": 0.05068512931735983,
+          "median": 0.021495353148487283,
+          "n_cells": 167
+        },
+        "ChAT neurons 2": {
+          "mean": 0.18120570206181977,
+          "median": 0.05079656829810952,
+          "n_cells": 104
+        },
+        "GABA neurons": {
+          "mean": 0.43121265600033065,
+          "median": 0.253801961154312,
+          "n_cells": 108
+        },
+        "activated early epidermal progenitors": {
+          "mean": 0.03694120101483002,
+          "median": 0.02313704630188106,
+          "n_cells": 33
+        },
+        "aqp+ parenchymal cells": {
+          "mean": 0.20312813525985188,
+          "median": 0.06756248208809888,
+          "n_cells": 45
+        },
+        "cav-1+ neurons": {
+          "mean": 0.28370031067304,
+          "median": 0.028882953047344756,
+          "n_cells": 76
+        },
+        "early epidermal progenitors": {
+          "mean": 0.23813380143063365,
+          "median": 0.12587330809582628,
+          "n_cells": 975
+        },
+        "epidermal neoblasts": {
+          "mean": 0.06323095079056137,
+          "median": 0.05681770896788271,
+          "n_cells": 160
+        },
+        "epidermis": {
+          "mean": 0.2564206025656703,
+          "median": 0.0814168187518987,
+          "n_cells": 101
+        },
+        "epidermis DVb": {
+          "mean": 0.13104182646363544,
+          "median": 0.09222192752294917,
+          "n_cells": 16
+        },
+        "epidermis DVb neoblast": {
+          "mean": 0.06915760411908843,
+          "median": 0.05783379976257434,
+          "n_cells": 116
+        },
+        "glia": {
+          "mean": 0.0015282510333244617,
+          "median": 0.0010819628438363197,
+          "n_cells": 9
+        },
+        "goblet cells": {
+          "mean": 0.11252574838690327,
+          "median": 0.07919236779489924,
+          "n_cells": 25
+        },
+        "gut progenitors": {
+          "mean": 0.09488760520116657,
+          "median": 0.07944119012876105,
+          "n_cells": 237
+        },
+        "late epidermal progenitors 1": {
+          "mean": 0.05605627328224345,
+          "median": 0.015499463657998976,
+          "n_cells": 138
+        },
+        "late epidermal progenitors 2": {
+          "mean": 0.004621109687800891,
+          "median": 0.0,
+          "n_cells": 36
+        },
+        "ldlrr-1+ parenchymal cells": {
+          "mean": 0.4429352309087344,
+          "median": 0.2418132729073073,
+          "n_cells": 115
+        },
+        "muscle body": {
+          "mean": 0.36659299369135234,
+          "median": 0.25123785943828186,
+          "n_cells": 451
+        },
+        "muscle pharynx": {
+          "mean": 0.3360002225595956,
+          "median": 0.19304963810212952,
+          "n_cells": 133
+        },
+        "muscle progenitors": {
+          "mean": 0.0190358894765914,
+          "median": 0.013019842178509312,
+          "n_cells": 320
+        },
+        "neoblast 1": {
+          "mean": 0.10317723350087474,
+          "median": 0.07718758550154821,
+          "n_cells": 2863
+        },
+        "neoblast 10": {
+          "mean": 0.046936743378533645,
+          "median": 0.03474268318770452,
+          "n_cells": 68
+        },
+        "neoblast 11": {
+          "mean": 0.06899907847207082,
+          "median": 0.05979671052833502,
+          "n_cells": 76
+        },
+        "neoblast 12": {
+          "mean": 0.09139652852909051,
+          "median": 0.08108365345963016,
+          "n_cells": 26
+        },
+        "neoblast 13": {
+          "mean": 0.05955529192900076,
+          "median": 0.04760269034940373,
+          "n_cells": 82
+        },
+        "neoblast 2": {
+          "mean": 0.08772325215690739,
+          "median": 0.07742808373753127,
+          "n_cells": 3
+        },
+        "neoblast 3": {
+          "mean": 0.09303522214941246,
+          "median": 0.07785955711280826,
+          "n_cells": 19
+        },
+        "neoblast 4": {
+          "mean": 0.06821244076639314,
+          "median": 0.06268477564555029,
+          "n_cells": 25
+        },
+        "neoblast 5": {
+          "mean": 0.08640740501612364,
+          "median": 0.08628667069942293,
+          "n_cells": 60
+        },
+        "neoblast 6": {
+          "mean": 0.0877071623189823,
+          "median": 0.07336300722292574,
+          "n_cells": 137
+        },
+        "neoblast 7": {
+          "mean": 0.0788061680065286,
+          "median": 0.07510848696393647,
+          "n_cells": 12
+        },
+        "neoblast 8": {
+          "mean": 0.07013508876027136,
+          "median": 0.06897100375508815,
+          "n_cells": 16
+        },
+        "neoblast 9": {
+          "mean": 0.0919641853951125,
+          "median": 0.07287900001720024,
+          "n_cells": 73
+        },
+        "neural progenitors": {
+          "mean": 0.03011643718295388,
+          "median": 0.013770112511558885,
+          "n_cells": 533
+        },
+        "npp-18+ neurons": {
+          "mean": 0.04835727024000397,
+          "median": 0.019497248074356946,
+          "n_cells": 27
+        },
+        "otf+ cells 1": {
+          "mean": 0.19146965791854956,
+          "median": 0.021827263626454582,
+          "n_cells": 17
+        },
+        "otf+ cells 2": {
+          "mean": 0.19228607450354102,
+          "median": 0.10174530321298433,
+          "n_cells": 13
+        },
+        "parenchymal progenitors": {
+          "mean": 0.024990455756806047,
+          "median": 0.016677068450438832,
+          "n_cells": 315
+        },
+        "pgrn+ parenchymal cells": {
+          "mean": 0.013527470413940116,
+          "median": 0.003412076526914973,
+          "n_cells": 59
+        },
+        "phagocytes": {
+          "mean": 0.4940606447890434,
+          "median": 0.4999914006750924,
+          "n_cells": 39
+        },
+        "pharynx cell type": {
+          "mean": 0.5001213543969824,
+          "median": 0.3876159342350699,
+          "n_cells": 12
+        },
+        "pharynx cell type progenitors": {
+          "mean": 0.031346454390074614,
+          "median": 0.01843603352295869,
+          "n_cells": 63
+        },
+        "pigment": {
+          "mean": 0.181820379368729,
+          "median": 0.0001491995664761775,
+          "n_cells": 30
+        },
+        "protonephridia": {
+          "mean": 0.5270219868427981,
+          "median": 0.5209930770323822,
+          "n_cells": 23
+        },
+        "psap+ parenchymal cells": {
+          "mean": 0.19901642433114075,
+          "median": 0.15011732515960746,
+          "n_cells": 101
+        },
+        "psd+ cells": {
+          "mean": 0.0797325758977726,
+          "median": 0.06122470751380642,
+          "n_cells": 72
+        },
+        "secretory 1": {
+          "mean": 0.4162651783081929,
+          "median": 0.2930231783050228,
+          "n_cells": 70
+        },
+        "secretory 2": {
+          "mean": 0.19000639275344314,
+          "median": 0.07434698993988446,
+          "n_cells": 12
+        },
+        "secretory 3": {
+          "mean": 0.3642381038748064,
+          "median": 0.2941048007763785,
+          "n_cells": 21
+        },
+        "secretory 4": {
+          "mean": 0.18528980483812377,
+          "median": 0.13090867919955565,
+          "n_cells": 59
+        },
+        "spp-11+ neurons": {
+          "mean": 0.05542049110557601,
+          "median": 0.031993421830955625,
+          "n_cells": 10
+        }
+      },
+      "ranked_by_mean": [
+        "protonephridia",
+        "pharynx cell type",
+        "phagocytes",
+        "ldlrr-1+ parenchymal cells",
+        "GABA neurons",
+        "secretory 1",
+        "muscle body",
+        "secretory 3",
+        "muscle pharynx",
+        "cav-1+ neurons",
+        "epidermis",
+        "early epidermal progenitors",
+        "aqp+ parenchymal cells",
+        "psap+ parenchymal cells",
+        "otf+ cells 2",
+        "otf+ cells 1",
+        "secretory 2",
+        "secretory 4",
+        "pigment",
+        "ChAT neurons 2",
+        "epidermis DVb",
+        "goblet cells",
+        "neoblast 1",
+        "gut progenitors",
+        "neoblast 3",
+        "neoblast 9",
+        "neoblast 12",
+        "neoblast 2",
+        "neoblast 6",
+        "neoblast 5",
+        "psd+ cells",
+        "neoblast 7",
+        "neoblast 8",
+        "epidermis DVb neoblast",
+        "neoblast 11",
+        "neoblast 4",
+        "epidermal neoblasts",
+        "neoblast 13",
+        "late epidermal progenitors 1",
+        "spp-11+ neurons",
+        "ChAT neurons 1",
+        "npp-18+ neurons",
+        "neoblast 10",
+        "activated early epidermal progenitors",
+        "pharynx cell type progenitors",
+        "neural progenitors",
+        "parenchymal progenitors",
+        "muscle progenitors",
+        "pgrn+ parenchymal cells",
+        "late epidermal progenitors 2",
+        "glia"
+      ]
+    },
+    "start_backward": {
+      "normalization_percentiles": [
+        3.0,
+        98.0
+      ],
+      "per_cluster": {
+        "ChAT neurons 1": {
+          "mean": 0.011097892077826165,
+          "median": 0.0056203268994450325,
+          "n_cells": 167
+        },
+        "ChAT neurons 2": {
+          "mean": 0.005469267780160178,
+          "median": 0.0006372445480960662,
+          "n_cells": 104
+        },
+        "GABA neurons": {
+          "mean": 0.042461058690622354,
+          "median": 0.005775454478183515,
+          "n_cells": 108
+        },
+        "activated early epidermal progenitors": {
+          "mean": 0.2417855244872234,
+          "median": 0.15785214980244902,
+          "n_cells": 33
+        },
+        "aqp+ parenchymal cells": {
+          "mean": 0.22690092730485117,
+          "median": 0.043548342260227926,
+          "n_cells": 45
+        },
+        "cav-1+ neurons": {
+          "mean": 0.032802442820412545,
+          "median": 0.017184129091081014,
+          "n_cells": 76
+        },
+        "early epidermal progenitors": {
+          "mean": 0.3496371583472737,
+          "median": 0.31715474866924603,
+          "n_cells": 975
+        },
+        "epidermal neoblasts": {
+          "mean": 0.4317140513708891,
+          "median": 0.3760541725567069,
+          "n_cells": 160
+        },
+        "epidermis": {
+          "mean": 0.023295930603371682,
+          "median": 0.0,
+          "n_cells": 101
+        },
+        "epidermis DVb": {
+          "mean": 0.35412065612367005,
+          "median": 0.26138372467445636,
+          "n_cells": 16
+        },
+        "epidermis DVb neoblast": {
+          "mean": 0.5097715610285499,
+          "median": 0.5288624901434068,
+          "n_cells": 116
+        },
+        "glia": {
+          "mean": 0.07253663182282369,
+          "median": 0.08347752145846746,
+          "n_cells": 9
+        },
+        "goblet cells": {
+          "mean": 0.49938860840217786,
+          "median": 0.507249804242507,
+          "n_cells": 25
+        },
+        "gut progenitors": {
+          "mean": 0.5642324539144329,
+          "median": 0.5688093384335616,
+          "n_cells": 237
+        },
+        "late epidermal progenitors 1": {
+          "mean": 0.4069187800188071,
+          "median": 0.2610935317299843,
+          "n_cells": 138
+        },
+        "late epidermal progenitors 2": {
+          "mean": 0.39735603663012387,
+          "median": 0.1813027442595261,
+          "n_cells": 36
+        },
+        "ldlrr-1+ parenchymal cells": {
+          "mean": 0.03703178389074194,
+          "median": 0.002641789669199489,
+          "n_cells": 115
+        },
+        "muscle body": {
+          "mean": 0.029945580276469104,
+          "median": 0.027783491816799642,
+          "n_cells": 451
+        },
+        "muscle pharynx": {
+          "mean": 0.03641429063707511,
+          "median": 0.028374462904650757,
+          "n_cells": 133
+        },
+        "muscle progenitors": {
+          "mean": 0.37451103535845026,
+          "median": 0.3451178621748825,
+          "n_cells": 320
+        },
+        "neoblast 1": {
+          "mean": 0.5456272998411439,
+          "median": 0.5328163353953087,
+          "n_cells": 2863
+        },
+        "neoblast 10": {
+          "mean": 0.3387565829275414,
+          "median": 0.32048440529520783,
+          "n_cells": 68
+        },
+        "neoblast 11": {
+          "mean": 0.6322740710215862,
+          "median": 0.651729366544769,
+          "n_cells": 76
+        },
+        "neoblast 12": {
+          "mean": 0.5246867013175742,
+          "median": 0.5500654650645833,
+          "n_cells": 26
+        },
+        "neoblast 13": {
+          "mean": 0.45848852381865296,
+          "median": 0.4502777797328481,
+          "n_cells": 82
+        },
+        "neoblast 2": {
+          "mean": 0.638377506963171,
+          "median": 0.6677095155322011,
+          "n_cells": 3
+        },
+        "neoblast 3": {
+          "mean": 0.6871764051901481,
+          "median": 0.6449883786190551,
+          "n_cells": 19
+        },
+        "neoblast 4": {
+          "mean": 0.6788320433356261,
+          "median": 0.6584433539188803,
+          "n_cells": 25
+        },
+        "neoblast 5": {
+          "mean": 0.6348072741634996,
+          "median": 0.6397153733644214,
+          "n_cells": 60
+        },
+        "neoblast 6": {
+          "mean": 0.6345650578803119,
+          "median": 0.6162491904652939,
+          "n_cells": 137
+        },
+        "neoblast 7": {
+          "mean": 0.3950603742956326,
+          "median": 0.3244152958701181,
+          "n_cells": 12
+        },
+        "neoblast 8": {
+          "mean": 0.5615181116901096,
+          "median": 0.5500681918828036,
+          "n_cells": 16
+        },
+        "neoblast 9": {
+          "mean": 0.5323419241596941,
+          "median": 0.5471216597989761,
+          "n_cells": 73
+        },
+        "neural progenitors": {
+          "mean": 0.20219044690435947,
+          "median": 0.1784774595291171,
+          "n_cells": 533
+        },
+        "npp-18+ neurons": {
+          "mean": 0.051428434514860386,
+          "median": 0.005626659137526034,
+          "n_cells": 27
+        },
+        "otf+ cells 1": {
+          "mean": 0.3921108267920532,
+          "median": 0.3778719505416231,
+          "n_cells": 17
+        },
+        "otf+ cells 2": {
+          "mean": 0.3795233631859137,
+          "median": 0.3234427763168557,
+          "n_cells": 13
+        },
+        "parenchymal progenitors": {
+          "mean": 0.34739398544801875,
+          "median": 0.32343829315257716,
+          "n_cells": 315
+        },
+        "pgrn+ parenchymal cells": {
+          "mean": 0.08273544068851447,
+          "median": 0.04325862131536459,
+          "n_cells": 59
+        },
+        "phagocytes": {
+          "mean": 0.37176216146225,
+          "median": 0.2962752986940675,
+          "n_cells": 39
+        },
+        "pharynx cell type": {
+          "mean": 0.2635131742240538,
+          "median": 0.1619613762949227,
+          "n_cells": 12
+        },
+        "pharynx cell type progenitors": {
+          "mean": 0.41760483011167016,
+          "median": 0.37607842193420493,
+          "n_cells": 63
+        },
+        "pigment": {
+          "mean": 0.31104057479728303,
+          "median": 0.1379686270818147,
+          "n_cells": 30
+        },
+        "protonephridia": {
+          "mean": 0.19297062981384794,
+          "median": 0.16671177788013142,
+          "n_cells": 23
+        },
+        "psap+ parenchymal cells": {
+          "mean": 0.38355226244272944,
+          "median": 0.2912390052047916,
+          "n_cells": 101
+        },
+        "psd+ cells": {
+          "mean": 0.4322477872377564,
+          "median": 0.40621893567430056,
+          "n_cells": 72
+        },
+        "secretory 1": {
+          "mean": 0.15031721403376144,
+          "median": 0.11685970046462425,
+          "n_cells": 70
+        },
+        "secretory 2": {
+          "mean": 0.3856558753019552,
+          "median": 0.3877890068093747,
+          "n_cells": 12
+        },
+        "secretory 3": {
+          "mean": 0.09222252711466485,
+          "median": 0.05271564411175563,
+          "n_cells": 21
+        },
+        "secretory 4": {
+          "mean": 0.3055537361188227,
+          "median": 0.30549514470171574,
+          "n_cells": 59
+        },
+        "spp-11+ neurons": {
+          "mean": 0.2808274757689149,
+          "median": 0.2579189742397053,
+          "n_cells": 10
+        }
+      },
+      "ranked_by_mean": [
+        "neoblast 3",
+        "neoblast 4",
+        "neoblast 2",
+        "neoblast 5",
+        "neoblast 6",
+        "neoblast 11",
+        "gut progenitors",
+        "neoblast 8",
+        "neoblast 1",
+        "neoblast 9",
+        "neoblast 12",
+        "epidermis DVb neoblast",
+        "goblet cells",
+        "neoblast 13",
+        "psd+ cells",
+        "epidermal neoblasts",
+        "pharynx cell type progenitors",
+        "late epidermal progenitors 1",
+        "late epidermal progenitors 2",
+        "neoblast 7",
+        "otf+ cells 1",
+        "secretory 2",
+        "psap+ parenchymal cells",
+        "otf+ cells 2",
+        "muscle progenitors",
+        "phagocytes",
+        "epidermis DVb",
+        "early epidermal progenitors",
+        "parenchymal progenitors",
+        "neoblast 10",
+        "pigment",
+        "secretory 4",
+        "spp-11+ neurons",
+        "pharynx cell type",
+        "activated early epidermal progenitors",
+        "aqp+ parenchymal cells",
+        "neural progenitors",
+        "protonephridia",
+        "secretory 1",
+        "secretory 3",
+        "pgrn+ parenchymal cells",
+        "glia",
+        "npp-18+ neurons",
+        "GABA neurons",
+        "ldlrr-1+ parenchymal cells",
+        "muscle pharynx",
+        "cav-1+ neurons",
+        "muscle body",
+        "epidermis",
+        "ChAT neurons 1",
+        "ChAT neurons 2"
+      ]
+    }
+  },
+  "revision": "5a91b0a5f7b6ae0894efb5cfd8fcc7716219c15d"
+}

@@ -1,0 +1,229 @@
+{
+  "name": "GSE132188_B",
+  "geo_id": "GSE132188",
+  "sample_id": "SRR9201794",
+  "h5ad": "GSE132188_B.h5ad",
+  "h5ad_size": 140380498,
+  "h5ad_sha256": "f850890929483c66f075511449bb613ba8b62c395174cab105e0cdd2b689a526",
+  "n_cells": 3696,
+  "n_genes": 27998,
+  "published": {
+    "file": "endocrinogenesis_day15.h5ad",
+    "n_cells": 3696,
+    "n_genes": 27998,
+    "x_total": 24670872.0,
+    "spliced_total": 24670872.0,
+    "unspliced_total": 4801196.0,
+    "x_equals_spliced": true
+  },
+  "starsolo": {
+    "file": "SRR9201794.starsolo.expected_10000.h5ad",
+    "n_cells": 11436,
+    "n_genes": 27998,
+    "n_cells_not_used": 7740,
+    "n_genes_not_used": 0
+  },
+  "x_source": "spliced",
+  "output_totals": {
+    "X": 25930736.0,
+    "spliced": 25930736.0,
+    "unspliced": 3977187.0,
+    "ambiguous": 1361631.0,
+    "gene": 31060138.0,
+    "x_equals_spliced": true
+  },
+  "counts": {
+    "spliced": 25930736.0,
+    "unspliced": 3977187.0,
+    "unspliced_fraction": 0.13298104987096562,
+    "ambiguous": 1361631.0,
+    "total": 31269554.0,
+    "fraction_of_total": {
+      "spliced": 0.8292646578841515,
+      "unspliced": 0.1271903974070113,
+      "ambiguous": 0.04354494470883723
+    },
+    "unspliced_fraction_with_ambiguous": 0.1271903974070113
+  },
+  "per_cell_unspliced_fraction": {
+    "n_cells": 3696,
+    "n_cells_zero": 0,
+    "min": 0.0469156066201614,
+    "q25": 0.10300809255604702,
+    "median": 0.13584321172352729,
+    "q75": 0.16763515474608906,
+    "max": 0.33166698711786197
+  },
+  "gene_mapping": {
+    "method": "GTF を gene_biotypes で絞った遺伝子名を、GTF に現れる順に anndata の make_index_unique で一意にし、公開 h5ad の var_names と照らした",
+    "n_gtf_genes": 27998,
+    "n_published_genes": 27998,
+    "n_mapped": 27998,
+    "published_names_equal_gtf_order": false,
+    "n_duplicated_names_in_gtf": 65
+  },
+  "label_column": "clusters",
+  "obsm_keys": [
+    "X_umap"
+  ],
+  "obs_columns": [
+    "clusters_coarse",
+    "clusters",
+    "S_score",
+    "G2M_score",
+    "starsolo_barcode",
+    "starsolo_n_umi_gene",
+    "starsolo_n_spliced",
+    "starsolo_n_unspliced",
+    "starsolo_n_ambiguous"
+  ],
+  "uns_copied": [
+    "clusters_coarse_colors",
+    "clusters_colors"
+  ],
+  "fraction_by_label": [
+    {
+      "label": "Alpha",
+      "n_cells": 481,
+      "published_unspliced_fraction": 0.19490183086928684,
+      "starsolo_unspliced_fraction": 0.1671958958733888,
+      "published_per_cell_median": 0.19638527661450297,
+      "starsolo_per_cell_median": 0.1662608225108225,
+      "difference_per_cell_median": -0.02743207407504883,
+      "n_cells_below_fence": 0,
+      "fraction_of_label_below_fence": 0.0,
+      "fraction_of_below_fence": 0.0
+    },
+    {
+      "label": "Beta",
+      "n_cells": 591,
+      "published_unspliced_fraction": 0.20673149542126518,
+      "starsolo_unspliced_fraction": 0.15876883099909547,
+      "published_per_cell_median": 0.20281733987080708,
+      "starsolo_per_cell_median": 0.1600881219019644,
+      "difference_per_cell_median": -0.03512366042041587,
+      "n_cells_below_fence": 167,
+      "fraction_of_label_below_fence": 0.2825719120135364,
+      "fraction_of_below_fence": 0.9823529411764705
+    },
+    {
+      "label": "Delta",
+      "n_cells": 70,
+      "published_unspliced_fraction": 0.19333985814574497,
+      "starsolo_unspliced_fraction": 0.16130175950259598,
+      "published_per_cell_median": 0.1902280314938048,
+      "starsolo_per_cell_median": 0.1590056911990994,
+      "difference_per_cell_median": -0.03179280025816611,
+      "n_cells_below_fence": 0,
+      "fraction_of_label_below_fence": 0.0,
+      "fraction_of_below_fence": 0.0
+    },
+    {
+      "label": "Ductal",
+      "n_cells": 916,
+      "published_unspliced_fraction": 0.12268150358279413,
+      "starsolo_unspliced_fraction": 0.09985889676074797,
+      "published_per_cell_median": 0.12194938445310449,
+      "starsolo_per_cell_median": 0.098982024796825,
+      "difference_per_cell_median": -0.022763113648698062,
+      "n_cells_below_fence": 0,
+      "fraction_of_label_below_fence": 0.0,
+      "fraction_of_below_fence": 0.0
+    },
+    {
+      "label": "Epsilon",
+      "n_cells": 142,
+      "published_unspliced_fraction": 0.17848549348845147,
+      "starsolo_unspliced_fraction": 0.14958410614610876,
+      "published_per_cell_median": 0.17413426093811868,
+      "starsolo_per_cell_median": 0.14559960576085007,
+      "difference_per_cell_median": -0.0294171698769269,
+      "n_cells_below_fence": 0,
+      "fraction_of_label_below_fence": 0.0,
+      "fraction_of_below_fence": 0.0
+    },
+    {
+      "label": "Ngn3 high EP",
+      "n_cells": 642,
+      "published_unspliced_fraction": 0.14977049741843904,
+      "starsolo_unspliced_fraction": 0.12254344843468326,
+      "published_per_cell_median": 0.14783127346032515,
+      "starsolo_per_cell_median": 0.12140334394668616,
+      "difference_per_cell_median": -0.026983749996296123,
+      "n_cells_below_fence": 0,
+      "fraction_of_label_below_fence": 0.0,
+      "fraction_of_below_fence": 0.0
+    },
+    {
+      "label": "Ngn3 low EP",
+      "n_cells": 262,
+      "published_unspliced_fraction": 0.12373764613862383,
+      "starsolo_unspliced_fraction": 0.0997759473476267,
+      "published_per_cell_median": 0.12057214048874242,
+      "starsolo_per_cell_median": 0.09635391335998503,
+      "difference_per_cell_median": -0.02397239672539772,
+      "n_cells_below_fence": 0,
+      "fraction_of_label_below_fence": 0.0,
+      "fraction_of_below_fence": 0.0
+    },
+    {
+      "label": "Pre-endocrine",
+      "n_cells": 592,
+      "published_unspliced_fraction": 0.2054269663163475,
+      "starsolo_unspliced_fraction": 0.17274774054653194,
+      "published_per_cell_median": 0.2062843479616862,
+      "starsolo_per_cell_median": 0.1734455732556735,
+      "difference_per_cell_median": -0.032727354660899835,
+      "n_cells_below_fence": 3,
+      "fraction_of_label_below_fence": 0.005067567567567568,
+      "fraction_of_below_fence": 0.01764705882352941
+    }
+  ],
+  "below_fence": {
+    "definition": "差 = STARsolo − 公開（細胞ごとの u / (s + u)）。下に外れる = 差 < Q1 − 1.5 × IQR（全細胞）",
+    "q1": -0.03236586457930712,
+    "q3": -0.02360725783561122,
+    "fence": -0.045503774694850965,
+    "n_cells": 3696,
+    "n_cells_below_fence": 170,
+    "below_fence_by_other_columns": {
+      "clusters_coarse": {
+        "Endocrine": 167,
+        "Pre-endocrine": 3
+      }
+    },
+    "below_fence_umi": {
+      "n": 170,
+      "min": 4113.0,
+      "q25": 8191.75,
+      "median": 9718.0,
+      "q75": 11313.0,
+      "max": 16510.0,
+      "mean": 9799.95294117647
+    },
+    "others_umi": {
+      "n": 3526,
+      "min": 4090.0,
+      "q25": 6430.0,
+      "median": 7698.5,
+      "q75": 9436.75,
+      "max": 23018.0,
+      "mean": 8336.399886557005
+    }
+  },
+  "container": {
+    "uri": "<ECR_REGISTRY>/rnavelocity/scvelo:scvelo0.3.4-7",
+    "digest": "sha256:0a21fbcf69622ad9670b4f8c99c3b974c089cc66e3828e815af27340005a8f91",
+    "revision": "94cf10940f276de2d3009a3e86feaebd1b276e9a"
+  },
+  "rnavelocity_version": "0.1.0",
+  "python": "3.12.16",
+  "packages": {
+    "anndata": "0.12.10",
+    "numpy": "2.3.5",
+    "scipy": "1.16.3",
+    "pandas": "2.3.3",
+    "matplotlib": "3.10.8",
+    "h5py": "3.15.1"
+  }
+}

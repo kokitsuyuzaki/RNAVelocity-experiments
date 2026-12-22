@@ -1,0 +1,12 @@
+# ビルドのコンテキスト（リポジトリ直下）から、イメージに入れるもの以外を除く（docs/architecture.md 5節）。
+# まず全部を除き、使うディレクトリだけを戻す。イメージを足すときは、そのディレクトリをここに足す。
+*
+!containers/fastq
+!containers/report
+!containers/scvelo
+!containers/seuratobject
+!containers/velocyto
+!src
+**/__pycache__
+**/*.pyc
+**/.DS_Store

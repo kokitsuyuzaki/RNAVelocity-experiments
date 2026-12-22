@@ -1,0 +1,14 @@
+# 報告書 6.2 節の表6-2・図19 の値。各データの結果のまとめ（summary.md）・production_summary.md から丸めずに写した（2026-12-09）。
+# 出典：production_summary.md 1節（本番）・2節（練習）。unspliced の割合は各 summary の「unspliced の割合」の節と同じ値。
+# label は図の中の短い名前（図は scvelo イメージで描くので ASCII）。tool：velocyto（公開ファイル）／STARsolo。reads=1 はリードの数（RamDA-seq、別扱い）
+label	geo	stage	method	tool	reads	unspliced	vgenes_sto	vgenes_dyn	icv_sto	icv_dyn
+Pancreas A	GSE132188	practice_A	10x 3' v2	velocyto	0	0.163	1036	1023	0.792	0.859
+Dentate gyrus A	GSE95315	practice_A	10x 3'	velocyto	0	0.104	519	790	0.893	0.842
+Planarian A	GSE103633	practice_A	Drop-seq	velocyto	0	0.180	82	143	0.571	0.753
+Pancreas B	GSE132188	practice_B	10x 3' v2	STARsolo	0	0.133	990	1014	0.793	0.844
+ES->PrE (RamDA)	GSE98664	production_1	RamDA-seq	STARsolo	1	0.387	1663	1451	0.923	0.929
+Human SEM	GSE229578	production_2	10x 3' v3.1	STARsolo	0	0.222	862	485	0.908	0.817
+Reprogramming	GSE122662	production_2b	10x 3' v2	STARsolo	0	0.133	1551	947	0.843	0.757
+Nematostella adult	GSE288441	production_3	MARS-seq	STARsolo	0	0.050	289	300	0.559	0.703
+Schistosoma	GSE146736	production_4	10x 3' v3	STARsolo	0	0.080	1738	1418	0.803	0.795
+Nematostella larva	GSE200198	production_4b	10x 3' v3	STARsolo	0	0.042	796	821	0.756	0.678

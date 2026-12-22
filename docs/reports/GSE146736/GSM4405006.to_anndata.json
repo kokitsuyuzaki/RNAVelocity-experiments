@@ -1,0 +1,94 @@
+{
+  "sample_id": "GSM4405006",
+  "solo_out": "Solo.out",
+  "n_genes": 9920,
+  "n_raw_barcodes": 3686400,
+  "n_raw_barcodes_any_count": 1315818,
+  "n_raw_barcodes_gene_umi_ge1": 1281201,
+  "last_raw_barcode": "TTTGTTGTCTTTGGAG",
+  "matrices": {
+    "X": {
+      "file": "Gene/raw/matrix.mtx",
+      "nnz": 50614140,
+      "total": 101362851.0,
+      "all_integer": true,
+      "seconds": 13.8
+    },
+    "spliced": {
+      "file": "Velocyto/raw/spliced.mtx",
+      "nnz": 51683152,
+      "total": 94319680.0,
+      "all_integer": true,
+      "seconds": 14.1
+    },
+    "unspliced": {
+      "file": "Velocyto/raw/unspliced.mtx",
+      "nnz": 51683152,
+      "total": 5815800.0,
+      "all_integer": true,
+      "seconds": 13.7
+    },
+    "ambiguous": {
+      "file": "Velocyto/raw/ambiguous.mtx",
+      "nnz": 51683152,
+      "total": 541135.0,
+      "all_integer": true,
+      "seconds": 13.6
+    }
+  },
+  "cell_sets": [
+    {
+      "label": "expected_3000",
+      "cell_barcodes_file": "barcodes.tsv",
+      "h5ad": "GSM4405006.starsolo.expected_3000.h5ad",
+      "n_cells": 2196,
+      "n_genes": 9920,
+      "totals": {
+        "X": 37459237.0,
+        "spliced": 33799273.0,
+        "unspliced": 1887983.0,
+        "ambiguous": 185053.0
+      },
+      "n_cells_zero_gene_umi": 0,
+      "n_cells_zero_velocyto": 0
+    },
+    {
+      "label": "author_cells",
+      "cell_barcodes_file": "GSE146736_Female3.author_cells.barcodes.tsv",
+      "h5ad": "GSM4405006.starsolo.author_cells.h5ad",
+      "n_cells": 7037,
+      "n_genes": 9920,
+      "totals": {
+        "X": 36055246.0,
+        "spliced": 33682990.0,
+        "unspliced": 2910180.0,
+        "ambiguous": 208051.0
+      },
+      "n_cells_zero_gene_umi": 0,
+      "n_cells_zero_velocyto": 0
+    }
+  ],
+  "raw_barcodes_table": "GSM4405006.raw_barcodes.tsv.gz",
+  "seconds": 85.7,
+  "rnavelocity_version": "0.1.0",
+  "revision": "9cfd4705e807d6786f7a4ea95a339ab91ccd6799",
+  "python": "3.12.16",
+  "packages": {
+    "anndata": "0.12.10",
+    "numpy": "2.3.5",
+    "scipy": "1.16.3",
+    "pandas": "2.3.3",
+    "matplotlib": "3.10.8",
+    "h5py": "3.15.1"
+  },
+  "velocyto_filtered": {
+    "expected_3000": {
+      "n_velocyto_filtered": 2196,
+      "same_barcodes": true
+    },
+    "author_cells": {
+      "n_velocyto_filtered": 2196,
+      "same_barcodes": false
+    }
+  }
+}

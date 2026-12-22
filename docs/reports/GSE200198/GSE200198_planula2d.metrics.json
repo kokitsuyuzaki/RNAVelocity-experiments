@@ -1,0 +1,363 @@
+{
+  "metrics_version": 2,
+  "geo_id": "GSE200198_planula2d",
+  "label_column": "cluster",
+  "definitions": "docs/methods.md 1節（CBDir は埋め込み上、ICVCoh は高次元。近傍は前処理の kNN）",
+  "embeddings": [
+    {
+      "basis": "umap",
+      "role": "primary",
+      "from": "obsm",
+      "key": "X_umap"
+    }
+  ],
+  "pairs": [
+    [
+      "progenitor",
+      "nematocyte"
+    ],
+    [
+      "nematocyte",
+      "cnidocytes.mature"
+    ],
+    [
+      "progenitor",
+      "Nl"
+    ],
+    [
+      "progenitor",
+      "Ni+"
+    ],
+    [
+      "progenitor",
+      "gland.M"
+    ]
+  ],
+  "caution": [
+    {
+      "pair": [
+        "nematocyte",
+        "cnidocytes.mature"
+      ],
+      "reason": "発生途中 → 成熟の順はクラスタ名と全体の分類（nematocyte の 363/368 が cnidocyte、cnidocytes.mature の 98/98 が cnidocyte.mature）からの推測。論文の本文は読めていない（Cole 2024 は「Steger 2022 の刺胞細胞の軌跡が再現された」〔Fig. 6〕と書く）"
+    },
+    {
+      "pair": [
+        "progenitor",
+        "Nl"
+      ],
+      "reason": "Nl を幼生のニューロン（Cole 2024 の N1.L〔larval〕に当たる）とみなした（推測。全体の分類では 127/128 が neuronal）。論文の要旨は「ニューロンは共通の前駆からできる」とだけ書く。progenitor と NPCs のどちらが直接の起点かは分からない"
+    },
+    {
+      "pair": [
+        "progenitor",
+        "Ni+"
+      ],
+      "reason": "Ni+ を INSM 陽性のニューロン（Cole 2024 の N1）とみなした（推測）。planula2d では 40 細胞と少ない"
+    },
+    {
+      "pair": [
+        "progenitor",
+        "gland.M"
+      ],
+      "reason": "gland.M を粘液の腺細胞とみなした（全体の分類で 157/159 が gland.mucous）。腺細胞が共通の前駆からできることは要旨による。③ では分泌細胞を組に入れていない"
+    }
+  ],
+  "models": {
+    "stochastic": {
+      "n_cells": 2323,
+      "n_velocity_genes_used": 796,
+      "n_neighbors_per_cell": {
+        "min": 29,
+        "max": 29
+      },
+      "cbdir": {
+        "umap": {
+          "role": "primary",
+          "from": "obsm",
+          "per_pair": {
+            "progenitor -> nematocyte": {
+              "source": "progenitor",
+              "target": "nematocyte",
+              "score": -0.880605531716759,
+              "n_source_cells": 557,
+              "n_boundary_cells": 11,
+              "n_target_cells": 368,
+              "caution": false,
+              "caution_reason": null
+            },
+            "nematocyte -> cnidocytes.mature": {
+              "source": "nematocyte",
+              "target": "cnidocytes.mature",
+              "score": 0.8905969837659891,
+              "n_source_cells": 368,
+              "n_boundary_cells": 6,
+              "n_target_cells": 98,
+              "caution": true,
+              "caution_reason": "発生途中 → 成熟の順はクラスタ名と全体の分類（nematocyte の 363/368 が cnidocyte、cnidocytes.mature の 98/98 が cnidocyte.mature）からの推測。論文の本文は読めていない（Cole 2024 は「Steger 2022 の刺胞細胞の軌跡が再現された」〔Fig. 6〕と書く）"
+            },
+            "progenitor -> Nl": {
+              "source": "progenitor",
+              "target": "Nl",
+              "score": null,
+              "n_source_cells": 557,
+              "n_boundary_cells": 0,
+              "n_target_cells": 128,
+              "caution": true,
+              "caution_reason": "Nl を幼生のニューロン（Cole 2024 の N1.L〔larval〕に当たる）とみなした（推測。全体の分類では 127/128 が neuronal）。論文の要旨は「ニューロンは共通の前駆からできる」とだけ書く。progenitor と NPCs のどちらが直接の起点かは分からない"
+            },
+            "progenitor -> Ni+": {
+              "source": "progenitor",
+              "target": "Ni+",
+              "score": -0.7729127434396594,
+              "n_source_cells": 557,
+              "n_boundary_cells": 2,
+              "n_target_cells": 40,
+              "caution": true,
+              "caution_reason": "Ni+ を INSM 陽性のニューロン（Cole 2024 の N1）とみなした（推測）。planula2d では 40 細胞と少ない"
+            },
+            "progenitor -> gland.M": {
+              "source": "progenitor",
+              "target": "gland.M",
+              "score": 0.16863937653906624,
+              "n_source_cells": 557,
+              "n_boundary_cells": 1,
+              "n_target_cells": 159,
+              "caution": true,
+              "caution_reason": "gland.M を粘液の腺細胞とみなした（全体の分類で 157/159 が gland.mucous）。腺細胞が共通の前駆からできることは要旨による。③ では分泌細胞を組に入れていない"
+            }
+          },
+          "mean": -0.1485704787128408
+        }
+      },
+      "icvcoh": {
+        "per_cluster": {
+          "NPCs": {
+            "score": 0.7426254146202601,
+            "n_cells": 229,
+            "n_scored_cells": 228
+          },
+          "Ni+": {
+            "score": 0.6494357159500124,
+            "n_cells": 40,
+            "n_scored_cells": 38
+          },
+          "Ni-": {
+            "score": 0.8812413116787656,
+            "n_cells": 4,
+            "n_scored_cells": 4
+          },
+          "Nl": {
+            "score": 0.9267704287568626,
+            "n_cells": 128,
+            "n_scored_cells": 127
+          },
+          "S1": {
+            "score": 0.8215921419248009,
+            "n_cells": 34,
+            "n_scored_cells": 32
+          },
+          "S1/FoxQ2d": {
+            "score": 0.24878409259843892,
+            "n_cells": 5,
+            "n_scored_cells": 2
+          },
+          "S2": {
+            "score": null,
+            "n_cells": 1,
+            "n_scored_cells": 0
+          },
+          "cnidocytes.mature": {
+            "score": 0.715070250058231,
+            "n_cells": 98,
+            "n_scored_cells": 97
+          },
+          "cycling cells": {
+            "score": 0.7105698340153415,
+            "n_cells": 601,
+            "n_scored_cells": 600
+          },
+          "gland.D": {
+            "score": 0.833053649404919,
+            "n_cells": 59,
+            "n_scored_cells": 58
+          },
+          "gland.M": {
+            "score": 0.8494534355972599,
+            "n_cells": 159,
+            "n_scored_cells": 158
+          },
+          "nematocyte": {
+            "score": 0.9131816810009601,
+            "n_cells": 368,
+            "n_scored_cells": 367
+          },
+          "neurons.eN.1": {
+            "score": 0.4772256895582135,
+            "n_cells": 7,
+            "n_scored_cells": 6
+          },
+          "progenitor": {
+            "score": 0.819121178340061,
+            "n_cells": 557,
+            "n_scored_cells": 557
+          },
+          "spirocyte": {
+            "score": 0.9965546204773401,
+            "n_cells": 33,
+            "n_scored_cells": 32
+          }
+        },
+        "mean": 0.756048531712962
+      }
+    },
+    "dynamical": {
+      "n_cells": 2323,
+      "n_velocity_genes_used": 821,
+      "n_neighbors_per_cell": {
+        "min": 29,
+        "max": 29
+      },
+      "cbdir": {
+        "umap": {
+          "role": "primary",
+          "from": "obsm",
+          "per_pair": {
+            "progenitor -> nematocyte": {
+              "source": "progenitor",
+              "target": "nematocyte",
+              "score": -0.9085743189085501,
+              "n_source_cells": 557,
+              "n_boundary_cells": 11,
+              "n_target_cells": 368,
+              "caution": false,
+              "caution_reason": null
+            },
+            "nematocyte -> cnidocytes.mature": {
+              "source": "nematocyte",
+              "target": "cnidocytes.mature",
+              "score": 0.3887170974431882,
+              "n_source_cells": 368,
+              "n_boundary_cells": 6,
+              "n_target_cells": 98,
+              "caution": true,
+              "caution_reason": "発生途中 → 成熟の順はクラスタ名と全体の分類（nematocyte の 363/368 が cnidocyte、cnidocytes.mature の 98/98 が cnidocyte.mature）からの推測。論文の本文は読めていない（Cole 2024 は「Steger 2022 の刺胞細胞の軌跡が再現された」〔Fig. 6〕と書く）"
+            },
+            "progenitor -> Nl": {
+              "source": "progenitor",
+              "target": "Nl",
+              "score": null,
+              "n_source_cells": 557,
+              "n_boundary_cells": 0,
+              "n_target_cells": 128,
+              "caution": true,
+              "caution_reason": "Nl を幼生のニューロン（Cole 2024 の N1.L〔larval〕に当たる）とみなした（推測。全体の分類では 127/128 が neuronal）。論文の要旨は「ニューロンは共通の前駆からできる」とだけ書く。progenitor と NPCs のどちらが直接の起点かは分からない"
+            },
+            "progenitor -> Ni+": {
+              "source": "progenitor",
+              "target": "Ni+",
+              "score": -0.9405643382013642,
+              "n_source_cells": 557,
+              "n_boundary_cells": 2,
+              "n_target_cells": 40,
+              "caution": true,
+              "caution_reason": "Ni+ を INSM 陽性のニューロン（Cole 2024 の N1）とみなした（推測）。planula2d では 40 細胞と少ない"
+            },
+            "progenitor -> gland.M": {
+              "source": "progenitor",
+              "target": "gland.M",
+              "score": 0.018134344099725964,
+              "n_source_cells": 557,
+              "n_boundary_cells": 1,
+              "n_target_cells": 159,
+              "caution": true,
+              "caution_reason": "gland.M を粘液の腺細胞とみなした（全体の分類で 157/159 が gland.mucous）。腺細胞が共通の前駆からできることは要旨による。③ では分泌細胞を組に入れていない"
+            }
+          },
+          "mean": -0.36057180389175003
+        }
+      },
+      "icvcoh": {
+        "per_cluster": {
+          "NPCs": {
+            "score": 0.5772240388608959,
+            "n_cells": 229,
+            "n_scored_cells": 228
+          },
+          "Ni+": {
+            "score": 0.6016116234421669,
+            "n_cells": 40,
+            "n_scored_cells": 38
+          },
+          "Ni-": {
+            "score": 0.8329103538288315,
+            "n_cells": 4,
+            "n_scored_cells": 4
+          },
+          "Nl": {
+            "score": 0.8099479003151496,
+            "n_cells": 128,
+            "n_scored_cells": 127
+          },
+          "S1": {
+            "score": 0.7845119330336425,
+            "n_cells": 34,
+            "n_scored_cells": 32
+          },
+          "S1/FoxQ2d": {
+            "score": 0.29804423658885376,
+            "n_cells": 5,
+            "n_scored_cells": 2
+          },
+          "S2": {
+            "score": null,
+            "n_cells": 1,
+            "n_scored_cells": 0
+          },
+          "cnidocytes.mature": {
+            "score": 0.6871192901481353,
+            "n_cells": 98,
+            "n_scored_cells": 97
+          },
+          "cycling cells": {
+            "score": 0.5836218934343816,
+            "n_cells": 601,
+            "n_scored_cells": 600
+          },
+          "gland.D": {
+            "score": 0.6814349427161323,
+            "n_cells": 59,
+            "n_scored_cells": 58
+          },
+          "gland.M": {
+            "score": 0.6956021093230748,
+            "n_cells": 159,
+            "n_scored_cells": 158
+          },
+          "nematocyte": {
+            "score": 0.7888988792369301,
+            "n_cells": 368,
+            "n_scored_cells": 367
+          },
+          "neurons.eN.1": {
+            "score": 0.6623163827876709,
+            "n_cells": 7,
+            "n_scored_cells": 6
+          },
+          "progenitor": {
+            "score": 0.6189982198849469,
+            "n_cells": 557,
+            "n_scored_cells": 557
+          },
+          "spirocyte": {
+            "score": 0.8648880542109926,
+            "n_cells": 33,
+            "n_scored_cells": 32
+          }
+        },
+        "mean": 0.6776521327008432
+      }
+    }
+  },
+  "revision": "3109f6192b5e7ebd48b7fc5ddd857636b3fe5ac8"
+}

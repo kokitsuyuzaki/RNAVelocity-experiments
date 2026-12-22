@@ -1,0 +1,265 @@
+{
+  "geo_id": "GSE122662_serum_late",
+  "container": {
+    "uri": "<ECR_REGISTRY>/rnavelocity/scvelo:scvelo0.3.4-11",
+    "digest": "sha256:1c73e6625c3808d53f60ff1237b12b28a4fdff7d22726867fca1813d1e62117e",
+    "revision": "3109f6192b5e7ebd48b7fc5ddd857636b3fe5ac8"
+  },
+  "rnavelocity_version": "0.1.0",
+  "python": "3.12.16",
+  "packages": {
+    "scvelo": "0.3.4",
+    "scanpy": "1.11.5",
+    "anndata": "0.12.10",
+    "numpy": "2.3.5",
+    "scipy": "1.16.3",
+    "pandas": "2.3.3",
+    "scikit-learn": "1.7.2",
+    "umap-learn": "0.5.11",
+    "numba": "0.63.1",
+    "matplotlib": "3.10.8",
+    "loompy": "3.0.8",
+    "h5py": "3.15.1"
+  },
+  "config": {
+    "geo_id": "GSE122662_serum_late",
+    "label_column": "cell_set",
+    "annotation_cell_id": null,
+    "cell_id_slice": [],
+    "label_color_column": null,
+    "label_palette": "scanpy",
+    "latent_time_root": "Epithelial",
+    "subset": null,
+    "preprocess": {
+      "min_shared_counts": 20,
+      "n_top_genes": 2000,
+      "n_pcs": 30,
+      "n_neighbors": 30
+    },
+    "embeddings": [
+      {
+        "basis": "fle",
+        "from": "obsm",
+        "key": "X_fle",
+        "role": "primary"
+      },
+      {
+        "basis": "umap",
+        "from": "recompute",
+        "role": "reference"
+      }
+    ],
+    "expected_transitions": {
+      "label_column": "cell_set",
+      "pairs": [
+        [
+          "Epithelial",
+          "Trophoblast"
+        ],
+        [
+          "Epithelial",
+          "RadialGlia"
+        ],
+        [
+          "RadialGlia",
+          "Neuron"
+        ],
+        [
+          "RadialGlia",
+          "OPC"
+        ],
+        [
+          "RadialGlia",
+          "Astrocyte"
+        ],
+        [
+          "ProgenitorTropho",
+          "SpongioTropho"
+        ],
+        [
+          "ProgenitorTropho",
+          "SpiralArteryTrophoGiant"
+        ]
+      ],
+      "caution": [
+        {
+          "pair": [
+            "Epithelial",
+            "RadialGlia"
+          ],
+          "reason": "本文は上皮様の細胞が day 12.5 に上皮の署名を失い、神経の署名を得て「neural spike」に入り、その根元の細胞が放射状グリアの印を出すと書く。放射状グリアの署名の細胞は day 12.5 に現れるので、移り変わりの多くは選んだ時点（day 14 以降）より前（推測）"
+        },
+        {
+          "pair": [
+            "RadialGlia",
+            "OPC"
+          ],
+          "reason": "本文の「放射状グリアがアストロサイト・オリゴデンドロサイト・ニューロンを生む」は正常発生の説明。グリアの集合は大きく重なり（本文「the glial populations overlap substantially」）、OPC だけに属す細胞は 49"
+        },
+        {
+          "pair": [
+            "RadialGlia",
+            "Astrocyte"
+          ],
+          "reason": "同上。アストロサイトだけに属す細胞は 23（day 14 には 0）"
+        },
+        {
+          "pair": [
+            "ProgenitorTropho",
+            "SpongioTropho"
+          ],
+          "reason": "本文の「栄養膜の前駆が海綿状栄養膜・栄養膜巨細胞を生む」は正常発生の説明で、初期化の中での順は示されていない。前駆だけに属す細胞は 48（多くは day 14）"
+        },
+        {
+          "pair": [
+            "ProgenitorTropho",
+            "SpiralArteryTrophoGiant"
+          ],
+          "reason": "同上"
+        }
+      ]
+    },
+    "sources": {
+      "preprocess": "論文では velocity をしていないため、A（GSE132188）と同じ scVelo チュートリアルの条件（GSE146736・GSE288441・GSE229578・GSE200198 と同じ）",
+      "embeddings": "著者の FLE（wot の fle_coords.txt。全時点・両条件の 251,203 細胞で作られたもので、選んだ3時点の細胞だけを取り出して使う）を主にする。 参考に、選んだ細胞だけで UMAP を作り直したもの（CBDir は参考扱い）",
+      "expected_transitions": "Schiebinger 2019（Cell 176:928）の本文（著者原稿 PMC6402800）「Other cells in the MET region first assume an epithelial-like state which gives rise to trophoblasts and neural cells (in serum)」、 「Cells near the base of the spike express radial glial and neural stem-cell markers, and cells further out along the spike express markers of neuronal differentiation」、 「Cells expressing mature neurons and glia signatures emerge on day 14 ... Their ancestors are concentrated in the RGCs on day 13.5」、 「the extraembryonic trophoblast progenitors (TPs) give rise to ... spongiotrophoblasts (SpTBs) subtypes and trophoblast giant cells (TGCs), including spiral artery trophoblast giant cells」。 ラベルは wot の cell_sets.gmt・major_cell_sets.gmt から scripts/gse122662_annotation.py で作った cell_set"
+    }
+  },
+  "steps": [
+    {
+      "step": "prepare",
+      "n_cells_input": 12202,
+      "n_genes_input": 27998,
+      "n_cells_label_missing": 0,
+      "label_colors": {
+        "palette": "scanpy",
+        "source": "scanpy の既定のパレット（label_palette: scanpy）",
+        "colors": {
+          "Epithelial": "#1f77b4",
+          "Trophoblast": "#ff7f0e",
+          "RadialGlia": "#279e68",
+          "Neuron": "#d62728",
+          "OPC": "#aa40fc",
+          "Astrocyte": "#8c564b",
+          "ProgenitorTropho": "#e377c2",
+          "SpongioTropho": "#b5bd61",
+          "SpiralArteryTrophoGiant": "#17becf",
+          "IPS": "#aec7e8",
+          "Multiple": "#ffbb78",
+          "Neural": "#98df8a",
+          "Stromal": "#ff9896",
+          "Unassigned": "#c5b0d5"
+        }
+      },
+      "embeddings": [
+        {
+          "basis": "fle",
+          "from": "obsm",
+          "key": "X_fle",
+          "role": "primary",
+          "status": "obsm[X_fle] をそのまま使う"
+        },
+        {
+          "basis": "umap",
+          "from": "recompute",
+          "role": "reference",
+          "status": "前処理（preprocess）で作り直す"
+        }
+      ],
+      "n_cells": 12202,
+      "n_genes": 27998,
+      "cells_per_label": {
+        "Stromal": 5235,
+        "Epithelial": 1633,
+        "Unassigned": 1212,
+        "Neural": 1044,
+        "IPS": 990,
+        "Trophoblast": 842,
+        "SpiralArteryTrophoGiant": 477,
+        "RadialGlia": 286,
+        "Neuron": 223,
+        "SpongioTropho": 136,
+        "OPC": 49,
+        "ProgenitorTropho": 48,
+        "Astrocyte": 23,
+        "Multiple": 4
+      },
+      "seconds": 10.0
+    },
+    {
+      "step": "preprocess",
+      "params": {
+        "min_shared_counts": 20,
+        "n_top_genes": 2000,
+        "n_pcs": 30,
+        "n_neighbors": 30,
+        "n_top_genes_used": 2000,
+        "n_pcs_used": 30,
+        "neighbors_transformer": "sklearn"
+      },
+      "n_cells": 12202,
+      "n_genes_input": 27998,
+      "n_genes_after_min_shared_counts": 11052,
+      "n_genes_after_hvg": 2000,
+      "recomputed_embeddings": [
+        "umap"
+      ],
+      "seconds": 40.5
+    },
+    {
+      "step": "velocity",
+      "mode": "stochastic",
+      "n_jobs": 2,
+      "n_velocity_genes": 1551,
+      "seconds_velocity_graph": 99.0,
+      "embeddings": [
+        "fle",
+        "umap"
+      ],
+      "seconds": 107.7
+    },
+    {
+      "step": "velocity",
+      "mode": "dynamical",
+      "n_jobs": 16,
+      "seconds_recover_dynamics": 222.0,
+      "n_velocity_genes": 947,
+      "seconds_velocity_graph": 14.9,
+      "latent_time_root": {
+        "specified": true,
+        "cluster": "Epithelial",
+        "n_cells": 1633
+      },
+      "latent_time": "ok",
+      "embeddings": [
+        "fle",
+        "umap"
+      ],
+      "seconds": 260.8
+    },
+    {
+      "step": "summarize",
+      "mode": "stochastic",
+      "figures": [
+        "GSE122662_serum_late.stochastic.fle.stream.png",
+        "GSE122662_serum_late.stochastic.fle.arrow.png",
+        "GSE122662_serum_late.stochastic.umap.stream.png",
+        "GSE122662_serum_late.stochastic.umap.arrow.png"
+      ],
+      "seconds": 9.2
+    },
+    {
+      "step": "summarize",
+      "mode": "dynamical",
+      "figures": [
+        "GSE122662_serum_late.dynamical.fle.stream.png",
+        "GSE122662_serum_late.dynamical.fle.arrow.png",
+        "GSE122662_serum_late.dynamical.umap.stream.png",
+        "GSE122662_serum_late.dynamical.umap.arrow.png",
+        "GSE122662_serum_late.dynamical.fle.latent_time.png"
+      ],
+      "seconds": 11.9
+    }
+  ],
+  "written_at": "2026-12-08T09:04:37+0000"
+}

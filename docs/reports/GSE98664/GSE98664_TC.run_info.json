@@ -1,0 +1,180 @@
+{
+  "geo_id": "GSE98664_TC",
+  "container": {
+    "uri": "<ECR_REGISTRY>/rnavelocity/scvelo:scvelo0.3.4-11",
+    "digest": "sha256:1c73e6625c3808d53f60ff1237b12b28a4fdff7d22726867fca1813d1e62117e",
+    "revision": "3109f6192b5e7ebd48b7fc5ddd857636b3fe5ac8"
+  },
+  "rnavelocity_version": "0.1.0",
+  "python": "3.12.16",
+  "packages": {
+    "scvelo": "0.3.4",
+    "scanpy": "1.11.5",
+    "anndata": "0.12.10",
+    "numpy": "2.3.5",
+    "scipy": "1.16.3",
+    "pandas": "2.3.3",
+    "scikit-learn": "1.7.2",
+    "umap-learn": "0.5.11",
+    "numba": "0.63.1",
+    "matplotlib": "3.10.8",
+    "loompy": "3.0.8",
+    "h5py": "3.15.1"
+  },
+  "config": {
+    "geo_id": "GSE98664_TC",
+    "label_column": "time",
+    "annotation_cell_id": null,
+    "cell_id_slice": [],
+    "label_color_column": null,
+    "label_palette": "scanpy",
+    "latent_time_root": "00h",
+    "subset": null,
+    "preprocess": {
+      "min_shared_counts": 20,
+      "n_top_genes": 2000,
+      "n_pcs": 30,
+      "n_neighbors": 30
+    },
+    "embeddings": [
+      {
+        "basis": "umap",
+        "from": "recompute",
+        "role": "primary"
+      }
+    ],
+    "expected_transitions": {
+      "label_column": "time",
+      "pairs": [
+        [
+          "00h",
+          "12h"
+        ],
+        [
+          "12h",
+          "24h"
+        ],
+        [
+          "24h",
+          "48h"
+        ],
+        [
+          "48h",
+          "72h"
+        ]
+      ],
+      "caution": []
+    },
+    "sources": {
+      "preprocess": "論文では velocity をしていないため、A（GSE132188）と同じ scVelo チュートリアルの条件（他の本番と同じ）。細胞が 421 と少ないが、条件は変えない",
+      "embeddings": "著者の diffusion map の座標は公開されていない（GEO・論文の補足に見当たらない）ので、scVelo の前処理の近傍のグラフから UMAP を作り直す。 作り直した埋め込みの上の CBDir は参考扱い（GSE229578 と同じ）",
+      "expected_transitions": "Hayashi 2018（Nat Commun）の Methods「Analyses of time-series data」（diffusion map の DC1 を擬似時間とした）と Fig. 3a（時点で色分けした diffusion map）。 時点の順に ES → PrE へ進む。ラベルは採取の時点で、細胞型ではない"
+    }
+  },
+  "steps": [
+    {
+      "step": "prepare",
+      "n_cells_input": 421,
+      "n_genes_input": 27998,
+      "n_cells_label_missing": 0,
+      "label_colors": {
+        "palette": "scanpy",
+        "source": "scanpy の既定のパレット（label_palette: scanpy）",
+        "colors": {
+          "00h": "#1f77b4",
+          "12h": "#ff7f0e",
+          "24h": "#279e68",
+          "48h": "#d62728",
+          "72h": "#aa40fc"
+        }
+      },
+      "embeddings": [
+        {
+          "basis": "umap",
+          "from": "recompute",
+          "role": "primary",
+          "status": "前処理（preprocess）で作り直す"
+        }
+      ],
+      "n_cells": 421,
+      "n_genes": 27998,
+      "cells_per_label": {
+        "72h": 91,
+        "00h": 90,
+        "24h": 90,
+        "48h": 82,
+        "12h": 68
+      },
+      "seconds": 3.2
+    },
+    {
+      "step": "preprocess",
+      "params": {
+        "min_shared_counts": 20,
+        "n_top_genes": 2000,
+        "n_pcs": 30,
+        "n_neighbors": 30,
+        "n_top_genes_used": 2000,
+        "n_pcs_used": 30,
+        "neighbors_transformer": "sklearn"
+      },
+      "n_cells": 421,
+      "n_genes_input": 27998,
+      "n_genes_after_min_shared_counts": 16230,
+      "n_genes_after_hvg": 2000,
+      "recomputed_embeddings": [
+        "umap"
+      ],
+      "seconds": 23.7
+    },
+    {
+      "step": "velocity",
+      "mode": "stochastic",
+      "n_jobs": 2,
+      "n_velocity_genes": 1663,
+      "seconds_velocity_graph": 5.3,
+      "embeddings": [
+        "umap"
+      ],
+      "seconds": 6.0
+    },
+    {
+      "step": "velocity",
+      "mode": "dynamical",
+      "n_jobs": 16,
+      "seconds_recover_dynamics": 20.1,
+      "n_velocity_genes": 1451,
+      "seconds_velocity_graph": 1.6,
+      "latent_time_root": {
+        "specified": true,
+        "cluster": "00h",
+        "n_cells": 90
+      },
+      "latent_time": "ok",
+      "embeddings": [
+        "umap"
+      ],
+      "seconds": 22.4
+    },
+    {
+      "step": "summarize",
+      "mode": "stochastic",
+      "figures": [
+        "GSE98664_TC.stochastic.umap.stream.png",
+        "GSE98664_TC.stochastic.umap.arrow.png"
+      ],
+      "seconds": 1.7
+    },
+    {
+      "step": "summarize",
+      "mode": "dynamical",
+      "figures": [
+        "GSE98664_TC.dynamical.umap.stream.png",
+        "GSE98664_TC.dynamical.umap.arrow.png",
+        "GSE98664_TC.dynamical.umap.latent_time.png"
+      ],
+      "seconds": 2.1
+    }
+  ],
+  "written_at": "2026-11-29T15:47:34+0000"
+}

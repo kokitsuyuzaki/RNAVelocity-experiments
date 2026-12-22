@@ -1,0 +1,99 @@
+/* 報告書の PDF（WeasyPrint）と HTML の書式。scripts/build_report.sh が pandoc の --css で HTML に埋め込む。
+   フォントは report イメージに入れた Noto CJK（本文は明朝、見出し・表・図の説明はゴシック）。 */
+
+@page {
+  size: A4;
+  margin: 20mm 18mm 20mm 18mm;
+  @bottom-center {
+    content: counter(page) " / " counter(pages);
+    font-family: "Noto Sans CJK JP", sans-serif;
+    font-size: 8.5pt;
+    color: #555;
+  }
+}
+@page :first {
+  @bottom-center { content: none; }
+}
+
+html {
+  font-family: "Noto Serif CJK JP", serif;
+  font-size: 10pt;
+  line-height: 1.7;
+  color: #1a1a1a;
+}
+body { margin: 0; max-width: none; padding: 0; }
+p { margin: 0.4em 0; text-align: justify; }
+
+h1, h2, h3, h4, header, figcaption, caption, table, nav, dt {
+  font-family: "Noto Sans CJK JP", sans-serif;
+}
+h1 { font-size: 15pt; margin: 1.6em 0 0.6em; padding-bottom: 0.15em; border-bottom: 1.2pt solid #333; break-before: page; }
+h2 { font-size: 12.5pt; margin: 1.3em 0 0.5em; }
+h3 { font-size: 10.5pt; margin: 1.1em 0 0.3em; }
+h1, h2, h3 { break-after: avoid; line-height: 1.4; }
+
+/* 表紙と目次 */
+header#title-block-header { margin: 70mm 0 0; text-align: center; break-after: page; }
+header .title { font-size: 20pt; border: none; line-height: 1.5; break-before: avoid; margin: 0 0 0.6em; }
+header p { text-align: center; }
+header .subtitle { font-size: 13pt; margin: 0 0 2em; }
+/* 要旨（report.md の abstract）：表紙の次のページに、左寄せで1ページに収める */
+header .abstract { break-before: page; text-align: left; font-size: 9.5pt; line-height: 1.5; }
+header .abstract-title { font-size: 15pt; font-weight: bold; margin: 0 0 0.6em; padding-bottom: 0.15em; border-bottom: 1.2pt solid #333; }
+header .abstract p, header .abstract li { margin: 0.25em 0; text-align: left; }
+/* 要旨の後の概要図（report.md の abstract の中の .overview-page）。1つの囲みを1ページにする。目次には出さない（見出しにしない） */
+header .abstract .overview-page { break-before: page; }
+header .abstract .overview-page figure { margin: 0.6em auto 1.2em; }
+header .date { font-size: 11pt; }
+nav#TOC { break-after: page; font-size: 10pt; }
+nav#TOC h2#toc-title { font-size: 15pt; margin: 0 0 0.8em; }   /* 題は report.md の toc-title（Word と同じ） */
+nav#TOC ul { list-style: none; padding-left: 0; margin: 0; }
+nav#TOC ul ul { padding-left: 1.5em; }
+nav#TOC li { margin: 0.2em 0; }
+nav#TOC a { color: inherit; text-decoration: none; }
+nav#TOC a::after { content: leader(".") target-counter(attr(href url), page); }
+
+/* 表：幅は pandoc の colgroup（相対幅）に従い、長い文字列（パス・URL）は途中で折り返す */
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0.8em 0 1.2em;
+  font-size: 8pt;
+  line-height: 1.45;
+}
+caption { caption-side: top; text-align: left; font-size: 9pt; font-weight: bold; margin-bottom: 0.3em; }
+th, td {
+  border: 0.5pt solid #888;
+  padding: 2pt 4pt;
+  vertical-align: top;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+th { background: #e8e8e8; font-weight: bold; }
+thead { display: table-header-group; }   /* ページをまたぐ表は見出しの行をくり返す */
+tr { break-inside: avoid; }
+td[style*="right"], th[style*="right"] { text-align: right; }
+
+/* 図 */
+figure { margin: 1em auto; text-align: center; break-inside: avoid; }
+figure img { max-width: 100%; height: auto; }
+figcaption { font-size: 8.5pt; color: #333; margin-top: 0.3em; text-align: left; }
+
+/* 定義リスト（付録 A の詳細） */
+dl { margin: 0.3em 0 0.8em; font-size: 9pt; }
+dt { font-weight: bold; margin-top: 0.3em; }
+dd { margin: 0 0 0.2em 1.5em; }
+
+/* 各章のメモ（report.md の ::: {custom-style="Memo"}。本文を書いたら消す） */
+div[data-custom-style="Memo"] {
+  font-family: "Noto Sans CJK JP", sans-serif;
+  font-size: 9pt;
+  color: #555;
+  border-left: 2.5pt solid #bbb;
+  background: #f5f5f5;
+  padding: 0.3em 0.8em;
+  margin: 0.6em 0;
+}
+
+code { font-family: "Noto Sans Mono CJK JP", monospace; font-size: 0.9em; }
+a { color: #1a4d8f; }

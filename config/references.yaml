@@ -1,0 +1,235 @@
+# B（FASTQ からの処理）で使う参照ファイルの一覧（docs/architecture.md 1節・2節、docs/survey/practice_candidates.md 6.1）
+# - S3 の置き場所は、バケットの中の相対パス（s3_key）だけを書く。バケット名は config/aws.env の S3_BUCKET。
+# - ファイルは取得したまま置く（展開・加工はしない）。S3 のオブジェクトのメタデータ（x-amz-meta-sha256）にも sha256 を入れた。
+# - 取得：Mac で取得 → 取得元の値（大きさ・Ensembl の CHECKSUMS）と照合 → sha256 → S3 へ（2026-11-17）。
+#   Ensembl の FTP は1本の接続が遅かった（約 20 KB/s）ので、範囲を分けて並列に取得し、つなげた後に大きさと sum で照合した。
+references:
+  ensembl84:
+    # Ensembl 84（GRCm38）。refdata-cellranger-mm10-1.2.0 と同じ元のファイル（著者は Cell Ranger 2.1 と mm10。推測。practice_candidates.md 6.1）
+    genome_fasta:
+      url: https://ftp.ensembl.org/pub/release-84/fasta/mus_musculus/dna/Mus_musculus.GRCm38.dna.primary_assembly.fa.gz
+      size: 805986941
+      ensembl_sum: "09054 787097"   # https://ftp.ensembl.org/pub/release-84/fasta/mus_musculus/dna/CHECKSUMS（BSD の sum。取得したものと一致）
+      sha256: f89d3733dde9b77794581ba0094d7fce0fc38155e17e03509c696424d05538ef
+      s3_key: references/ensembl84/Mus_musculus.GRCm38.dna.primary_assembly.fa.gz
+    gtf:
+      url: https://ftp.ensembl.org/pub/release-84/gtf/mus_musculus/Mus_musculus.GRCm38.84.gtf.gz
+      size: 28840481
+      ensembl_sum: "34722 28165"    # https://ftp.ensembl.org/pub/release-84/gtf/mus_musculus/CHECKSUMS（BSD の sum。取得したものと一致）
+      sha256: 06132b2c34f556f136e012a691b7fb8f08787a0e94f850f8fc7823b713ebee18
+      s3_key: references/ensembl84/Mus_musculus.GRCm38.84.gtf.gz
+    # GTF の絞り方（star_index の filter_gtf）：mm10-1.2.0 の cellranger mkgtf と同じ3つの gene_biotype（2026-11-17 受託者判断）
+    # 出典：https://web.archive.org/web/20190922062803/https://support.10xgenomics.com/single-cell-gene-expression/software/release-notes/build
+    gene_biotypes: [protein_coding, lincRNA, antisense]
+    expected_genes: 27998   # 著者の行列の遺伝子数（比べるだけ）
+    star_sjdb_overhang: 150 # R2 151 bp − 1（R2 は 151 bp のまま使う）
+    # STAR のインデックス（workflows/star_index 版2で作成。2026-11-18）。STARsolo の --genomeDir に展開して使う
+    # - HealthOmics の run の出力から S3→S3 でここに写した（aws s3 cp --checksum-algorithm SHA256）。run ID は作業記録を参照
+    # - 作り直し：docs/workflows.md の「B の参照の準備」（make_run_inputs.py star_index → start_run.sh star_index）。約 40 分、約 0.5 USD
+    star_index:
+      s3_key: references/star/ensembl84_sjdb150/ensembl84.star_index.tar
+      size: 26944440320                 # 圧縮しない tar（中身：SA 22.5 GB、Genome 2.8 GB、SAindex 1.6 GB、アノテーションの表と Log.out）
+      # S3 のチェックサム。SHA256 は部分ごとの値をまとめたもの（COMPOSITE。8 MiB × 3213 部分）で、ファイル全体の sha256 ではない
+      s3_checksum_sha256: "RtotjAm4vk0TVnlLhSYA3zrjgZ0kUuE+mlpxalW+YdE=-3213"
+      s3_part_size: 8388608
+      # 写す前（run の出力）の S3 のチェックサム（CRC64NVME、FULL_OBJECT。ファイル全体の値）
+      s3_checksum_crc64nvme: "zzvw/UrKyVk="
+      star_version: 2.7.11b
+      container: fastq2.7.11b-1         # containers.yaml の fastq（イメージのダイジェスト sha256:c32ab720224af9ae11a2ff6f85dec23957048be0a55ad974ec59bc9c3ff91442）
+      workflow: star_index 版2          # config/workflows.yaml
+      genome_fasta: genome_fasta        # 上の genome_fasta（展開して渡した）
+      gtf: gtf を gene_biotypes で絞ったもの（filter_gtf。遺伝子 47,729 → 27,998。expected_genes と一致）
+      params:                           # STAR --runMode genomeGenerate の条件（Log.out から）
+        sjdbOverhang: 150
+        genomeSAindexNbases: 14
+        runThreadN: 8
+        limitGenomeGenerateRAM: 60129542144   # 56 GiB（予約 64 GiB − 8 GiB）
+        other: STAR の既定値
+
+  10x_v2_whitelist:
+    # 10x Chromium 3' v2 の細胞バーコードのホワイトリスト（STARsolo の --soloCBwhitelist）
+    # **10x の使用許諾により再配布不可。リポジトリには入れない。再現する人は各自で Cell Ranger を取得し、下のパスから取り出す。**
+    source: https://www.10xgenomics.com/support/software/cell-ranger/downloads
+    cellranger_version: 10.1.0
+    archive: cellranger-10.1.0.tar.gz
+    archive_md5: 3e4f9d07f561ab143fc448d93106f95e   # ダウンロードのページの値と一致（受託者が確認。手元でも一致）
+    path_in_archive: cellranger-10.1.0/lib/python/cellranger/barcodes/737K-august-2016.txt
+    size: 12533760
+    n_barcodes: 737280      # 16 塩基（ACGT のみ）
+    sha256: b0dda4b114d8fc7ea8def94fb472e6205c1831a72e3ac245ed13cc332d9f20d1
+    s3_key: references/10x/737K-august-2016.txt
+    # scVelo 版 h5ad（GSE132188 の endocrinogenesis_day15.h5ad）の 3,696 細胞の細胞名は、すべてこのリストに入っていた
+
+  10x_v3_whitelist:
+    # 10x Chromium 3' v3 の細胞バーコードのホワイトリスト（STARsolo の --soloCBwhitelist）。本番の GSE146736 用（2026-11-23）
+    # **10x の使用許諾により再配布不可。リポジトリには入れない。** 取得は 10x_v2_whitelist と同じアーカイブから。
+    # アーカイブの中は gzip。STAR は gzip のホワイトリストを読めないので、展開した txt を S3 に置く（size・sha256 は展開後の値）
+    # 取り出した元：Cell Ranger 10.1.0（cellranger-10.1.0.tar.gz）の中の path_in_archive（下）。取り出し方：
+    #   tar -xzf cellranger-10.1.0.tar.gz cellranger-10.1.0/lib/python/cellranger/barcodes/3M-february-2018_TRU.txt.gz
+    #   gzip -dc .../3M-february-2018_TRU.txt.gz > 3M-february-2018_TRU.txt   → sha256 を照合して s3_key に置く
+    # 10x の使用許諾により再配布不可（リポジトリ・報告書・GitHub に載せない。S3 の写しも本案件の解析にだけ使う）
+    source: https://www.10xgenomics.com/support/software/cell-ranger/downloads
+    cellranger_version: 10.1.0
+    archive: cellranger-10.1.0.tar.gz
+    archive_md5: 3e4f9d07f561ab143fc448d93106f95e
+    path_in_archive: cellranger-10.1.0/lib/python/cellranger/barcodes/3M-february-2018_TRU.txt.gz
+    gz_sha256: c234d244bb9034781dfa0feda0dcaa0710f913fed1ea6a517bcc4f02c2a05805
+    size: 62668800
+    n_barcodes: 3686400     # 16 塩基（ACGT のみ）
+    sha256: 5e3969f11d28615ca47efd409205c6a17972edd7d1b2a756aaaccf36e6fd5c84
+    s3_key: references/10x/3M-february-2018_TRU.txt   # 2026-11-23 に置いた（大きさと x-amz-meta-sha256 を照合）
+    # 名前の「_TRU」の意味と、以前の Cell Ranger の 3M-february-2018.txt（v3）と同じ中身かは未確認
+    # GSE146736 の4 run の先頭 5,000 spot の R1 の先頭16塩基は、91.4〜95.9% がこのリストと一致（1塩基違いまで含めて 97.4〜97.8%）。
+    # 10x v2 のリスト（737K-august-2016）とは 1.2〜1.5% しか一致しなかった（docs/reports/GSE146736/summary.md）
+
+  wbps19_smansoni:
+    # WormBase ParaSite WBPS19（2024-03）のマンソン住血吸虫（PRJEA36577、SM_V10）。本番の GSE146736 用（2026-11-21）
+    # 論文（Wendt 2020）は v7 のゲノム。今の入手先の最新（WBPS19）を使う。遺伝子 ID（Smp_…）の一部は v7 と違う可能性がある（未確認）
+    # 取得：Mac で取得 → WBPS19 の CHECKSUMS（https://ftp.ebi.ac.uk/pub/databases/wormbase/parasite/releases/WBPS19/CHECKSUMS 。md5）
+    #   と照合 → sha256 → S3 へ（s3_key。S3 のオブジェクトのメタデータ x-amz-meta-sha256 にも入れる）
+    #   S3 に置いた日：2026-11-23（大きさと x-amz-meta-sha256 を head-object で照合した）
+    genome_fasta:
+      url: https://ftp.ebi.ac.uk/pub/databases/wormbase/parasite/releases/WBPS19/species/schistosoma_mansoni/PRJEA36577/schistosoma_mansoni.PRJEA36577.WBPS19.genomic.fa.gz
+      size: 116797085
+      md5: 8aead599e6de911548df643b51ab350a   # WBPS19 の CHECKSUMS と一致（2026-11-21）
+      sha256: d93a8ff7541d6108b0db088b43e9dc275de45b1d263cd42253877944cceaa1a9
+      s3_key: references/wbps19_smansoni/schistosoma_mansoni.PRJEA36577.WBPS19.genomic.fa.gz
+      # 配列 10 本（SM_V10_1〜7、Z、WSR、MITO）、計 391,422,299 bp（見出し行の length= の合計）。ソフトマスクしていない版
+    gtf:
+      url: https://ftp.ebi.ac.uk/pub/databases/wormbase/parasite/releases/WBPS19/species/schistosoma_mansoni/PRJEA36577/schistosoma_mansoni.PRJEA36577.WBPS19.canonical_geneset.gtf.gz
+      size: 3228084
+      md5: 1b0bb720b06b08c3f2fdad37d334c23b   # WBPS19 の CHECKSUMS と一致（2026-11-21）
+      sha256: 8b30f5b141ed38b9a99222a18e006880eda38758cd4709a0464141c2a59ccd55
+      s3_key: references/wbps19_smansoni/schistosoma_mansoni.PRJEA36577.WBPS19.canonical_geneset.gtf.gz
+      # 中身（2026-11-21 に数えた）：gene 9,920 行（protein_coding 9,896、pseudogene 24）、transcript 10,960、exon 88,812、
+      #   five_prime_utr 12,693、three_prime_utr 11,078。gene_name の属性は無い（STARsolo の遺伝子名の列も Smp_… になる）
+    # GTF は gene_biotype で絞らない（filter_gene_biotypes: false。star_index 版3）。Cell Ranger の参照の biotype の考え方は
+    # ヒト・マウス用で、この GTF には protein_coding と pseudogene しか無い。遺伝子数は絞らない場合の数（exon の行の gene_id の種類）
+    filter_gene_biotypes: false
+    expected_genes: 9920      # canonical GTF の exon の行の gene_id の種類の数（= gene の行の数）。rds の遺伝子数（v7）とは比べない
+    star_sjdb_overhang: 57    # R2 58 bp − 1
+    star_genome_sa_index_nbases: 13   # min(14, log2(391,422,299)/2 − 1) = min(14, 13.27) → 13
+    # star_index の run（2026-11-23、版3。run 全体 14分、genome_generate 4.5分〔omics.r.2xlarge、メモリ最大 11.2 GiB〕）の出力を S3→S3 で写したもの
+    star_index:
+      s3_key: references/star/wbps19_smansoni_sjdb57/wbps19_smansoni.star_index.tar
+      size: 4098457600                  # 圧縮しない tar（中身：SA 3.3 GB、Genome 0.40 GB、SAindex 0.39 GB、アノテーションの表と Log.out）
+      # S3 のチェックサム。SHA256 は部分ごとの値をまとめたもの（COMPOSITE。8 MiB × 489 部分）で、ファイル全体の sha256 ではない
+      s3_checksum_sha256: "raPu0VLHwimZtF+MI3U5jhHVcY78KPKTsU+SEutXCys=-489"
+      s3_part_size: 8388608
+      # 写す前（run の出力）の S3 のチェックサム（CRC64NVME、FULL_OBJECT。ファイル全体の値）
+      s3_checksum_crc64nvme: "grKG3EdAQ+A="
+      star_version: 2.7.11b
+      container: fastq2.7.11b-1         # containers.yaml の fastq（イメージのダイジェスト sha256:c32ab720224a…。ensembl84 と同じ）
+      workflow: star_index 版3          # config/workflows.yaml
+      genome_fasta: genome_fasta        # 上の genome_fasta（展開して渡した）
+      gtf: gtf を絞らずに使ったもの（filter_gtf の filter_biotypes = no。exon の行の gene_id 9,920。expected_genes と一致）
+      # fastq_counts（版4）の starsolo のメモリ。GSE146736 の run（版3、64 GiB）でメモリ最大 23.6 GiB、Run Analyzer の推奨 16 vCPU・32 GiB
+      # （2026-11-24）。省くと WDL の既定 64 GiB（マウスの練習 B は最大 36.9 GiB）
+      starsolo_memory: "32 GiB"
+      params:                           # STAR --runMode genomeGenerate の条件（Log.out から）
+        sjdbOverhang: 57
+        genomeSAindexNbases: 13
+        runThreadN: 8
+        limitGenomeGenerateRAM: 60129542144   # 56 GiB（予約 64 GiB − 8 GiB）
+        other: STAR の既定値
+  janemvect1_1_kikgr_ercc:
+    # 著者（Plessier・Marlow 2026）が GEO GSE288441 に置いたゲノムと GTF：RefSeq の jaNemVect1.1（GCF_932526225.1）に、
+    # 光変換のレポーター KikGR（KikGRwUTR、981 bp）と ERCC（92 本）を足したもの。本番の GSE288441 用（2026-11-24）
+    # 取得：Mac で GEO から取得 → 大きさを HTTP の Content-Length と照合（GEO に md5 は無い）→ sha256 → S3 へ（s3_key。メタデータ x-amz-meta-sha256）
+    #   S3 に置いた日：2026-11-24（大きさと x-amz-meta-sha256 を head-object で照合した）
+    genome_fasta:
+      url: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE288nnn/GSE288441/suppl/GSE288441_genome_Nvec_GCF_932526225.1_jaNemVect1.1_withERCCKikGRadded.fna.gz
+      size: 75254306
+      sha256: c7b6207cd0c9f339a909ad2821ffcf14c6f28cb6127243885d9d47fff94ac016
+      s3_key: references/janemvect1_1_kikgr_ercc/GSE288441_genome_Nvec_GCF_932526225.1_jaNemVect1.1_withERCCKikGRadded.fna.gz
+      # 配列 140 本（染色体 NC_064034.1〜NC_064048.1 の 15 本、NW_ の断片 32 本、ERCC 92 本、KikGRwUTR）、計 269,502,175 bp（2026-11-24 に数えた）
+    gtf:
+      url: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE288nnn/GSE288441/suppl/GSE288441_gtf_Nvec_GCF_932526225.1_jaNemVect1.1_withERCCKikGRadded.gtf.gz
+      size: 11887691
+      sha256: 5a49e836e7e312421a440839476065ae5dfc62f0d305b0fff18297aecb363c32
+      s3_key: references/janemvect1_1_kikgr_ercc/GSE288441_gtf_Nvec_GCF_932526225.1_jaNemVect1.1_withERCCKikGRadded.gtf.gz
+      # 中身（2026-11-24 に数えた）：gene 38,856 行（protein_coding 19,231、tRNA 9,571、rRNA 4,063、lncRNA 3,258、snRNA 1,752、pseudogene 762 ほか）、
+      #   transcript 52,686、exon 407,751。exon の行の gene_id 38,094 種類。KikGR は KikGRall（＋鎖）と KikGRallminus（−鎖）の2つ。
+      #   遺伝子名は RefSeq の LOC… など（アノテーション AR101 の Gnomon）。3' UTR の行は無い（exon に含まれる）
+    # 著者の解析と同じく gene_biotype で絞らない（tRNA・rRNA も入る。filter_gene_biotypes: false。star_index 版3）
+    filter_gene_biotypes: false
+    expected_genes: 38094     # exon の行の gene_id の種類の数
+    star_sjdb_overhang: 65    # mRNA のリード（R1）は run により 66 bp と 42 bp。長い方 − 1
+    star_genome_sa_index_nbases: 13   # min(14, log2(269,502,175)/2 − 1) = min(14, 13.0) → 13
+    # star_index の run（2026-11-24、版3。run 全体 14分、genome_generate 3.7分〔omics.r.2xlarge、メモリ最大 8.2 GiB〕。filter_gtf：絞らない、
+    # exon の行の gene_id 38,094 = expected_genes）の出力を S3→S3 で写したもの。見積もりは約 0.1 USD（1 USD 未満なので run した）
+    star_index:
+      s3_key: references/star/janemvect1_1_kikgr_ercc_sjdb65/janemvect1_1_kikgr_ercc.star_index.tar
+      size: 3165818880                  # 圧縮しない tar
+      # S3 のチェックサム（CRC64NVME、FULL_OBJECT。ファイル全体の値。写す前の run の出力と一致）
+      s3_checksum_crc64nvme: "tglFpeNjuDQ="
+      star_version: 2.7.11b
+      container: fastq2.7.11b-1         # containers.yaml の fastq（イメージのダイジェスト sha256:c32ab720224a…）
+      workflow: star_index 版3          # config/workflows.yaml
+      genome_fasta: genome_fasta        # 上の genome_fasta（展開して渡した）
+      gtf: gtf を絞らずに使ったもの（filter_gtf の filter_biotypes = no。exon の行の gene_id 38,094。expected_genes と一致）
+      # fastq_counts（版4以降）の starsolo のメモリ。ゲノム 270 Mb は WBPS19（391 Mb、starsolo の最大 23.6 GiB）より小さいので 32 GiB（推測。最初の run で確かめる）
+      starsolo_memory: "32 GiB"
+      params:                           # STAR --runMode genomeGenerate の条件（Log.out から）
+        sjdbOverhang: 65
+        genomeSAindexNbases: 13
+        runThreadN: 8
+        limitGenomeGenerateRAM: 60129542144   # 56 GiB（予約 64 GiB − 8 GiB）
+        other: STAR の既定値
+
+  gencode_v32_grch38_10x2020a:
+    # GENCODE v32（GRCh38）を 10x の refdata-gex-GRCh38-2020-A と同じ考え方で絞ったもの。本番の GSE229578 用（2026-11-25）
+    # 著者は cellranger 7.1.0・hg38（GEO の data_processing）。参照の版は書かれていないが、著者の行列（GEO の filtered_feature_bc_matrix の
+    # features.tsv）の 36,601 遺伝子は、GENCODE v32 の GTF をこの絞り方で絞った遺伝子と ID まで一致した（差 0。Mac で確かめた）ので、2020-A と推測する。
+    # 2020-A の作り方（10x の build notes。2026-11-25 に 10x のページは取得できず〔403・429〕、記憶による手順を遺伝子の一致で確かめた）：
+    #   FASTA は Ensembl 98 の primary_assembly の見出しを GENCODE の名前に直したもの、GTF は GENCODE v32 の primary_assembly。
+    #   ここでは GENCODE v32 の FASTA（GRCh38.primary_assembly.genome.fa）をそのまま使う（同じ配列で名前だけ違うと推測。未確認。
+    #   chrY の PAR の扱いが Ensembl と同じかも確かめていない）
+    # 取得：Mac で取得 → GENCODE の MD5SUMS（https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_32/MD5SUMS）と照合 → sha256 → S3 へ
+    #   （FASTA は EBI の1本の接続が遅かったので、範囲を 32 に分けて並列に取得し、つなげた後に大きさと md5 で照合した）。S3 に置いた日：2026-11-25
+    genome_fasta:
+      url: https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_32/GRCh38.primary_assembly.genome.fa.gz
+      size: 844691642
+      md5: a08878cc9076dfa98908123e0069007f   # GENCODE の MD5SUMS と一致（2026-11-25）
+      sha256: 86ef9981f90267b036f59db02d0f4b15a2c388bf1dc0376cc5bc35c16e5fcb37
+      s3_key: references/gencode_v32_grch38/GRCh38.primary_assembly.genome.fa.gz
+      # 配列 194 本（chr1〜22・X・Y・M と、未配置・未局在の断片）、計 3,099,750,718 bp。見出しは「>chr1 1」の形（STAR は最初の語を使う）
+    gtf:
+      url: https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_32/gencode.v32.primary_assembly.annotation.gtf.gz
+      size: 43107903
+      md5: f660ce967d954fe704700ddc81ebf373   # GENCODE の MD5SUMS と一致（2026-11-25）
+      sha256: 0c36c37abb0c88637b04a8e401c93f0199a65bbdd0702c9e13bdfbadc053fe1e
+      s3_key: references/gencode_v32_grch38/gencode.v32.primary_assembly.annotation.gtf.gz
+      # 中身（2026-11-25 に数えた）：gene 60,668 行、transcript 227,529 行
+    # GTF の絞り方（star_index 版4の filter_method = 10x_2020）：transcript の gene_type と transcript_type の両方が下の 16 種にあり、
+    # tag "readthrough_transcript"・tag "PAR" の無い transcript を持つ遺伝子の全ての行を残し、ID の版の番号を除く（2020-A と同じ。推測した手順）
+    gtf_filter_method: 10x_2020
+    gene_biotypes: [protein_coding, lncRNA, IG_C_gene, IG_D_gene, IG_J_gene, IG_LV_gene, IG_V_gene, IG_V_pseudogene, IG_J_pseudogene,
+                    IG_C_pseudogene, TR_C_gene, TR_D_gene, TR_J_gene, TR_V_gene, TR_V_pseudogene, TR_J_pseudogene]
+    expected_genes: 36601     # 著者の features.tsv の遺伝子数（= 2020-A の遺伝子数）。gene の行の数で照合する
+    star_sjdb_overhang: 89    # R2 90 bp − 1
+    # --genomeSAindexNbases は既定の 14（min(14, log2(3,099,750,718)/2 − 1) = min(14, 14.8)）
+    # star_index の run（2026-11-25、版4。run 全体 93分、filter_gtf 0.7分〔遺伝子 60,668 → 36,601、expected_genes と一致〕、
+    # genome_generate 84分〔omics.r.2xlarge、CPU 最大 7.9、メモリ最大 56.4 GiB〕。Run Analyzer の概算 約 1.13 USD）の出力を S3→S3 で写したもの
+    star_index:
+      s3_key: references/star/gencode_v32_grch38_10x2020a_sjdb89/gencode_v32_grch38_10x2020a.star_index.tar
+      size: 29737953280                 # 圧縮しない tar
+      # GSE229578 の判定（解析完了）の後に S3 から削除した（2026-11-28。29.7 GB、約 0.74 USD/月。他にこの参照を使う予定のデータが無いため）。
+      # 作り直し方：make_run_inputs.py star_index --reference gencode_v32_grch38_10x2020a → star_index 版4（約1.5時間・約 1.1 USD）→ 出力の tar を
+      #   この s3_key に S3→S3 で写し、size・s3_checksum_crc64nvme を照合してから s3_deleted を消す（FASTA・GTF は references/gencode_v32_grch38/ に残してある。
+      #   遺伝子は expected_genes で照合される。STAR のインデックスの中身は同じ入力・同じ版なら同じになる見込みだが、tar のチェックサムが一致するかは確かめていない）
+      s3_deleted: "2026-11-28"          # make_run_inputs.py fastq_counts は s3_deleted があると止まる
+      # 写す前（run の出力）と写した後の S3 のチェックサム（CRC64NVME、FULL_OBJECT。ファイル全体の値。一致を確かめた）
+      s3_checksum_crc64nvme: "YUZZNpQRAYE="
+      star_version: 2.7.11b
+      container: fastq2.7.11b-1         # containers.yaml の fastq（ensembl84・wbps19 と同じ）
+      workflow: star_index 版4          # config/workflows.yaml
+      genome_fasta: genome_fasta        # 上の genome_fasta（展開して渡した）
+      gtf: gtf を 10x の 2020-A と同じ考え方で絞ったもの（filter_method = 10x_2020。gene の行 36,601。expected_genes と一致）
+      # starsolo のメモリは WDL の既定（64 GiB）のまま。インデックスの Genome と SA で約 30 GB を読み込む（推測）
+      params:                           # STAR --runMode genomeGenerate の条件（Log.out から）
+        sjdbOverhang: 89
+        genomeSAindexNbases: 14
+        runThreadN: 8
+        limitGenomeGenerateRAM: 60129542144   # 56 GiB（予約 64 GiB − 8 GiB）。メモリの最大 56.4 GiB で上限に近い
+        other: STAR の既定値

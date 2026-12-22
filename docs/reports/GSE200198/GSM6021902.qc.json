@@ -1,0 +1,205 @@
+{
+  "sample_id": "GSM6021902",
+  "published": null,
+  "published_cells": null,
+  "cell_sets": {
+    "expected_3000": {
+      "n_cells": 1333,
+      "gene_umis_set_cells": {
+        "n": 1333,
+        "min": 5413.0,
+        "q25": 6939.0,
+        "median": 9526.0,
+        "q75": 15193.0,
+        "max": 121481.0,
+        "mean": 14014.48912228057
+      },
+      "min_gene_umis_in_set": 5413.0
+    },
+    "author_cells": {
+      "n_cells": 2323,
+      "gene_umis_set_cells": {
+        "n": 2323,
+        "min": 233.0,
+        "q25": 1363.0,
+        "median": 3886.0,
+        "q75": 7534.0,
+        "max": 71315.0,
+        "mean": 6022.162290142058
+      },
+      "min_gene_umis_in_set": 233.0
+    }
+  },
+  "counts": {
+    "raw_all_barcodes": {
+      "spliced": 28247020.0,
+      "unspliced": 1212451.0,
+      "unspliced_fraction": 0.04115657745517562,
+      "ambiguous": 326956.0,
+      "total": 29786427.0,
+      "fraction_of_total": {
+        "spliced": 0.9483185076209375,
+        "unspliced": 0.040704814981669335,
+        "ambiguous": 0.010976677397393114
+      },
+      "unspliced_fraction_with_ambiguous": 0.040704814981669335,
+      "n_barcodes": 816818,
+      "gene_umis": 29194082.0,
+      "matches_matrix_totals": true
+    },
+    "expected_3000": {
+      "spliced": 18044009.0,
+      "unspliced": 787152.0,
+      "unspliced_fraction": 0.041800502900485,
+      "ambiguous": 218472.0,
+      "total": 19049633.0,
+      "fraction_of_total": {
+        "spliced": 0.947210321584673,
+        "unspliced": 0.04132111101562954,
+        "ambiguous": 0.011468567399697411
+      },
+      "unspliced_fraction_with_ambiguous": 0.04132111101562954,
+      "n_barcodes": 1333,
+      "per_cell_unspliced_fraction": {
+        "n_cells": 1333,
+        "n_cells_zero": 0,
+        "min": 0.007190737355271176,
+        "q25": 0.03467912214473095,
+        "median": 0.04070726915520629,
+        "q75": 0.04773296878560036,
+        "max": 0.09465223097112861
+      },
+      "per_cell_unspliced_fraction_with_ambiguous": {
+        "n_cells": 1333,
+        "n_cells_zero": 0,
+        "min": 0.0066523847107903935,
+        "q25": 0.03432432432432433,
+        "median": 0.04032538413404714,
+        "q75": 0.04719312698599506,
+        "max": 0.09316970773453899
+      },
+      "gene_umis": 18681314.0
+    },
+    "author_cells": {
+      "spliced": 13518231.0,
+      "unspliced": 585933.0,
+      "unspliced_fraction": 0.041543263393704156,
+      "ambiguous": 178902.0,
+      "total": 14283066.0,
+      "fraction_of_total": {
+        "spliced": 0.9464516232019091,
+        "unspliced": 0.041022914827950806,
+        "ambiguous": 0.012525461970140024
+      },
+      "unspliced_fraction_with_ambiguous": 0.041022914827950806,
+      "n_barcodes": 2323,
+      "per_cell_unspliced_fraction": {
+        "n_cells": 2323,
+        "n_cells_zero": 0,
+        "min": 0.0,
+        "q25": 0.02430207985763541,
+        "median": 0.0385190459238163,
+        "q75": 0.05014617106143314,
+        "max": 0.4636363636363636
+      },
+      "per_cell_unspliced_fraction_with_ambiguous": {
+        "n_cells": 2323,
+        "n_cells_zero": 0,
+        "min": 0.0,
+        "q25": 0.023962533956501934,
+        "median": 0.0380736455320147,
+        "q75": 0.04952447725006194,
+        "max": 0.4563758389261745
+      },
+      "gene_umis": 13989483.0
+    },
+    "note": "spliced・unspliced・ambiguous は Velocyto の raw の行列の合計。unspliced_fraction は u / (s + u)（A のデータ確認・公開 h5ad の値と同じ定義）、unspliced_fraction_with_ambiguous は u / (s + u + a)"
+  },
+  "star": {
+    "log_final": {
+      "Started job on": "Dec 04 07:30:22",
+      "Started mapping on": "Dec 04 07:30:29",
+      "Finished on": "Dec 04 07:38:13",
+      "Mapping speed, Million of reads per hour": "503.84",
+      "Number of input reads": "64939313",
+      "Average input read length": "98",
+      "Uniquely mapped reads number": "57302763",
+      "Uniquely mapped reads %": "88.24%",
+      "Average mapped length": "96.79",
+      "Number of splices: Total": "16074962",
+      "Number of splices: Annotated (sjdb)": "15591141",
+      "Number of splices: GT/AG": "15853630",
+      "Number of splices: GC/AG": "62576",
+      "Number of splices: AT/AC": "14922",
+      "Number of splices: Non-canonical": "143834",
+      "Mismatch rate per base, %": "0.95%",
+      "Deletion rate per base": "0.06%",
+      "Deletion average length": "2.37",
+      "Insertion rate per base": "0.04%",
+      "Insertion average length": "1.63",
+      "Number of reads mapped to multiple loci": "2466466",
+      "% of reads mapped to multiple loci": "3.80%",
+      "Number of reads mapped to too many loci": "294419",
+      "% of reads mapped to too many loci": "0.45%",
+      "Number of reads unmapped: too many mismatches": "0",
+      "% of reads unmapped: too many mismatches": "0.00%",
+      "Number of reads unmapped: too short": "4208679",
+      "% of reads unmapped: too short": "6.48%",
+      "Number of reads unmapped: other": "666986",
+      "% of reads unmapped: other": "1.03%",
+      "Number of chimeric reads": "0",
+      "% of chimeric reads": "0.00%"
+    },
+    "Gene_summary": {
+      "Number of Reads": 64939313,
+      "Reads With Valid Barcodes": 0.977457,
+      "Sequencing Saturation": 0.414601,
+      "Q30 Bases in CB+UMI": 0.958524,
+      "Q30 Bases in RNA read": 0.870627,
+      "Reads Mapped to Genome: Unique+Multiple": 0.920386,
+      "Reads Mapped to Genome: Unique": 0.882405,
+      "Reads Mapped to Gene: Unique+Multiple Gene": "NoMulti",
+      "Reads Mapped to Gene: Unique Gene": 0.767954,
+      "Estimated Number of Cells": 1333,
+      "Unique Reads in Cells Mapped to Gene": 32201217,
+      "Fraction of Unique Reads in Cells": 0.645698,
+      "Mean Reads per Cell": 24156,
+      "Median Reads per Cell": 16310,
+      "UMIs in Cells": 18681314,
+      "Mean UMI per Cell": 14014,
+      "Median UMI per Cell": 9526,
+      "Mean Gene per Cell": 3100,
+      "Median Gene per Cell": 2658,
+      "Total Gene Detected": 19189
+    },
+    "Velocyto_summary": {
+      "Number of Reads": 64939313,
+      "Reads With Valid Barcodes": 0.97862,
+      "Sequencing Saturation": "-inf",
+      "Q30 Bases in CB+UMI": 0.958524,
+      "Q30 Bases in RNA read": 0.870627,
+      "Reads Mapped to Genome: Unique+Multiple": 0.920386,
+      "Reads Mapped to Genome: Unique": 0.882405,
+      "Reads Mapped to Velocyto: Unique+Multiple Velocyto": "NoMulti",
+      "Reads Mapped to Velocyto: Unique Velocyto": 0
+    }
+  },
+  "to_anndata": {
+    "n_genes": 38094,
+    "n_raw_barcodes": 3686400,
+    "n_raw_barcodes_any_count": 816818,
+    "n_raw_barcodes_gene_umi_ge1": 795206,
+    "last_raw_barcode": "TTTGTTGTCTTTGGAG",
+    "velocyto_filtered": {
+      "expected_3000": {
+        "n_velocyto_filtered": 1333,
+        "same_barcodes": true
+      },
+      "author_cells": {
+        "n_velocyto_filtered": 1333,
+        "same_barcodes": false
+      }
+    }
+  },
+  "revision": "3109f6192b5e7ebd48b7fc5ddd857636b3fe5ac8"
+}
